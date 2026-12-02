@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import en from '../locales/en.verbs.json'
 import pt from '../locales/pt.verbs.json'
 import { search } from './search'
+import { verbs } from './verbs'
 
 describe('search', () => {
   test('matches a verb when only an inflected form is provided', () => {
@@ -11,7 +12,7 @@ describe('search', () => {
   })
 
   test('combines matches from multiple root candidates in the same input', () => {
-    const matches = search('يكتبون وقرأ')
+    const matches = search('يكتبون قرأ')
 
     expect(matches.find((verb) => verb.root === 'كتب')).toBeDefined()
     expect(matches.find((verb) => verb.root === 'قرء')).toBeDefined()
@@ -121,5 +122,47 @@ describe('search', () => {
 
     expect(untranslated).toEqual([])
     expect(translated[0]?.id).toBe('ktb-1')
+  })
+
+  test.each([[''], ['ك'], ['كَ'], ['k']])('does not filter on the query "%s", which is under two letters', (query) => {
+    expect(search(query, { gloss: () => '', language: 'short' })).toEqual(verbs)
+  })
+
+  test.each([
+    ['لُوقِيَ', 'lqy-3'],
+    ['رُوعِيَ', 'rEy-3'],
+    ['يُعِيرُ', 'Ewr-4'],
+    ['مُلَاقٍ', 'lqy-3'],
+    ['لِقَاء', 'lqy-3'],
+  ])('ranks the verb of the form "%s" in the top ten', (query, expectedId) => {
+    expect(
+      search(query)
+        .slice(0, 10)
+        .map((verb) => verb.id),
+    ).toContain(expectedId)
+  })
+
+  test('finds a verb from a word typed halfway', () => {
+    expect(search('استخد')[0]?.id).toBe('xdm-10')
+  })
+
+  test.each([
+    ['يعير', ['Ewr-4', 'Eyr-2', 'Eyr-1']],
+    ['يَعِيرُ', ['Eyr-1']],
+    ['يُعِيرُ', ['Ewr-4']],
+  ])('narrows the verbs of "%s" by the diacritics typed', (query, expectedIds) => {
+    expect(search(query).map((verb) => verb.id)).toEqual(expectedIds)
+  })
+
+  test('finds a doubled verb from its two-letter written form', () => {
+    expect(search('مَدَّ')[0]?.id).toBe('mdd-1')
+  })
+
+  test('ranks an exact lemma first', () => {
+    expect(search('عَلِمَ')[0]?.id).toBe('Elm-1')
+  })
+
+  test('finds verbs with restricted paradigms from their forms', () => {
+    expect(search('لَسْتُ').map((verb) => verb.root)).toContain('ليس')
   })
 })

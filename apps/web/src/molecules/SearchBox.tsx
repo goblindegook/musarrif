@@ -1,7 +1,7 @@
 import { styled } from 'goober'
 import { forwardRef } from 'preact/compat'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { search } from '../../../../src/paradigms/search'
+import { normalizeQuery, search } from '../../../../src/paradigms/search'
 import { applyDiacriticsPreference } from '../../../../src/paradigms/tokens'
 import { type DisplayVerb, formatFormLabel } from '../../../../src/paradigms/verbs'
 import { Overlay, type OverlayProps } from '../atoms/Overlay'
@@ -29,7 +29,7 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
   }, [])
 
   const matchingVerbs = useMemo<DisplayVerb[]>(() => {
-    if (!query.trim()) return []
+    if (normalizeQuery(query).length < 2) return []
     return search(query, { gloss, language: hasLexicon ? lang : 'none' })
   }, [hasLexicon, lang, query, gloss])
 

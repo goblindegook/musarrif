@@ -623,12 +623,20 @@ describe('Search', () => {
     expect(document.querySelector('[role="listbox"][aria-label="Verb"]')).toBeNull()
   })
 
+  it('shows no suggestions for a single letter', async () => {
+    renderHome()
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    await user.type(screen.getByLabelText('Verb'), 'ك')
+
+    expect(document.querySelector('[role="listbox"][aria-label="Verb"]')).toBeNull()
+  })
+
   it('shows dropdown again when refocusing after a blur', async () => {
     renderHome()
     const input = screen.getByLabelText('Verb') as HTMLInputElement
     fireEvent.input(input, { target: { value: '' } })
     fireEvent.focus(input)
-    fireEvent.input(input, { target: { value: 'ك' } })
+    fireEvent.input(input, { target: { value: 'كت' } })
     fireEvent.blur(input)
     fireEvent.focus(input)
 

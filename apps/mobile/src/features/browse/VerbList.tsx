@@ -35,11 +35,11 @@ export function VerbList({
   const theme = useThemeTokens()
   const { t, gloss } = getCopy(language)
   const matches = useMemo(
-    () => (query.trim() ? new Set(search(query, { language, gloss }).map((verb) => verb.id)) : null),
+    () => new Set(search(query, { language, gloss }).map((verb) => verb.id)),
     [language, query, gloss],
   )
   const filtered = useMemo(
-    () => filterVerbs(filters, favouriteVerbIDs).filter((verb) => matches == null || matches.has(verb.id)),
+    () => filterVerbs(filters, favouriteVerbIDs).filter((verb) => matches.has(verb.id)),
     [favouriteVerbIDs, filters, matches],
   )
   return (
