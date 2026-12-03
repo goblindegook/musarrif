@@ -248,7 +248,7 @@
     "form": 1,
     "vowels": "a-a",
     "masdars": [],
-    "lexicalMasdars": ["$aZi~", "ta$oZiypF"]
+    "lexicalMasdars": ["$aZi~", "ta$oZiyap"]
   },
   {
     "root": "$Zy",
@@ -9513,8 +9513,7 @@
     "root": "Z'r",
     "form": 1,
     "vowels": "a-a",
-    "masdars": ["fa3l"],
-    "lexicalMasdars": ["Zi|r"]
+    "masdars": ["fa3l", "fi3aal"]
   },
   {
     "root": "ZEn",
@@ -14216,8 +14215,7 @@
     "root": "gsq",
     "form": 1,
     "vowels": "a-i",
-    "masdars": [],
-    "lexicalMasdars": ["gusuwqFA", "gasoqFA", "gasaqFA", "gasaqaAnFA"],
+    "masdars": ["fu3ool", "fa3l", "fa3al", "fa3alaan"],
     "passive": "impersonal"
   },
   {
@@ -16355,8 +16353,7 @@
     "root": "jwl",
     "form": 1,
     "vowels": "a-u",
-    "masdars": ["fa3l", "fa3la"],
-    "lexicalMasdars": ["jawalaA"],
+    "masdars": ["fa3l", "fa3la", "fa3alaan"],
     "passive": "impersonal"
   },
   {
@@ -16580,7 +16577,7 @@
     "form": 1,
     "vowels": "i-a",
     "masdars": ["fa3aala", "fa3l"],
-    "lexicalMasdars": ["Aikoti}aAb"],
+    "lexicalActiveParticiple": "ka}iyb",
     "passive": "impersonal"
   },
   {
@@ -18819,8 +18816,7 @@
     "root": "mTT",
     "form": 1,
     "vowels": "a-u",
-    "masdars": [],
-    "lexicalMasdars": ["maTa~"]
+    "masdars": ["fa3l"]
   },
   {
     "root": "mTT",
@@ -27987,7 +27983,6 @@
   {
     "root": "vrvr",
     "form": 1,
-    "lexicalMasdars": ["varovaAr"],
     "passive": "impersonal"
   },
   {

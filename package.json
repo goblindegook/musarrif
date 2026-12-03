@@ -34,6 +34,7 @@
     "count:verbs": "jq 'length' src/data/roots.json",
     "debug:elixirfm": "tsx scripts/debug-elixirfm.mts",
     "debug:explain": "tsx scripts/debug-explain.mts",
+    "debug:nominals": "tsx scripts/debug-nominals.mts",
     "debug:srs": "tsx scripts/debug-srs.mts",
     "report:srs": "tsx scripts/report-srs.mts",
     "add:tests": "tsx scripts/test-verb.mts",
