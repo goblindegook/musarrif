@@ -598,7 +598,11 @@ function elideWeakRadicalReusingPrecedingVowelBeforeFeminineSingularSuffix(
 
 function elideWeakRadicalBeforeMasculinePluralDamma(morphemes: readonly Morpheme[]): readonly Morpheme[] {
   const index = morphemes.findIndex(
-    (m, i) => m.role === 'radical' && m.some((t) => t.isWeak) && morphemes[i + 1]?.equals([DAMMA]),
+    (m, i) =>
+      m.role === 'radical' &&
+      m.some((t) => t.isWeak) &&
+      morphemes[i + 1]?.role === 'agreement' &&
+      morphemes[i + 1]?.equals([DAMMA]),
   )
   if (index < 1) return morphemes
 

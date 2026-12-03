@@ -1585,8 +1585,7 @@
     "root": "'Tr",
     "form": 1,
     "vowels": "a-i",
-    "masdars": [],
-    "lexicalMasdars": [">ator"]
+    "masdars": ["fa3l"]
   },
   {
     "root": "'Tr",
@@ -7190,8 +7189,7 @@
     "root": "Hw*",
     "form": 1,
     "vowels": "a-u",
-    "masdars": [],
-    "lexicalMasdars": ["HawoD"]
+    "masdars": ["fa3l"]
   },
   {
     "root": "HwSl",
@@ -21992,8 +21990,7 @@
     "root": "ntj",
     "form": 1,
     "vowels": "a-i",
-    "masdars": ["fa3aal"],
-    "lexicalMasdars": ["matoj"]
+    "masdars": ["fa3l", "fa3aal"]
   },
   {
     "root": "ntj",
