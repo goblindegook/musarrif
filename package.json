@@ -45,32 +45,31 @@
     "@pacote/buckwalter": "^0.1.1",
     "@pacote/memoize": "^3.0.2",
     "@pacote/shuffle": "^3.0.1",
-    "expo": "^52.0.49",
+    "expo": "~58.0.25",
     "react": "19.3.1",
     "react-native": "0.88.1",
-    "valibot": "^1.5.0",
-    "vite-plugin-pwa": "1.1.0"
+    "valibot": "^1.5.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
     "@biomejs/biome": "^2.6.8",
     "@inquirer/prompts": "^8.8.0",
-    "@stryker-mutator/core": "^6.4.1",
+    "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/typescript-checker": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@swc/core": "^1.16.22",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "@vitest/ui": "^5.1.1",
-    "ajv-cli": "^0.6.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "ajv-cli": "^5.0.0",
     "dependency-cruiser": "^18.7.2",
     "fast-check": "^4.10.2",
     "jsdom": "^31.0.1",
     "msw": "^3.0.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "workspaces": [
     "apps/*"
