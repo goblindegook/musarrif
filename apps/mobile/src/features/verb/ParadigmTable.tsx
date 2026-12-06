@@ -41,11 +41,12 @@ export function ParadigmTable({
       {shown.map((pronoun, index) => {
         const arabic = String(forms[pronoun] ?? '')
         const displayed = applyDiacriticsPreference(arabic, diacriticsPreference)
+        const highlighted = pronoun === highlightedPronoun
         return (
           <Pressable
             accessibilityLabel={`${localizedPronoun(t, pronoun)}: ${displayed}`}
             accessibilityRole="button"
-            accessibilityState={{ selected: pronoun === highlightedPronoun }}
+            accessibilityState={{ selected: highlighted }}
             key={pronoun}
             testID="conjugation-form"
             onLongPress={(event) => onActions(arabic, { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY })}
@@ -63,16 +64,23 @@ export function ParadigmTable({
           >
             <InfoIcon />
             <View style={{ alignItems: 'flex-end', minWidth: 90 }}>
-              <ArabicText locale="ar" style={{ color: theme.inkMuted, fontSize: 19 }}>
+              <ArabicText locale="ar" style={{ color: highlighted ? theme.accent : theme.inkMuted, fontSize: 19 }}>
                 {applyDiacriticsPreference(ARABIC_PRONOUNS[pronoun], diacriticsPreference)}
               </ArabicText>
-              <Text style={{ color: theme.inkMuted, fontSize: 12, fontStyle: 'italic', textAlign: 'right' }}>
+              <Text
+                style={{
+                  color: highlighted ? theme.accent : theme.inkMuted,
+                  fontSize: 12,
+                  fontStyle: 'italic',
+                  textAlign: 'right',
+                }}
+              >
                 {localizedPronoun(t, pronoun, true)}
               </Text>
             </View>
             <ArabicText
               locale="ar"
-              style={{ fontSize: 32, flex: 1, ...(pronoun === highlightedPronoun ? { color: theme.accent } : null) }}
+              style={{ fontSize: 32, flex: 1, ...(highlighted ? { color: theme.accent } : null) }}
             >
               {displayed}
             </ArabicText>

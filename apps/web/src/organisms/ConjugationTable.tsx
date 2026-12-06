@@ -234,16 +234,12 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
           const displayText = applyDiacriticsPreference(String(conjugation), diacriticsPreference)
 
           return (
-            <Row key={pronoun}>
-              <PronounCell
-                scope="row"
-                id={pronoun === highlightedPronoun ? pronoun : undefined}
-                marked={pronoun === highlightedPronoun}
-              >
+            <Row key={pronoun} marked={pronoun === highlightedPronoun}>
+              <PronounCell scope="row" id={pronoun === highlightedPronoun ? pronoun : undefined}>
                 <span dir="rtl" lang="ar">
                   {applyDiacriticsPreference(ARABIC_PRONOUNS[pronoun], diacriticsPreference)}
                 </span>
-                <PronounDescription dir={dir} lang={lang}>
+                <PronounDescription dir={dir} lang={lang} marked={pronoun === highlightedPronoun}>
                   {localizedPronoun(t, pronoun, true)}
                 </PronounDescription>
               </PronounCell>
@@ -417,7 +413,8 @@ const TableBody = styled('tbody')`
   }
 `
 
-const Row = styled('tr')`
+const Row = styled('tr')<{ marked?: boolean }>`
+  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'inherit')};
   border-bottom: 1px solid var(--color-border);
 
   @media print {
@@ -436,8 +433,7 @@ const BlankRow = styled(Row)`
   }
 `
 
-const PronounCell = styled('th')<{ marked?: boolean }>`
-  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'inherit')};
+const PronounCell = styled('th')`
   padding: 0.6rem 0.75rem;
   text-align: left;
   font-weight: 600;
@@ -466,11 +462,11 @@ const PronounCell = styled('th')<{ marked?: boolean }>`
   }
 `
 
-const PronounDescription = styled('small')`
+const PronounDescription = styled('small')<{ marked?: boolean }>`
   display: block;
   font-size: 0.85rem;
   font-style: italic;
-  color: var(--color-text-secondary);
+  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'var(--color-text-secondary)')};
 
   @media print {
     display: none;
