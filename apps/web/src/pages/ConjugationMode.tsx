@@ -128,6 +128,12 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
     addRecent(routeVerb.id)
   }, [routeVerb.id, addRecent])
 
+  // The conjugation table scrolls to a pronoun fragment itself; nominals sit below it in this page.
+  useEffect(() => {
+    if (fragment === 'masdar' || fragment === 'active.participle' || fragment === 'passive.participle')
+      document.getElementById(fragment)?.scrollIntoView({ block: 'center' })
+  }, [fragment])
+
   useEffect(() => {
     if (routeVerb.id !== verbId && !routeVerb.synthetic) navigateTo(['verbs', routeVerb.id], { replace: true })
   }, [routeVerb, verbId, navigateTo])
@@ -295,6 +301,7 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
                 onInsightsClick={masdar?.length ? () => setOpenModal('masdar') : undefined}
                 insightsLabel={t('nominalInfo.title.masdar')}
                 insightsOpen={openModal === 'masdar'}
+                highlightId={fragment === 'masdar' ? fragment : undefined}
               >
                 {masdar?.length ? (
                   <MasdarList>
@@ -325,6 +332,7 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
               onInsightsClick={activeParticiple ? () => setOpenModal('active-participle') : undefined}
               insightsLabel={t('nominalInfo.title.activeParticiple')}
               insightsOpen={openModal === 'active-participle'}
+              highlightId={fragment === 'active.participle' ? fragment : undefined}
             />
             <Detail
               label={t('meta.passiveParticiple')}
@@ -336,6 +344,7 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
               onInsightsClick={passiveParticiple ? () => setOpenModal('passive-participle') : undefined}
               insightsLabel={t('nominalInfo.title.passiveParticiple')}
               insightsOpen={openModal === 'passive-participle'}
+              highlightId={fragment === 'passive.participle' ? fragment : undefined}
             />
           </NominalsGrid>
         </Panel>

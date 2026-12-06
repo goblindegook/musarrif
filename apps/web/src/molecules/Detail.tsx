@@ -19,6 +19,8 @@ interface DetailProps {
   onInsightsClick?: () => void
   insightsLabel?: string
   insightsOpen?: boolean
+  // Marks the nominal a search result points at; the id is its fragment target.
+  highlightId?: string
 }
 
 export const Detail = ({
@@ -34,12 +36,13 @@ export const Detail = ({
   onInsightsClick,
   insightsLabel,
   insightsOpen,
+  highlightId,
 }: DetailProps) => {
   const { t } = useI18n()
   const hasActions = onInsightsClick || speechText || copyText
 
   return (
-    <DetailItem>
+    <DetailItem id={highlightId} marked={highlightId != null}>
       {hasActions && (
         <DetailActions>
           {onInsightsClick && (
@@ -65,7 +68,7 @@ export const Detail = ({
         </DetailActions>
       )}
       <DetailMain>
-        <DetailLabel dir={labelDir} lang={labelLang}>
+        <DetailLabel dir={labelDir} lang={labelLang} marked={highlightId != null}>
           {label}
         </DetailLabel>
         <DetailContent dir={valueDir} lang={valueLang}>
@@ -99,7 +102,8 @@ const DetailActions = styled('span')`
   }
 `
 
-const DetailItem = styled('div')`
+const DetailItem = styled('div')<{ marked?: boolean }>`
+  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'inherit')};
   background: var(--color-bg-surface-secondary);
   border-radius: var(--radius);
   padding: 0.75rem;
@@ -134,11 +138,11 @@ const DetailMain = styled('span')`
   }
 `
 
-const DetailLabel = styled('span')`
+const DetailLabel = styled('span')<{ marked?: boolean }>`
   display: block;
   font-size: 0.78rem;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'var(--color-text-secondary)')};
   letter-spacing: 0.08em;
 
   @media print {

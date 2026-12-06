@@ -17,7 +17,7 @@ import { formIVowelPattern } from '../../../../../src/paradigms/form-i-vowels'
 import { deriveMasdar } from '../../../../../src/paradigms/nominal/masdar'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../../../src/paradigms/nominal/participle'
 import type { PronounId } from '../../../../../src/paradigms/pronouns'
-import type { Mood, Tense, VerbTense, Voice } from '../../../../../src/paradigms/tense'
+import type { Mood, Tense, VerbParadigm, VerbTense, Voice } from '../../../../../src/paradigms/tense'
 import type { DiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import { applyDiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import type { DisplayVerb } from '../../../../../src/paradigms/verb-types'
@@ -56,6 +56,7 @@ interface VerbDetailProps {
   speechVoice?: string
   initialTense?: VerbTense
   highlightedPronoun?: PronounId
+  highlightedNominal?: Exclude<VerbParadigm, VerbTense>
   onOpenVerb: (verb: DisplayVerb) => void
 }
 
@@ -160,6 +161,7 @@ export function VerbDetail({
   speechVoice,
   initialTense = 'active.past',
   highlightedPronoun,
+  highlightedNominal,
   onOpenVerb,
 }: VerbDetailProps) {
   const theme = useThemeTokens()
@@ -405,6 +407,7 @@ export function VerbDetail({
                     key={item.key}
                     accessibilityLabel={getCopy(language).t('aria.explanation', { word: item.label })}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: item.key === highlightedNominal }}
                     onLongPress={(event) =>
                       void showFormActions(item.values.filter(Boolean).join('، '), {
                         x: event.nativeEvent.pageX,
@@ -431,7 +434,14 @@ export function VerbDetail({
                             }
                       }
                     >
-                      <Text style={{ color: theme.inkSecondary, fontSize: LABEL_SIZE }}>{item.label}</Text>
+                      <Text
+                        style={{
+                          color: item.key === highlightedNominal ? theme.accent : theme.inkSecondary,
+                          fontSize: LABEL_SIZE,
+                        }}
+                      >
+                        {item.label}
+                      </Text>
                       <View
                         style={{
                           alignItems: 'center',
@@ -445,6 +455,7 @@ export function VerbDetail({
                           style={{
                             fontSize: 28,
                             lineHeight: 44,
+                            ...(item.key === highlightedNominal ? { color: theme.accent } : null),
                             ...(item.values.length > 1 ? { flex: 1 } : { flexShrink: 1 }),
                           }}
                         >

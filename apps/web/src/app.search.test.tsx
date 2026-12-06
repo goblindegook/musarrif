@@ -36,4 +36,17 @@ describe('Search', () => {
       pronounRows: document.querySelectorAll('[id="2ms"]').length,
     }).toEqual({ url: '/verbs/Elm-1/active/present/indicative/#2ms', pronounRows: 1 })
   })
+
+  it('opens the verb of a selected nominal reading with that nominal marked', async () => {
+    renderApp('/#/verbs')
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+
+    await user.type(screen.getByLabelText('Verb'), 'عالم')
+    await user.click(document.querySelector('[id^="search-reading-Elm-1-active.participle-n-"]')!)
+
+    expect({
+      url: `${currentUrl()}${window.location.hash}`,
+      nominals: document.querySelectorAll('[id="active.participle"]').length,
+    }).toEqual({ url: '/verbs/Elm-1/#active.participle', nominals: 1 })
+  })
 })

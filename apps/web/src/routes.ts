@@ -18,11 +18,13 @@ export const { Route, Router, RoutingProvider, useRouting } = createRouting({
   parse,
 })
 
-// Nominal readings have no pronoun and the verb page has no anchor for them, so they open the verb itself.
+// Nominal readings have no pronoun, so the nominal itself is the fragment on the verb page.
 export function verbTarget(verb: DisplayVerb, reading?: Reading): { route: AppRoute; fragment?: string } {
-  const [voice, tense, mood] = reading?.paradigm.split('.') ?? []
-  const pronoun = reading?.pronoun
-  if (pronoun == null || !isVoice(voice) || !isTense(tense)) return { route: ['verbs', verb.id] }
+  if (reading == null) return { route: ['verbs', verb.id] }
+  const [voice, tense, mood] = reading.paradigm.split('.')
+  const pronoun = reading.pronoun
+  if (pronoun == null || !isVoice(voice) || !isTense(tense))
+    return { route: ['verbs', verb.id], fragment: reading.paradigm }
   if (tense === 'imperative') return { route: ['verbs', verb.id, 'active', tense], fragment: pronoun }
   if (tense === 'present' && isMood(mood)) return { route: ['verbs', verb.id, voice, tense, mood], fragment: pronoun }
   return { route: ['verbs', verb.id, voice, tense], fragment: pronoun }

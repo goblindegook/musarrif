@@ -207,4 +207,20 @@ describe('verb detail route', () => {
       '3rd person feminine singular: تَعلَمُ',
     )
   })
+
+  test('opens a nominal reading with that nominal selected', async () => {
+    mockParams = { verbId: 'Elm-1', paradigm: 'active.participle' }
+    const repository = createInMemoryRepository()
+    await render(
+      <UserDataProvider repositoryFactory={async () => repository}>
+        <VerbScreen source="search" />
+      </UserDataProvider>,
+    )
+    await act(async () => {})
+
+    expect(screen.getByRole('button', { selected: true })).toHaveProp(
+      'accessibilityLabel',
+      'Show explanation for Active participle',
+    )
+  })
 })

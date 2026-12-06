@@ -18,8 +18,11 @@ import { VerbDetail } from './VerbDetail'
 export function VerbScreen({ source }: { source: 'search' | 'build' }) {
   const params = useLocalSearchParams<{ verbId: string; paradigm?: string; pronoun?: string }>()
   const verbId = Array.isArray(params.verbId) ? params.verbId[0] : params.verbId
-  // Route params are plain strings, and nominal paradigms have no table to open.
+  // Route params are plain strings: a tense opens its table, a nominal is highlighted below it.
   const initialTense = ALL_TENSES.find((tense) => tense === params.paradigm)
+  const highlightedNominal = (['masdar', 'active.participle', 'passive.participle'] as const).find(
+    (paradigm) => paradigm === params.paradigm,
+  )
   const highlightedPronoun = PRONOUN_IDS.find((pronoun) => pronoun === params.pronoun)
   const router = useRouter()
   const canGoBack = router.canGoBack()
@@ -126,6 +129,7 @@ export function VerbScreen({ source }: { source: 'search' | 'build' }) {
       </Stack.Toolbar>
       <VerbDetail
         diacriticsPreference={diacriticsPreference}
+        highlightedNominal={highlightedNominal}
         highlightedPronoun={highlightedPronoun}
         initialTense={initialTense}
         language={language}
