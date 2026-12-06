@@ -1,15 +1,19 @@
 import { styled } from 'goober'
 import { forwardRef } from 'preact/compat'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { localizedParadigm, localizedPronoun } from '../../../../src/localization'
+import { analyse, type Reading } from '../../../../src/paradigms/analyser'
 import { normalizeQuery, search } from '../../../../src/paradigms/search'
 import { applyDiacriticsPreference } from '../../../../src/paradigms/tokens'
 import { type DisplayVerb, formatFormLabel } from '../../../../src/paradigms/verbs'
 import { Overlay, type OverlayProps } from '../atoms/Overlay'
 import { useI18n } from '../hooks/useI18n'
 
+type Row = { kind: 'reading'; id: string; reading: Reading } | { kind: 'verb'; id: string; verb: DisplayVerb }
+
 interface SearchProps {
   id?: string
-  onSelect: (verb: DisplayVerb) => void
+  onSelect: (verb: DisplayVerb, reading?: Reading) => void
   selectedVerb?: DisplayVerb | null
 }
 
@@ -29,15 +33,32 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
   }, [])
 
   const matchingVerbs = useMemo<DisplayVerb[]>(() => {
-    if (normalizeQuery(query).length < 2) return []
+    if (normalizeQuery(query).length === 0) return []
     return search(query, { gloss, language: hasLexicon ? lang : 'none' })
   }, [hasLexicon, lang, query, gloss])
 
+  const readings = useMemo(() => analyse(query), [query])
+
   const suggested = useMemo(() => matchingVerbs.slice(0, 20), [matchingVerbs])
 
+  const readingRows = useMemo<Row[]>(
+    () =>
+      readings.map((reading, index) => ({
+        kind: 'reading',
+        id: `search-reading-${reading.verb.id}-${reading.paradigm}-${reading.pronoun ?? 'n'}-${index}`,
+        reading,
+      })),
+    [readings],
+  )
+  const verbRows = useMemo<Row[]>(
+    () => suggested.map((verb) => ({ kind: 'verb', id: `search-suggestion-${verb.id}`, verb })),
+    [suggested],
+  )
+  const rows = useMemo(() => [...readingRows, ...verbRows], [readingRows, verbRows])
+
   useEffect(() => {
-    setHighlightedIndex((current) => Math.max(Math.min(current, suggested.length - 1), 0))
-  }, [suggested.length])
+    setHighlightedIndex((current) => Math.max(Math.min(current, rows.length - 1), 0))
+  }, [rows.length])
 
   useEffect(() => {
     if (!selectedVerb) return
@@ -46,13 +67,15 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
   }, [selectedVerb])
 
   useEffect(() => {
-    if (!suggestionsOpen || highligtedIndex < 0 || !suggested[highligtedIndex]) return
-    document.getElementById(`search-suggestion-${suggested[highligtedIndex].id}`)?.scrollIntoView({ block: 'nearest' })
-  }, [highligtedIndex, suggested, suggestionsOpen])
+    if (!suggestionsOpen || highligtedIndex < 0 || !rows[highligtedIndex]) return
+    document.getElementById(rows[highligtedIndex].id)?.scrollIntoView({ block: 'nearest' })
+  }, [highligtedIndex, rows, suggestionsOpen])
 
   const handleSelect = useCallback(
-    (verb: DisplayVerb) => {
-      onSelect(verb)
+    (row: Row) => {
+      const verb = row.kind === 'reading' ? row.reading.verb : row.verb
+      if (row.kind === 'reading') onSelect(verb, row.reading)
+      else onSelect(verb)
       setQuery(verb.lemma)
       setSuggestionsOpen(false)
       inputRef.current?.blur?.()
@@ -66,6 +89,67 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
     if (query.length === 0) return lang === 'ar' ? 'rtl' : 'ltr'
     return latinCount > arabicCount ? 'ltr' : 'rtl'
   }, [query, lang])
+
+  const renderRow = (row: Row, index: number) => {
+    const isHighlighted = index === highligtedIndex
+    const verb = row.kind === 'reading' ? row.reading.verb : row.verb
+    const formLabel = formatFormLabel(verb.form, verb.root)
+    const reading = row.kind === 'reading' ? row.reading : undefined
+    const tenseLabel = reading && localizedParadigm(t, reading.paradigm)
+    const pronounLabel = reading?.pronoun && localizedPronoun(t, reading.pronoun, true)
+    return (
+      <SuggestionItem
+        id={row.id}
+        type="button"
+        key={row.id}
+        role="option"
+        aria-selected={isHighlighted}
+        highlighted={isHighlighted}
+        onPointerDown={(event) => {
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+        onFocus={() => setSuggestionsOpen(true)}
+        onMouseEnter={() => setHighlightedIndex(index)}
+        onClick={(event) => {
+          event.preventDefault()
+          handleSelect(row)
+        }}
+        aria-label={[
+          verb.lemma,
+          t('meta.form.withNumber', { form: formLabel }),
+          lang !== 'ar' && gloss(verb.id),
+          tenseLabel,
+          pronounLabel,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {reading ? (
+          <ReadingLabel dir={dir} lang={lang}>
+            {lang !== 'ar' && <ReadingGloss>{gloss(verb.id)}</ReadingGloss>}
+            <ReadingDetail>
+              {lang !== 'ar' && ' · '}
+              <ReadingTense>{tenseLabel}</ReadingTense>
+              {pronounLabel && ` · ${pronounLabel}`}
+            </ReadingDetail>
+          </ReadingLabel>
+        ) : (
+          lang !== 'ar' && (
+            <SuggestionItemTranslation dir={dir} lang={lang}>
+              {gloss(verb.id)}
+            </SuggestionItemTranslation>
+          )
+        )}
+        <SuggestionItemVerb>
+          <SuggestionItemVerbLabel dir="rtl" lang="ar">
+            {applyDiacriticsPreference(verb.lemma, diacriticsPreference)}
+          </SuggestionItemVerbLabel>
+          <SuggestionItemVerbForm>{formLabel}</SuggestionItemVerbForm>
+        </SuggestionItemVerb>
+      </SuggestionItem>
+    )
+  }
 
   return (
     <>
@@ -104,8 +188,8 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown') {
               event.preventDefault()
-              if (suggested.length > 0) setSuggestionsOpen(true)
-              setHighlightedIndex((current) => Math.min(current + 1, suggested.length - 1))
+              if (rows.length > 0) setSuggestionsOpen(true)
+              setHighlightedIndex((current) => Math.min(current + 1, rows.length - 1))
             }
             if (event.key === 'ArrowUp') {
               event.preventDefault()
@@ -113,12 +197,8 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
             }
             if (event.key === 'Enter') {
               event.preventDefault()
-              if (suggested.length > 0) {
-                const index = Math.max(highligtedIndex, 0)
-                handleSelect(suggested[index])
-              } else if (matchingVerbs.length > 0) {
-                handleSelect(matchingVerbs[0])
-              }
+              const row = rows[Math.max(highligtedIndex, 0)]
+              if (row) handleSelect(row)
             }
             if (event.key === 'Escape') {
               event.preventDefault()
@@ -139,60 +219,27 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
           aria-label={t('verbLabel')}
           role="combobox"
           aria-expanded={suggestionsOpen}
-          aria-controls={suggestionsOpen && suggested.length > 0 ? `${id ?? 'verb-search'}-suggestions` : ''}
+          aria-controls={suggestionsOpen && rows.length > 0 ? `${id ?? 'verb-search'}-suggestions` : ''}
           aria-autocomplete="list"
-          aria-activedescendant={
-            highligtedIndex >= 0 && suggested[highligtedIndex]
-              ? `search-suggestion-${suggested[highligtedIndex].id}`
-              : undefined
-          }
+          aria-activedescendant={highligtedIndex >= 0 ? rows[highligtedIndex]?.id : undefined}
         />
 
-        {suggestionsOpen && suggested.length > 0 && (
+        {suggestionsOpen && rows.length > 0 && (
           <SuggestionMenu id={`${id ?? 'verb-search'}-suggestions`} role="listbox" aria-label={t('verbLabel')}>
-            {suggested.map((verb, index) => {
-              const isHighlighted = index === highligtedIndex
-              const formLabel = formatFormLabel(verb.form, verb.root)
-              return (
-                <SuggestionItem
-                  id={`search-suggestion-${verb.id}`}
-                  type="button"
-                  key={verb.id}
-                  role="option"
-                  aria-selected={isHighlighted}
-                  highlighted={isHighlighted}
-                  onPointerDown={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                  }}
-                  onFocus={() => setSuggestionsOpen(true)}
-                  onMouseEnter={() => setHighlightedIndex(index)}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    handleSelect(verb)
-                  }}
-                  aria-label={[
-                    verb.lemma,
-                    t('meta.form.withNumber', { form: formLabel }),
-                    lang !== 'ar' && gloss(verb.id),
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {lang !== 'ar' && (
-                    <SuggestionItemTranslation dir={dir} lang={lang}>
-                      {gloss(verb.id)}
-                    </SuggestionItemTranslation>
-                  )}
-                  <SuggestionItemVerb>
-                    <SuggestionItemVerbLabel dir="rtl" lang="ar">
-                      {applyDiacriticsPreference(verb.lemma, diacriticsPreference)}
-                    </SuggestionItemVerbLabel>
-                    <SuggestionItemVerbForm>{formLabel}</SuggestionItemVerbForm>
-                  </SuggestionItemVerb>
-                </SuggestionItem>
-              )
-            })}
+            {readingRows.length > 0 && (
+              <SuggestionGroup aria-labelledby={`${id ?? 'verb-search'}-readings-heading`}>
+                <SectionHeader id={`${id ?? 'verb-search'}-readings-heading`}>
+                  {t('search.matchingForms')}
+                </SectionHeader>
+                {readingRows.map((row, index) => renderRow(row, index))}
+              </SuggestionGroup>
+            )}
+            {verbRows.length > 0 && (
+              <SuggestionGroup aria-labelledby={`${id ?? 'verb-search'}-verbs-heading`}>
+                <SectionHeader id={`${id ?? 'verb-search'}-verbs-heading`}>{t('search.verbs')}</SectionHeader>
+                {verbRows.map((row, index) => renderRow(row, readingRows.length + index))}
+              </SuggestionGroup>
+            )}
           </SuggestionMenu>
         )}
       </SuggestionContainer>
@@ -339,6 +386,49 @@ const SuggestionItem = styled('button')<{ highlighted?: boolean }>`
   @media (min-width: 960px) {
     padding: 0.25rem 1rem;
   }
+`
+
+const SuggestionGroup = styled('fieldset')`
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+`
+
+const SectionHeader = styled('h3')`
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0.5rem 1.5rem;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  @media (min-width: 960px) {
+    padding: 0.5rem 1rem;
+  }
+`
+
+const ReadingLabel = styled('span')`
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+`
+
+const ReadingGloss = styled('span')`
+  color: var(--color-text-primary);
+`
+
+const ReadingDetail = styled('span')`
+  color: var(--color-text-muted);
+`
+
+const ReadingTense = styled('span')`
+  text-transform: lowercase;
 `
 
 const SuggestionItemVerbLabel = styled('span')`

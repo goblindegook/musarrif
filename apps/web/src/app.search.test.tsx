@@ -19,9 +19,21 @@ describe('Search', () => {
     const input = screen.getByLabelText('Verb')
 
     await user.type(input, 'كتب')
-    expect(await screen.findByText('to write', { selector: '[role="option"] *' })).toBeInTheDocument()
-    await user.keyboard('{Enter}')
+    await user.click(document.querySelector('[id="search-suggestion-ktb-1"]')!)
 
     expect(currentUrl()).toBe('/verbs/ktb-1/')
+  })
+
+  it('opens the tense of a selected reading with its pronoun row marked', async () => {
+    renderApp('/#/verbs')
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+
+    await user.type(screen.getByLabelText('Verb'), 'تَعلَمُ')
+    await user.click(document.querySelector('[id^="search-reading-Elm-1-active.present.indicative-2ms-"]')!)
+
+    expect({
+      url: `${currentUrl()}${window.location.hash}`,
+      pronounRows: document.querySelectorAll('[id="2ms"]').length,
+    }).toEqual({ url: '/verbs/Elm-1/active/present/indicative/#2ms', pronounRows: 1 })
   })
 })

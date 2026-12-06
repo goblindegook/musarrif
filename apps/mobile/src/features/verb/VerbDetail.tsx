@@ -16,6 +16,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 import { formIVowelPattern } from '../../../../../src/paradigms/form-i-vowels'
 import { deriveMasdar } from '../../../../../src/paradigms/nominal/masdar'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../../../src/paradigms/nominal/participle'
+import type { PronounId } from '../../../../../src/paradigms/pronouns'
 import type { Mood, Tense, VerbTense, Voice } from '../../../../../src/paradigms/tense'
 import type { DiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import { applyDiacriticsPreference } from '../../../../../src/paradigms/tokens'
@@ -53,6 +54,8 @@ interface VerbDetailProps {
   language: Language
   diacriticsPreference: DiacriticsPreference
   speechVoice?: string
+  initialTense?: VerbTense
+  highlightedPronoun?: PronounId
   onOpenVerb: (verb: DisplayVerb) => void
 }
 
@@ -150,13 +153,21 @@ function DetailItem({
   )
 }
 
-export function VerbDetail({ verb, language, diacriticsPreference, speechVoice, onOpenVerb }: VerbDetailProps) {
+export function VerbDetail({
+  verb,
+  language,
+  diacriticsPreference,
+  speechVoice,
+  initialTense = 'active.past',
+  highlightedPronoun,
+  onOpenVerb,
+}: VerbDetailProps) {
   const theme = useThemeTokens()
   const motion = useMotionDuration(240)
   const pickerHeight = useScaledSize(44)
   const t = translate(language)
   const direction = getLocaleDirection(language)
-  const [selected, setSelected] = useState<VerbTense>('active.past')
+  const [selected, setSelected] = useState<VerbTense>(initialTense)
   const [insight, setInsight] = useState<InsightTarget>()
   const [insightOpen, setInsightOpen] = useState(false)
   // The target stays after dismissal so the sheet keeps its content while it animates out.
@@ -377,6 +388,8 @@ export function VerbDetail({ verb, language, diacriticsPreference, speechVoice, 
               language={language}
               verb={verb}
               tense={selected}
+              // The pronoun belongs to the reading's tense, so it stops marking a row once another tense is shown.
+              highlightedPronoun={selected === initialTense ? highlightedPronoun : undefined}
               diacriticsPreference={diacriticsPreference}
               onActions={(arabic, point) => void showFormActions(arabic, point)}
               onExplain={(pronoun, arabic) => showInsight({ verbTense: selected, pronoun, arabic })}

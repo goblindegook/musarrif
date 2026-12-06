@@ -46,7 +46,8 @@ export interface RouterProps<TRoute> {
 
 export interface RoutingContextValue<TRoute extends RouteSegments> {
   route: TRoute
-  navigateTo: (route: TRoute, options?: { replace?: boolean }) => void
+  navigateTo: (route: TRoute, options?: { replace?: boolean; fragment?: string }) => void
+  fragment: string
   toHref: (route: TRoute) => string
   queryParams: URLSearchParams
   setQueryParams: (
@@ -104,12 +105,17 @@ function splitPathAndQuery(path: string): { path: string; query: string } {
   }
 }
 
-function readLocation(mode: RoutingMode): { path: string; query: string } {
+// A hash route carries its own fragment after a second '#', so the router drops everything from there before matching.
+function splitHashRoute(hash: string): { path: string; query: string; fragment: string } {
+  const [route = '', ...rest] = hash.replace(/^#/, '').split('#')
+  return { ...splitPathAndQuery(route), fragment: rest.join('#') }
+}
+
+function readLocation(mode: RoutingMode): { path: string; query: string; fragment: string } {
   const { pathname, search, hash } = window.location
-  if (mode === 'hash') return splitPathAndQuery(hash.replace(/^#/, ''))
-  if (pathname.split('/').filter(Boolean).length === 0 && hash.startsWith('#/'))
-    return splitPathAndQuery(hash.replace(/^#/, ''))
-  return { path: pathname, query: search }
+  if (mode === 'hash') return splitHashRoute(hash)
+  if (pathname.split('/').filter(Boolean).length === 0 && hash.startsWith('#/')) return splitHashRoute(hash)
+  return { path: pathname, query: search, fragment: hash.replace(/^#/, '') }
 }
 
 function readSegments(mode: RoutingMode): readonly string[] {
@@ -128,6 +134,12 @@ function readSegments(mode: RoutingMode): readonly string[] {
 function readQuery(mode: RoutingMode): string {
   return readLocation(mode).query
 }
+
+function readFragment(mode: RoutingMode): string {
+  return readLocation(mode).fragment
+}
+
+const withFragment = (fragment: string) => (fragment === '' ? '' : `#${fragment}`)
 
 function toHref(route: RouteSegments, mode: RoutingMode): string {
   const segments = route.map(encodeURIComponent)
@@ -163,19 +175,24 @@ export function createRouting<TRoute extends RouteSegments>({ mode = 'hash', par
   const RoutingProvider = ({ children }: { children: ComponentChildren }) => {
     const [route, setRoute] = useState<TRoute>(() => parse(readSegments(mode)))
     const [query, setQuery] = useState(() => normalizeQuery(readQuery(mode)))
+    const [fragment, setFragment] = useState(() => readFragment(mode))
     const previousRouteHref = useRef<string | null>(null)
 
     useEffect(() => {
       const syncRouteFromLocation = () => {
         const routeFromLocation = parse(readSegments(mode))
         const queryFromLocation = normalizeQuery(readQuery(mode))
-        const nextHref = `${toHref(routeFromLocation, mode)}${queryFromLocation}`
+        const fragmentFromLocation = readFragment(mode)
+        const nextHref = `${toHref(routeFromLocation, mode)}${queryFromLocation}${withFragment(fragmentFromLocation)}`
         const currentHref =
-          mode === 'hash' ? window.location.hash : `${window.location.pathname}${window.location.search}`
+          mode === 'hash'
+            ? window.location.hash
+            : `${window.location.pathname}${window.location.search}${window.location.hash}`
 
         if (currentHref !== nextHref) window.history.replaceState({}, '', nextHref)
         setRoute(routeFromLocation)
         setQuery(queryFromLocation)
+        setFragment(fragmentFromLocation)
       }
 
       syncRouteFromLocation()
@@ -190,16 +207,20 @@ export function createRouting<TRoute extends RouteSegments>({ mode = 'hash', par
 
     useEffect(() => {
       const routeHref = toHref(route, mode)
-      if (previousRouteHref.current != null && previousRouteHref.current !== routeHref) window.scrollTo(0, 0)
+      // A fragment names the row the page scrolls to itself; resetting to the top here would undo that.
+      if (previousRouteHref.current != null && previousRouteHref.current !== routeHref && fragment === '')
+        window.scrollTo(0, 0)
       previousRouteHref.current = routeHref
-    }, [route])
+    }, [route, fragment])
 
-    const navigateTo = useCallback((nextRoute: TRoute, options?: { replace?: boolean }) => {
-      const nextHref = toHref(nextRoute, mode)
+    const navigateTo = useCallback((nextRoute: TRoute, options?: { replace?: boolean; fragment?: string }) => {
+      const nextFragment = options?.fragment ?? ''
+      const nextHref = `${toHref(nextRoute, mode)}${withFragment(nextFragment)}`
       if (options?.replace) window.history.replaceState({}, '', nextHref)
       else window.history.pushState({}, '', nextHref)
       setRoute(nextRoute)
       setQuery('')
+      setFragment(nextFragment)
     }, [])
 
     const queryParams = useMemo(() => new URLSearchParams(query.replace(/^\?/, '')), [query])
@@ -208,9 +229,11 @@ export function createRouting<TRoute extends RouteSegments>({ mode = 'hash', par
       (updater: URLSearchParams | ((current: URLSearchParams) => URLSearchParams), options?: { replace?: boolean }) => {
         const nextInput = typeof updater === 'function' ? updater(queryParams) : updater
         const nextQuery = normalizeQuery(nextInput.toString())
-        const nextHref = `${toHref(route, mode)}${nextQuery}`
+        const nextHref = `${toHref(route, mode)}${nextQuery}${withFragment(fragment)}`
         const currentHref =
-          mode === 'hash' ? window.location.hash : `${window.location.pathname}${window.location.search}`
+          mode === 'hash'
+            ? window.location.hash
+            : `${window.location.pathname}${window.location.search}${window.location.hash}`
 
         if (currentHref === nextHref) return
 
@@ -218,12 +241,19 @@ export function createRouting<TRoute extends RouteSegments>({ mode = 'hash', par
         else window.history.replaceState({}, '', nextHref)
         setQuery(nextQuery)
       },
-      [queryParams, route],
+      [queryParams, route, fragment],
     )
 
     const value = useMemo<RoutingContextValue<TRoute>>(
-      () => ({ route, navigateTo, toHref: (route: TRoute) => toHref(route, mode), queryParams, setQueryParams }),
-      [route, navigateTo, queryParams, setQueryParams],
+      () => ({
+        route,
+        navigateTo,
+        fragment,
+        toHref: (route: TRoute) => toHref(route, mode),
+        queryParams,
+        setQueryParams,
+      }),
+      [route, navigateTo, fragment, queryParams, setQueryParams],
     )
 
     return <RoutingContext.Provider value={value}>{children}</RoutingContext.Provider>

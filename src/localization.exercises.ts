@@ -11,7 +11,7 @@ import type {
   PronounClassId,
   Recommendation,
 } from './exercises/mastery'
-import { localizedPronoun, localizedRootShape, localizedTense, type Translate } from './localization'
+import { localizedParadigm, localizedPronoun, localizedRootShape, type Translate } from './localization'
 import type { VerbTense } from './paradigms/tense'
 import { toRoman } from './primitives/numbers'
 
@@ -61,7 +61,7 @@ export function localizedMasteryItem(t: Translate, item: AnyMasteryItem): string
     case 'forms':
       return t('exercise.stats.mastery.form', { form: toRoman(item.value) })
     case 'tenses':
-      return localizedTense(t, item.value)
+      return localizedParadigm(t, item.value)
     case 'pronouns':
       return localizedPronoun(t, item.value)
     case 'nominals':
@@ -187,7 +187,7 @@ function localizedStage(t: Translate, stage: InsightStage): string {
     case 'rootTypes':
       return t('exercise.insights.stage.next.rootTypes', { value: localizedRootShape(t, stage.nextValue) })
     case 'tenses':
-      return t('exercise.insights.stage.next.tenses', { value: localizedTense(t, stage.nextValue) })
+      return t('exercise.insights.stage.next.tenses', { value: localizedParadigm(t, stage.nextValue) })
     case 'forms':
       return t('exercise.insights.stage.next.forms', { value: toRoman(Number(stage.nextValue)) })
     case 'pronouns':
@@ -356,7 +356,7 @@ function localizedInsightDimension(t: Translate, dimension: InsightDimension): s
     case 'nominal':
       return localizedUnlock(t, dimension.value)
     case 'tense':
-      return localizedTense(t, dimension.value).toLowerCase()
+      return localizedParadigm(t, dimension.value).toLowerCase()
     case 'pronounClass':
       return localizedPronounClass(t, dimension.value)
   }
@@ -417,7 +417,7 @@ function localizedStreakDimension(t: Translate, candidate: InsightCandidate): st
     case 'form':
       return t('exercise.stats.mastery.form', { form: toRoman(Number(candidate.value)) })
     case 'tense':
-      return localizedTense(t, candidate.value)
+      return localizedParadigm(t, candidate.value)
     case 'pronounClass':
       return localizedPronounClass(t, candidate.value)
     case 'nominal':
@@ -429,7 +429,7 @@ export function localizedPrompt(t: Translate, exercise: Exercise): string {
   switch (exercise.kind) {
     case 'conjugation':
       return t('exercise.prompt.conjugation', {
-        tense: (exercise.withVoice ? localizedTense : localizedVoicelessTense)(t, exercise.tense).toLowerCase(),
+        tense: (exercise.withVoice ? localizedParadigm : localizedVoicelessTense)(t, exercise.tense).toLowerCase(),
         pronoun: localizedPronoun(t, exercise.pronoun),
       })
     case 'masdarForm':
@@ -471,7 +471,7 @@ export function localizedPrompt(t: Translate, exercise: Exercise): string {
 
 export function localizedOptions(t: Translate, exercise: Exercise): readonly string[] {
   if (exercise.kind !== 'verbTense') return exercise.options
-  const localized = exercise.withVoice ? localizedTense : localizedVoicelessTense
+  const localized = exercise.withVoice ? localizedParadigm : localizedVoicelessTense
   return exercise.tenses.map((tense) => localized(t, tense))
 }
 

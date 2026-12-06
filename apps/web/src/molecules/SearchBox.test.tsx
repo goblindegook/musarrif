@@ -1,7 +1,8 @@
-import { cleanup, screen } from '@testing-library/preact'
+import { cleanup, screen, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { act } from 'preact/test-utils'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { getVerbById } from '../../../../src/paradigms/verbs'
 import { renderWithProviders } from '../test/fixtures'
 import { Search } from './SearchBox'
 
@@ -102,5 +103,108 @@ describe('Search mobile behavior', () => {
     await user.clear(input)
     await user.type(input, 'كتب')
     expect(input).toHaveAttribute('lang', 'ar')
+  })
+})
+
+describe('Search readings', () => {
+  beforeEach(() => {
+    window.scrollTo = vi.fn()
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  test('lists a Matching forms section above the Verbs section', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { container } = renderWithProviders(<Search onSelect={noop} />)
+    await user.type(screen.getByLabelText('Verb'), 'تعلم')
+
+    const listbox = within(container.querySelector<HTMLElement>('[role="listbox"]')!)
+    const readingsHeader = listbox.getByText('Matching forms')
+    const verbsHeader = listbox.getByText('Verbs')
+    expect({
+      readings: container.querySelectorAll('[id^="search-reading-"]').length,
+      verbs: container.querySelectorAll('[id^="search-suggestion-"]').length > 0,
+      readingsFirst: Boolean(readingsHeader.compareDocumentPosition(verbsHeader) & Node.DOCUMENT_POSITION_FOLLOWING),
+    }).toEqual({ readings: 40, verbs: true, readingsFirst: true })
+  })
+
+  test('a reading shows the gloss, the tense and the pronoun', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { container } = renderWithProviders(<Search onSelect={noop} />)
+    await user.type(screen.getByLabelText('Verb'), 'تعلم')
+
+    expect(container.querySelector('[id^="search-reading-Elm-1-active.present.indicative-3fs-"]')).toHaveTextContent(
+      'to know · Active Present · 3rd f. s.',
+    )
+  })
+
+  test('a one-letter query lists readings and verbs', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { container } = renderWithProviders(<Search onSelect={noop} />)
+    await user.type(screen.getByLabelText('Verb'), 'ق')
+
+    const listbox = within(container.querySelector<HTMLElement>('[role="listbox"]')!)
+    expect(container.querySelector('[id^="search-reading-wqy-1-active.imperative-2ms-"]')).toHaveTextContent(
+      'Imperative · 2nd m. s.',
+    )
+    expect(listbox.getByText('Verbs')).toBeInTheDocument()
+  })
+
+  test('clicking a reading selects it', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const onSelect = vi.fn()
+    const { container } = renderWithProviders(<Search onSelect={onSelect} />)
+    await user.type(screen.getByLabelText('Verb'), 'تعلم')
+
+    await user.click(container.querySelector('[id^="search-reading-Elm-1-active.present.indicative-3fs-"]')!)
+
+    expect(onSelect).toHaveBeenCalledWith(getVerbById('Elm-1'), {
+      verb: getVerbById('Elm-1'),
+      paradigm: 'active.present.indicative',
+      pronoun: '3fs',
+      form: 'تَعْلَمُ',
+    })
+  })
+
+  test('Enter picks the first reading when nothing is highlighted', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const onSelect = vi.fn()
+    renderWithProviders(<Search onSelect={onSelect} />)
+    await user.type(screen.getByLabelText('Verb'), 'تَعلَمُ')
+
+    await user.keyboard('{Enter}')
+
+    expect(onSelect).toHaveBeenCalledWith(getVerbById('Elm-1'), {
+      verb: getVerbById('Elm-1'),
+      paradigm: 'active.present.indicative',
+      pronoun: '2ms',
+      form: 'تَعْلَمُ',
+    })
+  })
+
+  test('arrow keys move from the last reading into the verbs', async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const onSelect = vi.fn()
+    renderWithProviders(<Search onSelect={onSelect} />)
+    await user.type(screen.getByLabelText('Verb'), 'تَعلَمُ')
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+
+    expect(onSelect).toHaveBeenCalledWith(getVerbById('Elm-1'))
+  })
+
+  test('an Arabic UI reading starts with the tense and carries no gloss', async () => {
+    localStorage.setItem('conjugator:language', JSON.stringify('ar'))
+    localStorage.setItem('conjugator:diacriticsPreference', JSON.stringify('all'))
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const { container } = renderWithProviders(<Search onSelect={noop} />)
+    await user.type(container.querySelector('input[type="search"]')!, 'تعلم')
+
+    expect(container.querySelector('[id^="search-reading-Elm-1-active.present.indicative-3fs-"]')?.textContent).toMatch(
+      /^ٱلْمُضَارِعُ ٱلْمَعْلُومُ/,
+    )
   })
 })

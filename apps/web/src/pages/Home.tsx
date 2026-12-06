@@ -2,6 +2,7 @@ import { styled } from 'goober'
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import * as v from 'valibot'
 import { localizedRootShape, localizedSortOrder } from '../../../../src/localization'
+import type { Reading } from '../../../../src/paradigms/analyser'
 import { analyzeRoot, type RootShape } from '../../../../src/paradigms/roots'
 import {
   type DisplayVerb,
@@ -29,7 +30,7 @@ import { Search } from '../molecules/SearchBox'
 import { VerbIndexRow } from '../molecules/VerbIndexRow'
 import { VerbPill } from '../molecules/VerbPill'
 import { ConjugateBox } from '../organisms/ConjugateBox'
-import { useRouting } from '../routes'
+import { useRouting, verbTarget } from '../routes'
 
 const VERBS_PER_PAGE = 30
 
@@ -165,7 +166,13 @@ export function Home() {
   const favouriteVerbIds = useMemo(() => new Set(favourites.map((verb) => verb.id)), [favourites])
   const visibleVerbs = useMemo(() => filterVerbs(query, favouriteVerbIds), [favouriteVerbIds, query])
 
-  const handleSelect = useCallback((verb: DisplayVerb) => navigateTo(['verbs', verb.id]), [navigateTo])
+  const handleSelect = useCallback(
+    (verb: DisplayVerb, reading?: Reading) => {
+      const { route, fragment } = verbTarget(verb, reading)
+      navigateTo(route, { fragment })
+    },
+    [navigateTo],
+  )
 
   const isFilterDisabled = useCallback(
     (isActive: boolean, query: Query) =>

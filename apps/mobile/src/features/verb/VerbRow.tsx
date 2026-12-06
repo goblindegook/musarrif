@@ -1,5 +1,7 @@
 import { SymbolView } from 'expo-symbols'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { localizedParadigm, localizedPronoun } from '../../../../../src/localization'
+import type { Reading } from '../../../../../src/paradigms/analyser'
 import { formIVowelPattern } from '../../../../../src/paradigms/form-i-vowels'
 import { applyDiacriticsPreference, type DiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import type { DisplayVerb } from '../../../../../src/paradigms/verb-types'
@@ -14,6 +16,7 @@ export function VerbRow({
   includeIdInLabel = false,
   language,
   onPress,
+  reading,
   showDivider = true,
   testID,
   verb,
@@ -21,7 +24,8 @@ export function VerbRow({
   diacriticsPreference: DiacriticsPreference
   includeIdInLabel?: boolean
   language: Language
-  onPress: (verb: DisplayVerb) => void
+  onPress: (verb: DisplayVerb, reading?: Reading) => void
+  reading?: Reading
   showDivider?: boolean
   testID?: string
   verb: DisplayVerb
@@ -33,6 +37,8 @@ export function VerbRow({
   const form = formatFormLabel(verb.form, verb.root)
   const vowelPattern = isTriliteralFormIDisplayVerb(verb) ? formIVowelPattern(verb) : undefined
   const verbGloss = language === 'ar' ? undefined : gloss(verb.id)
+  const tense = reading && localizedParadigm(t, reading.paradigm)
+  const pronounLabel = reading?.pronoun && localizedPronoun(t, reading.pronoun, true)
 
   return (
     <Pressable
@@ -41,12 +47,14 @@ export function VerbRow({
         t('meta.form.withNumber', { form }),
         vowelPattern,
         verbGloss,
+        tense,
+        pronounLabel,
         includeIdInLabel ? verb.id : null,
       ]
         .filter(Boolean)
         .join(', ')}
       accessibilityRole="button"
-      onPress={() => onPress(verb)}
+      onPress={() => (reading ? onPress(verb, reading) : onPress(verb))}
       style={({ pressed }) => [
         styles.row,
         {
@@ -78,7 +86,16 @@ export function VerbRow({
         <ArabicText allowFontScaling style={styles.lemma}>
           {lemma}
         </ArabicText>
-        {verbGloss ? (
+        {reading ? (
+          <Text allowFontScaling style={[styles.gloss, { color: theme.ink }]}>
+            {verbGloss}
+            <Text style={{ color: theme.inkMuted }}>
+              {verbGloss ? ' · ' : ''}
+              <Text style={styles.tense}>{tense}</Text>
+              {pronounLabel ? ` · ${pronounLabel}` : ''}
+            </Text>
+          </Text>
+        ) : verbGloss ? (
           <Text allowFontScaling style={[styles.gloss, { color: theme.inkSecondary }]}>
             {verbGloss}
           </Text>
@@ -101,5 +118,6 @@ const styles = StyleSheet.create({
   label: { flex: 1, gap: 2 },
   lemma: { fontSize: 25 },
   row: { alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 8 },
+  tense: { textTransform: 'lowercase' },
   vowelPattern: { fontSize: 21, lineHeight: 28, textAlign: 'left', writingDirection: 'ltr' },
 })

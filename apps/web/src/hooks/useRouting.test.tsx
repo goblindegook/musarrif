@@ -256,3 +256,71 @@ test('scrolls to top when route changes via hashchange event', () => {
   expect(result.current.route).toEqual(['article', '42'])
   expect(scrollSpy).toHaveBeenCalledWith(0, 0)
 })
+
+type VerbRoute = readonly string[]
+
+const verbRouting = (mode: 'hash' | 'path') => createRouting<VerbRoute>({ mode, parse: (segments) => segments })
+
+test('navigateTo appends the fragment after the route in hash mode', () => {
+  const { RoutingProvider, useRouting: useVerbRouting } = verbRouting('hash')
+  window.history.replaceState({}, '', '/#/home')
+  const { result } = renderHook(() => useVerbRouting(), { wrapper: wrapperFor(RoutingProvider) })
+
+  act(() => result.current.navigateTo(['verbs', 'Elm-1', 'active', 'present', 'indicative'], { fragment: '3fs' }))
+
+  expect({
+    hash: window.location.hash,
+    route: result.current.route,
+    fragment: result.current.fragment,
+  }).toEqual({
+    hash: '#/verbs/Elm-1/active/present/indicative#3fs',
+    route: ['verbs', 'Elm-1', 'active', 'present', 'indicative'],
+    fragment: '3fs',
+  })
+})
+
+test('reads route, query and fragment from one hash URL', () => {
+  const { RoutingProvider, useRouting: useVerbRouting } = verbRouting('hash')
+  window.history.replaceState({}, '', '/#/verbs/Elm-1/active/past?x=1#3ms')
+
+  const { result } = renderHook(() => useVerbRouting(), { wrapper: wrapperFor(RoutingProvider) })
+
+  expect({
+    route: result.current.route,
+    x: result.current.queryParams.get('x'),
+    fragment: result.current.fragment,
+    hash: window.location.hash,
+  }).toEqual({
+    route: ['verbs', 'Elm-1', 'active', 'past'],
+    x: '1',
+    fragment: '3ms',
+    hash: '#/verbs/Elm-1/active/past?x=1#3ms',
+  })
+})
+
+test('navigateTo puts the fragment in the location hash in path mode', () => {
+  const { RoutingProvider, useRouting: useVerbRouting } = verbRouting('path')
+  window.history.replaceState({}, '', '/')
+  const { result } = renderHook(() => useVerbRouting(), { wrapper: wrapperFor(RoutingProvider) })
+
+  act(() => result.current.navigateTo(['verbs', 'Elm-1', 'active', 'present', 'indicative'], { fragment: '3fs' }))
+
+  expect({
+    path: window.location.pathname,
+    hash: window.location.hash,
+    fragment: result.current.fragment,
+  }).toEqual({ path: '/verbs/Elm-1/active/present/indicative/', hash: '#3fs', fragment: '3fs' })
+})
+
+test('navigateTo without a fragment clears the previous one', () => {
+  const { RoutingProvider, useRouting: useVerbRouting } = verbRouting('hash')
+  window.history.replaceState({}, '', '/#/verbs/Elm-1/active/past#3ms')
+  const { result } = renderHook(() => useVerbRouting(), { wrapper: wrapperFor(RoutingProvider) })
+
+  act(() => result.current.navigateTo(['verbs', 'ktb-1']))
+
+  expect({ hash: window.location.hash, fragment: result.current.fragment }).toEqual({
+    hash: '#/verbs/ktb-1',
+    fragment: '',
+  })
+})

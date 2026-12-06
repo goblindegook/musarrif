@@ -1,7 +1,9 @@
+import type { Reading } from '../../../src/paradigms/analyser'
 import { isMood, isTense, isVoice, type Mood, type NonPresentTense, type Voice } from '../../../src/paradigms/tense'
+import type { DisplayVerb } from '../../../src/paradigms/verbs'
 import { createRouting } from './hooks/useRouting'
 
-type AppRoute =
+export type AppRoute =
   | readonly []
   | readonly ['verbs']
   | readonly ['verbs', verbId: string]
@@ -15,6 +17,16 @@ export const { Route, Router, RoutingProvider, useRouting } = createRouting({
   mode: import.meta.env?.VITE_ROUTING_MODE === 'hash' ? 'hash' : 'path',
   parse,
 })
+
+// Nominal readings have no pronoun and the verb page has no anchor for them, so they open the verb itself.
+export function verbTarget(verb: DisplayVerb, reading?: Reading): { route: AppRoute; fragment?: string } {
+  const [voice, tense, mood] = reading?.paradigm.split('.') ?? []
+  const pronoun = reading?.pronoun
+  if (pronoun == null || !isVoice(voice) || !isTense(tense)) return { route: ['verbs', verb.id] }
+  if (tense === 'imperative') return { route: ['verbs', verb.id, 'active', tense], fragment: pronoun }
+  if (tense === 'present' && isMood(mood)) return { route: ['verbs', verb.id, voice, tense, mood], fragment: pronoun }
+  return { route: ['verbs', verb.id, voice, tense], fragment: pronoun }
+}
 
 function parse(segments: readonly string[]): AppRoute {
   if (!segments.at(0)) return []

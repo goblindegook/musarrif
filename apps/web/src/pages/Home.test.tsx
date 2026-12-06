@@ -610,7 +610,7 @@ describe('Search', () => {
     await user.type(screen.getByLabelText('Verb'), 'أكتب')
 
     const listbox = document.querySelector<HTMLElement>('[role="listbox"][aria-label="Verb"]')!
-    expect(within(listbox).getByLabelText(/ك.*ت.*ب.*Form IV/)).toBeInTheDocument()
+    expect(within(within(listbox).getByLabelText('Verbs')).getByLabelText(/ك.*ت.*ب.*Form IV/)).toBeInTheDocument()
     expect(within(listbox).getAllByText('IV').length).toBeGreaterThan(0)
   })
 
@@ -623,12 +623,12 @@ describe('Search', () => {
     expect(document.querySelector('[role="listbox"][aria-label="Verb"]')).toBeNull()
   })
 
-  it('shows no suggestions for a single letter', async () => {
+  it('shows suggestions for a single letter', async () => {
     renderHome()
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     await user.type(screen.getByLabelText('Verb'), 'ك')
 
-    expect(document.querySelector('[role="listbox"][aria-label="Verb"]')).toBeNull()
+    expect(document.querySelector('[role="listbox"][aria-label="Verb"]')).toBeInTheDocument()
   })
 
   it('shows dropdown again when refocusing after a blur', async () => {
@@ -650,7 +650,7 @@ describe('Search', () => {
     fireEvent.input(input, { target: { value: 'أكتب' } })
 
     const listbox = document.querySelector<HTMLElement>('[role="listbox"][aria-label="Verb"]')!
-    const suggestion = within(listbox).getByLabelText(/ك.*ت.*ب.*Form IV/)
+    const suggestion = within(within(listbox).getByLabelText('Verbs')).getByLabelText(/ك.*ت.*ب.*Form IV/)
 
     fireEvent.click(suggestion)
 

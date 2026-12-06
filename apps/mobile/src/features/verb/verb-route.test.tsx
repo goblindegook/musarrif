@@ -7,7 +7,7 @@ import { VerbScreen } from './VerbScreen'
 
 const mockPush = jest.fn()
 const mockReplace = jest.fn()
-let mockParams: { verbId: string } = { verbId: 'ktb-1' }
+let mockParams: { verbId: string; paradigm?: string; pronoun?: string } = { verbId: 'ktb-1' }
 let mockStackDepth = 2
 let mockHeaderOptions: {
   title?: string
@@ -189,5 +189,22 @@ describe('verb detail route', () => {
 
     expect(mockHeaderOptions.title).toBe(title)
     expect(screen.getByText(prepositions)).toBeTruthy()
+  })
+
+  test('opens the reading tense with the reading pronoun selected', async () => {
+    mockParams = { verbId: 'Elm-1', paradigm: 'active.present.indicative', pronoun: '3fs' }
+    const repository = createInMemoryRepository()
+    await render(
+      <UserDataProvider repositoryFactory={async () => repository}>
+        <VerbScreen source="search" />
+      </UserDataProvider>,
+    )
+    await act(async () => {})
+
+    expect(screen.getAllByRole('button', { name: /تَعلَمُ/u })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: /تَعلَمُ/u, selected: true })).toHaveProp(
+      'accessibilityLabel',
+      '3rd person feminine singular: تَعلَمُ',
+    )
   })
 })

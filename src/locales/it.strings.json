@@ -489,6 +489,8 @@
   "rootInfo.open": "Mostra dettagli della radice",
   "rootInfo.sound.description": "Questa è una radice forte: tutte le sue radicali sono consonanti. Le radici forti possono apparire in tutte le dieci forme verbali.",
   "rootInfo.title": "Approfondimenti sulla radice",
+  "search.matchingForms": "Forme corrispondenti",
+  "search.verbs": "Verbi",
   "selectDerivedForm": "Forme derivate",
   "settings.data.export": "Esporta dati",
   "settings.data.import": "Importa dati",

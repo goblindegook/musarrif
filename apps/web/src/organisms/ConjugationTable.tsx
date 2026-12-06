@@ -1,13 +1,14 @@
 import { styled } from 'goober'
+import { useEffect } from 'preact/hooks'
 import {
   localizedMood,
+  localizedParadigm,
   localizedPronoun,
   localizedSimpleTense,
-  localizedTense,
   localizedVoice,
 } from '../../../../src/localization'
 import { conjugate } from '../../../../src/paradigms/conjugation'
-import { ARABIC_PRONOUNS, PRONOUN_IDS } from '../../../../src/paradigms/pronouns'
+import { ARABIC_PRONOUNS, PRONOUN_IDS, type PronounId } from '../../../../src/paradigms/pronouns'
 import { ALL_TENSES, type Mood, type Tense, type VerbTense, type Voice } from '../../../../src/paradigms/tense'
 import { applyDiacriticsPreference, type DiacriticsPreference } from '../../../../src/paradigms/tokens'
 import type { DisplayVerb } from '../../../../src/paradigms/verbs'
@@ -22,6 +23,7 @@ interface ConjugationProps {
   verb: DisplayVerb
   voice: Voice
   diacriticsPreference?: DiacriticsPreference
+  highlightedPronoun?: PronounId
   onTenseChange: (tense: Tense) => void
   onMoodChange: (mood: Mood) => void
   onVoiceChange: (voice: Voice) => void
@@ -62,6 +64,7 @@ export function ConjugationTable({
   onMoodChange,
   onVoiceChange,
   diacriticsPreference = 'all',
+  highlightedPronoun,
 }: ConjugationTableProps) {
   const { t, dir, lang } = useI18n()
   const availableParadigms = getAvailableParadigms(verb)
@@ -164,7 +167,7 @@ export function ConjugationTable({
             key={paradigm}
             role="tabpanel"
             id={panelId(tabId(pVoice, pTense, pMood))}
-            aria-label={localizedTense(t, paradigm)}
+            aria-label={localizedParadigm(t, paradigm)}
             data-selected={paradigm === verbTense ? 'true' : 'false'}
             data-print={paradigm.endsWith('.future') ? 'omit' : undefined}
           >
@@ -173,6 +176,7 @@ export function ConjugationTable({
               verbTense={paradigm}
               diacriticsPreference={diacriticsPreference}
               interactive={paradigm === verbTense}
+              highlightedPronoun={paradigm === verbTense ? highlightedPronoun : undefined}
             />
           </ParadigmPanel>
         )
@@ -188,11 +192,17 @@ interface ParadigmTableProps {
   verbTense: VerbTense
   diacriticsPreference: DiacriticsPreference
   interactive: boolean
+  highlightedPronoun?: PronounId
 }
 
-function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive }: ParadigmTableProps) {
+function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, highlightedPronoun }: ParadigmTableProps) {
   const { t, dir, lang } = useI18n()
   const conjugations = conjugate(verb, verbTense)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the tense change swaps which panel owns the marked row
+  useEffect(() => {
+    if (highlightedPronoun != null) document.getElementById(highlightedPronoun)?.scrollIntoView({ block: 'center' })
+  }, [highlightedPronoun, verbTense])
 
   return (
     <Table dir="rtl">
@@ -202,7 +212,7 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive }: P
             <HeadLabel>{t('table.pronoun')}</HeadLabel>
           </TableHeadCell>
           <VerbHeadCell scope="col" colspan={2}>
-            {localizedTense(t, verbTense)}
+            {localizedParadigm(t, verbTense)}
           </VerbHeadCell>
         </Row>
       </thead>
@@ -225,7 +235,11 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive }: P
 
           return (
             <Row key={pronoun}>
-              <PronounCell scope="row">
+              <PronounCell
+                scope="row"
+                id={pronoun === highlightedPronoun ? pronoun : undefined}
+                marked={pronoun === highlightedPronoun}
+              >
                 <span dir="rtl" lang="ar">
                   {applyDiacriticsPreference(ARABIC_PRONOUNS[pronoun], diacriticsPreference)}
                 </span>
@@ -422,7 +436,8 @@ const BlankRow = styled(Row)`
   }
 `
 
-const PronounCell = styled('th')`
+const PronounCell = styled('th')<{ marked?: boolean }>`
+  color: ${({ marked }) => (marked ? 'var(--color-text-emphasis)' : 'inherit')};
   padding: 0.6rem 0.75rem;
   text-align: left;
   font-weight: 600;

@@ -489,6 +489,8 @@
   "rootInfo.open": "Ver detalhes da raiz",
   "rootInfo.sound.description": "Esta é uma raiz forte: todas as suas radicais são consoantes. As raízes fortes podem aparecer em todas as dez formas verbais.",
   "rootInfo.title": "Sobre a raiz",
+  "search.matchingForms": "Formas correspondentes",
+  "search.verbs": "Verbos",
   "selectDerivedForm": "Formas derivadas",
   "settings.data.export": "Exportar dados",
   "settings.data.import": "Importar dados",

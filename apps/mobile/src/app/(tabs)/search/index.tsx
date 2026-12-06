@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import type { Reading } from '../../../../../../src/paradigms/analyser'
 import type { DisplayVerb } from '../../../../../../src/paradigms/verb-types'
 import { Surface } from '../../../components/Surface'
 import { DEFAULT_FILTERS, type FilterState, hasActiveFilters } from '../../../features/browse/filter-model'
@@ -43,8 +44,15 @@ export default function SearchRoute() {
     )
   }
 
-  const openVerb = (verb: DisplayVerb) =>
-    router.push({ pathname: '/search/verb/[verbId]', params: { verbId: verb.id } })
+  const openVerb = (verb: DisplayVerb, reading?: Reading) =>
+    router.push({
+      pathname: '/search/verb/[verbId]',
+      params: {
+        verbId: verb.id,
+        ...(reading && { paradigm: reading.paradigm }),
+        ...(reading?.pronoun && { pronoun: reading.pronoun }),
+      },
+    })
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <VerbList

@@ -1,6 +1,8 @@
 import { transliterateReverse } from '@pacote/buckwalter'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { ActivityIndicator, Share, Text, View } from 'react-native'
+import { PRONOUN_IDS } from '../../../../../src/paradigms/pronouns'
+import { ALL_TENSES } from '../../../../../src/paradigms/tense'
 import { applyDiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import type { DisplayVerb } from '../../../../../src/paradigms/verb-types'
 import { getVerbById } from '../../../../../src/paradigms/verbs'
@@ -14,8 +16,11 @@ import { useThemeTokens } from '../../theme/tokens'
 import { VerbDetail } from './VerbDetail'
 
 export function VerbScreen({ source }: { source: 'search' | 'build' }) {
-  const params = useLocalSearchParams<{ verbId: string }>()
+  const params = useLocalSearchParams<{ verbId: string; paradigm?: string; pronoun?: string }>()
   const verbId = Array.isArray(params.verbId) ? params.verbId[0] : params.verbId
+  // Route params are plain strings, and nominal paradigms have no table to open.
+  const initialTense = ALL_TENSES.find((tense) => tense === params.paradigm)
+  const highlightedPronoun = PRONOUN_IDS.find((pronoun) => pronoun === params.pronoun)
   const router = useRouter()
   const canGoBack = router.canGoBack()
   const theme = useThemeTokens()
@@ -121,6 +126,8 @@ export function VerbScreen({ source }: { source: 'search' | 'build' }) {
       </Stack.Toolbar>
       <VerbDetail
         diacriticsPreference={diacriticsPreference}
+        highlightedPronoun={highlightedPronoun}
+        initialTense={initialTense}
         language={language}
         onOpenVerb={openVerb}
         speechVoice={speechVoice}

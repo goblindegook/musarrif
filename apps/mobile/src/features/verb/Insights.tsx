@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { localizedPronoun, localizedTense, type Translate } from '../../../../../src/localization'
+import { localizedParadigm, localizedPronoun, type Translate } from '../../../../../src/localization'
 import {
   localizedExplanation,
   localizedFormMeaning,
@@ -80,7 +80,7 @@ function labelForStep(step: DerivationStep, verb: DisplayVerb, t: Translate): st
   if (step.type === 'root') return t('meta.root')
   if (step.type === 'form') return t('meta.form.withNumber', { form: formatFormLabel(step.form, verb.root) })
   if (step.type === 'pronoun') return localizedPronoun(t, step.pronounId)
-  return localizedTense(t, step.tense)
+  return localizedParadigm(t, step.tense)
 }
 
 function AnnotatedMorphemes({

@@ -1,13 +1,19 @@
 import type { PronounId } from './paradigms/pronouns'
 import type { RootShape } from './paradigms/roots'
-import type { Mood, Tense, VerbTense, Voice } from './paradigms/tense'
+import type { Mood, Tense, VerbParadigm, Voice } from './paradigms/tense'
 import type { DiacriticsPreference } from './paradigms/tokens'
 import type { Valency } from './paradigms/verb-types'
 
 export type Translate = (key: string, params?: Record<string, string>) => string
 
-export function localizedTense(t: Translate, tense: VerbTense): string {
-  switch (tense) {
+export function localizedParadigm(t: Translate, paradigm: VerbParadigm): string {
+  switch (paradigm) {
+    case 'masdar':
+      return t('meta.verbalNoun')
+    case 'active.participle':
+      return t('meta.activeParticiple')
+    case 'passive.participle':
+      return t('meta.passiveParticiple')
     case 'active.past':
       return t('tense.active.past')
     case 'active.present.indicative':

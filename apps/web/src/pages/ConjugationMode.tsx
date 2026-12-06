@@ -1,9 +1,11 @@
 import { styled } from 'goober'
 import { Fragment } from 'preact'
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
+import type { Reading } from '../../../../src/paradigms/analyser'
 import { formIVowelPattern } from '../../../../src/paradigms/form-i-vowels'
 import { deriveMasdar } from '../../../../src/paradigms/nominal/masdar'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../../src/paradigms/nominal/participle'
+import { PRONOUN_IDS } from '../../../../src/paradigms/pronouns'
 import type { Mood, Tense, Voice } from '../../../../src/paradigms/tense'
 import { applyDiacriticsPreference, spell } from '../../../../src/paradigms/tokens'
 import {
@@ -40,7 +42,7 @@ import { FormInsights } from '../organisms/FormInsights'
 import { NominalInsights } from '../organisms/NominalInsights'
 import { RootInsights } from '../organisms/RootInsights'
 import { VerbHeaderPanel } from '../organisms/VerbHeaderPanel'
-import { useRouting } from '../routes'
+import { useRouting, verbTarget } from '../routes'
 
 const SISTER_GROUPS = [
   { ids: KWN_SISTERS_IDS, title: (t: Translate) => t('verbsList.filter.kanaSisters.label') },
@@ -56,7 +58,8 @@ interface ConjugationModeProps {
 
 export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood }: ConjugationModeProps) {
   const { t, gloss, lang, dir, diacriticsPreference } = useI18n()
-  const { navigateTo } = useRouting()
+  const { navigateTo, fragment } = useRouting()
+  const highlightedPronoun = PRONOUN_IDS.find((pronoun) => pronoun === fragment)
   const { favourites, isFavourite, toggleFavourite } = useFavourites()
   const { recents, addRecent } = useRecent()
   const [openModal, setOpenModal] = useState<
@@ -96,9 +99,10 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
   const selectedVerbFormLabel = useMemo(() => formatFormLabel(selectedVerb.form, selectedVerb.root), [selectedVerb])
 
   const handleSelect = useCallback(
-    (verb: DisplayVerb) => {
+    (verb: DisplayVerb, reading?: Reading) => {
+      const { route, fragment } = verbTarget(verb, reading)
       setSyntheticVerb(verb)
-      navigateTo(['verbs', verb.id])
+      navigateTo(route, { fragment })
     },
     [navigateTo],
   )
@@ -260,6 +264,7 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
               tense="present"
               mood={currentMood ?? 'indicative'}
               diacriticsPreference={diacriticsPreference}
+              highlightedPronoun={highlightedPronoun}
               onVoiceChange={handleVoiceChange}
               onTenseChange={handleTenseChange}
               onMoodChange={handleMoodChange}
@@ -270,6 +275,7 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
               voice={voice}
               tense={currentTense}
               diacriticsPreference={diacriticsPreference}
+              highlightedPronoun={highlightedPronoun}
               onVoiceChange={handleVoiceChange}
               onTenseChange={handleTenseChange}
               onMoodChange={handleMoodChange}

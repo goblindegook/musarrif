@@ -489,6 +489,8 @@
   "rootInfo.open": "View root insights",
   "rootInfo.sound.description": "This is a strong root: all its radicals are consonants. Strong roots can appear in all ten verb forms.",
   "rootInfo.title": "Root insights",
+  "search.matchingForms": "Matching forms",
+  "search.verbs": "Verbs",
   "selectDerivedForm": "Derived forms",
   "settings.data.export": "Export data",
   "settings.data.import": "Import data",

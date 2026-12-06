@@ -12,7 +12,7 @@ import {
   nextExercise,
 } from '../../../../src/exercises/scheduler'
 import type { AnswerResult, SrsStore } from '../../../../src/exercises/srs'
-import { localizedPronoun, localizedRootShape, localizedTense } from '../../../../src/localization'
+import { localizedParadigm, localizedPronoun, localizedRootShape } from '../../../../src/localization'
 import { localizedDimension, localizedPrompt, localizedUnlock } from '../../../../src/localization.exercises'
 import { localizedExplanation } from '../../../../src/localization.explanation'
 import { toRoman } from '../../../../src/primitives/numbers'
@@ -129,8 +129,8 @@ export function ExerciseMode({ generateExercise = nextExercise }: Props) {
           t('exercise.focus.tense.pickerTitle'),
           tenses.map((value) => ({
             value: `tenses.${value}`,
-            label: localizedTense(t, value),
-            ...itemOption(localizedTense(t, value), `tenses.${value}`),
+            label: localizedParadigm(t, value),
+            ...itemOption(localizedParadigm(t, value), `tenses.${value}`),
           })),
         ),
       )

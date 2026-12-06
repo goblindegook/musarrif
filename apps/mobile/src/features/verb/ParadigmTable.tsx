@@ -17,6 +17,7 @@ interface ParadigmTableProps {
   tense: VerbTense
   diacriticsPreference: DiacriticsPreference
   language: Language
+  highlightedPronoun?: PronounId
   onExplain: (pronoun: PronounId, arabic: string) => void
   onActions: (arabic: string, point: { x: number; y: number }) => void
 }
@@ -26,6 +27,7 @@ export function ParadigmTable({
   tense,
   diacriticsPreference,
   language,
+  highlightedPronoun,
   onExplain,
   onActions,
 }: ParadigmTableProps) {
@@ -43,6 +45,7 @@ export function ParadigmTable({
           <Pressable
             accessibilityLabel={`${localizedPronoun(t, pronoun)}: ${displayed}`}
             accessibilityRole="button"
+            accessibilityState={{ selected: pronoun === highlightedPronoun }}
             key={pronoun}
             testID="conjugation-form"
             onLongPress={(event) => onActions(arabic, { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY })}
@@ -67,7 +70,10 @@ export function ParadigmTable({
                 {localizedPronoun(t, pronoun, true)}
               </Text>
             </View>
-            <ArabicText locale="ar" style={{ fontSize: 32, flex: 1 }}>
+            <ArabicText
+              locale="ar"
+              style={{ fontSize: 32, flex: 1, ...(pronoun === highlightedPronoun ? { color: theme.accent } : null) }}
+            >
               {displayed}
             </ArabicText>
           </Pressable>

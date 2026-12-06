@@ -1,0 +1,120 @@
+import { memoize } from '@pacote/memoize'
+import { conjugate } from './conjugation'
+import { deriveMasdar } from './nominal/masdar'
+import { deriveActiveParticiple, derivePassiveParticiple } from './nominal/participle'
+import { PRONOUN_IDS, type PronounId } from './pronouns'
+import type { VerbParadigm } from './tense'
+import { normalizeForComparison, normalizeHamza } from './tokens'
+import { type DisplayVerb, frequencyRank, getAvailableParadigms, verbs } from './verbs'
+
+export interface Reading {
+  verb: DisplayVerb
+  paradigm: VerbParadigm
+  pronoun?: PronounId
+  form: string
+}
+
+type FormReading = Omit<Reading, 'verb'>
+
+// Lives here, not in search.ts, because search takes its form matches from this module.
+export const normalizeQuery = (value: string): string =>
+  normalizeForComparison(value)
+    .replace(/\p{M}|\u0640/gu, '')
+    .toLowerCase()
+
+interface Letter {
+  base: string
+  marks: readonly string[]
+}
+
+function toLetters(text: string): Letter[] {
+  return Array.from(
+    normalizeHamza(text)
+      .normalize('NFD')
+      .replace(/\u0640/g, '')
+      .matchAll(/(\P{M})(\p{M}*)/gu),
+    (match) => ({
+      base: match[1],
+      marks: [...match[2]],
+    }),
+  )
+}
+
+// Weak root letters can vanish when conjugated and a doubled letter shows once under a shadda, so only the rest must appear in order.
+const STRONG_ROOT_LETTERS = new Map(
+  verbs.map((verb) => [
+    verb,
+    verb.rootTokens
+      .filter((token, index, root) => !token.isWeak && !token.isHamza && !token.equals(root[index - 1]))
+      .map(String),
+  ]),
+)
+
+function isSubsequence(needle: readonly string[], haystack: string): boolean {
+  let matched = 0
+  for (const letter of haystack) if (matched < needle.length && letter === needle[matched]) matched += 1
+  return matched === needle.length
+}
+
+function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly FormReading[] {
+  switch (paradigm) {
+    case 'active.participle':
+      return [{ paradigm, form: String(deriveActiveParticiple(verb)) }]
+    case 'passive.participle':
+      return [{ paradigm, form: String(derivePassiveParticiple(verb)) }]
+    case 'masdar':
+      return deriveMasdar(verb).map((word) => ({ paradigm, form: String(word) }))
+    case 'active.imperative':
+    case 'active.past':
+    case 'active.present.indicative':
+    case 'active.present.subjunctive':
+    case 'active.present.jussive':
+    case 'active.future':
+    case 'passive.past':
+    case 'passive.present.indicative':
+    case 'passive.present.subjunctive':
+    case 'passive.present.jussive':
+    case 'passive.future': {
+      const table = conjugate(verb, paradigm)
+      return PRONOUN_IDS.map((pronoun) => ({ paradigm, pronoun, form: String(table[pronoun]) }))
+    }
+  }
+}
+
+// Readings are keyed by their undiacritised letters, and only a few hundred verbs are kept: caching every verb would hold the whole reverse index.
+const verbReadings = memoize(
+  (verb: DisplayVerb) => verb.id,
+  (verb: DisplayVerb): ReadonlyMap<string, readonly FormReading[]> =>
+    Map.groupBy(
+      getAvailableParadigms(verb)
+        .flatMap((paradigm) => paradigmReadings(verb, paradigm))
+        // The conjugator returns an empty word for cells that do not exist.
+        .filter((reading) => reading.form.length > 0),
+      (reading) => normalizeQuery(reading.form),
+    ),
+  { capacity: 1000 },
+)
+
+// Callers pass forms with the same base letters, so only the marks are compared. Marks the user typed must appear on the form's letter; marks left out match anything.
+function matchesForm(query: readonly Letter[], form: readonly Letter[]): boolean {
+  return query.every((letter, index) => letter.marks.every((mark) => form[index].marks.includes(mark)))
+}
+
+export function analyse(query: string): readonly Reading[] {
+  const matchedVerbs = query
+    .split(/\s+/)
+    .filter((token) => /^[\u0621-\u064A\p{M}\u0640]+$/u.test(token))
+    .flatMap((token) => {
+      const letters = toLetters(token)
+      const stripped = normalizeQuery(token)
+      return verbs.flatMap((verb) =>
+        isSubsequence(STRONG_ROOT_LETTERS.get(verb) ?? [], stripped)
+          ? (verbReadings(verb).get(stripped) ?? [])
+              .filter((reading) => matchesForm(letters, toLetters(reading.form)))
+              .map((reading) => ({ verb, ...reading }))
+          : [],
+      )
+    })
+
+  return matchedVerbs.toSorted((a, b) => frequencyRank(a.verb) - frequencyRank(b.verb))
+}

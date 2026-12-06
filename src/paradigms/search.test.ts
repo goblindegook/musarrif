@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import en from '../locales/en.verbs.json'
 import pt from '../locales/pt.verbs.json'
 import { search } from './search'
-import { verbs } from './verbs'
+import { getVerbById, verbs } from './verbs'
 
 describe('search', () => {
   test('matches a verb when only an inflected form is provided', () => {
@@ -124,8 +124,13 @@ describe('search', () => {
     expect(translated[0]?.id).toBe('ktb-1')
   })
 
-  test.each([[''], ['ك'], ['كَ'], ['k']])('does not filter on the query "%s", which is under two letters', (query) => {
-    expect(search(query, { gloss: () => '', language: 'short' })).toEqual(verbs)
+  test('does not filter on an empty query', () => {
+    expect(search('', { gloss: () => '', language: 'short' })).toEqual(verbs)
+  })
+
+  test('filters on a one-letter query', () => {
+    expect(search('ق', { gloss: () => '', language: 'short' })).toContain(getVerbById('wqy-1'))
+    expect(search('ق', { gloss: () => '', language: 'short' }).length).toBeLessThan(verbs.length)
   })
 
   test.each([

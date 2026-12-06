@@ -455,6 +455,8 @@
   "rootInfo.open": "ٱعْرِضْ مُلَاحَظَاتِ ٱلْجَذْرِ",
   "rootInfo.sound.description": "هَذَا جَذْرٌ سَالِمٌ، جَمِيعُ أُصُولِهِ حُرُوفٌ صَحِيحَةٌ.",
   "rootInfo.title": "مُلَاحَظَاتٌ عَنِ ٱلْجَذْرِ",
+  "search.matchingForms": "ٱلصِّيَغُ ٱلْمُطَابِقَةُ",
+  "search.verbs": "ٱلْأَفْعَالُ",
   "selectDerivedForm": "أَبْوَابُ ٱلِاشْتِقَاقِ",
   "settings.data.export": "تَصْدِيرُ ٱلْبَيَانَاتِ",
   "settings.data.import": "ٱسْتِيرَادُ ٱلْبَيَانَاتِ",

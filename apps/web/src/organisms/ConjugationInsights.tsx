@@ -1,6 +1,6 @@
 import { styled } from 'goober'
 import { useState } from 'preact/hooks'
-import { localizedPronoun, localizedTense } from '../../../../src/localization'
+import { localizedParadigm, localizedPronoun } from '../../../../src/localization'
 import { localizedExplanation } from '../../../../src/localization.explanation'
 import { type DerivationStep, derivationSteps } from '../../../../src/paradigms/annotation'
 import { resolveVerbExplanationLayers } from '../../../../src/paradigms/explanation'
@@ -31,7 +31,7 @@ function stepLabel(step: DerivationStep, verb: DisplayVerb, t: Translate): strin
     case 'pronoun':
       return localizedPronoun(t, step.pronounId)
     case 'tense':
-      return localizedTense(t, step.tense)
+      return localizedParadigm(t, step.tense)
   }
 }
 
