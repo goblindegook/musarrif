@@ -81,7 +81,7 @@ function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly F
   }
 }
 
-// Readings are keyed by their undiacritised letters, and only a few hundred verbs are kept: caching every verb would hold the whole reverse index.
+// Readings are keyed by their undiacritised letters. Every verb is kept once built: exercises analyse a new word each time, and a smaller cache rebuilt verbs faster than it reused them.
 const verbReadings = memoize(
   (verb: DisplayVerb) => verb.id,
   (verb: DisplayVerb): ReadonlyMap<string, readonly FormReading[]> =>
@@ -92,7 +92,7 @@ const verbReadings = memoize(
         .filter((reading) => reading.form.length > 0),
       (reading) => normalizeQuery(reading.form),
     ),
-  { capacity: 1000 },
+  { capacity: verbs.length },
 )
 
 // Callers pass forms with the same base letters, so only the marks are compared. Marks the user typed must appear on the form's letter; marks left out match anything.
