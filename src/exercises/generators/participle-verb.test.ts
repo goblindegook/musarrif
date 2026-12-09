@@ -1,12 +1,17 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
-import { verbs } from '../../paradigms/verbs.ts'
+import { getVerbById, verbs } from '../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
 import { forAnyRandomness } from '../../test/random'
+import * as dimensions from '../dimensions.ts'
 import { exerciseDiacritics } from '../dimensions.ts'
 import { participleVerbExercise } from './participle-verb.ts'
 
 describe('participleVerbExercise', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test('returns kind "participleVerb"', () => {
     forAnyRandomness(() => {
       expect(participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('participleVerb')
@@ -58,6 +63,15 @@ describe('participleVerbExercise', () => {
 
       expect(valid).toBe(true)
     })
+  })
+
+  test('leaves out a sibling verb that shares the shown participle', () => {
+    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$n'-1-a-a")!)
+    vi.spyOn(dimensions, 'randomGeneratedVerb').mockReturnValueOnce(getVerbById("$n'-1-i-a")!)
+
+    const { options } = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
+
+    expect(options.filter((option) => ['شَنَأَ', 'شَنئَ'].includes(option))).toEqual(['شَنَأَ'])
   })
 })
 

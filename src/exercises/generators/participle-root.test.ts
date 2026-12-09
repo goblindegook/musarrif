@@ -1,12 +1,17 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
-import { verbs } from '../../paradigms/verbs.ts'
+import { getVerbById, verbs } from '../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
 import { forAnyRandomness } from '../../test/random'
+import * as dimensions from '../dimensions.ts'
 import { type DimensionProfile, exerciseDiacritics } from '../dimensions.ts'
 import { participleRootExercise } from './participle-root.ts'
 
 describe('participleRootExercise', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   test('returns kind "participleRoot"', () => {
     forAnyRandomness(() => {
       expect(participleRootExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('participleRoot')
@@ -77,6 +82,18 @@ describe('participleRootExercise', () => {
 
       expect(wrongOptions).toHaveLength(3)
       expect(wrongOptions.every((option) => option !== options[answer])).toBe(true)
+    })
+  })
+
+  test('leaves out another root whose participle reads the same', () => {
+    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$'w-1")!)
+
+    forAnyRandomness(() => {
+      vi.spyOn(dimensions, 'random').mockReturnValueOnce('active')
+
+      const { options } = participleRootExercise.generate(INITIAL_DIMENSION_PROFILE)
+
+      expect(options.filter((option) => ['ش ء و', 'ش ء ي'].includes(option))).toEqual(['ش ء و'])
     })
   })
 })

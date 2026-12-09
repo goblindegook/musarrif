@@ -2,7 +2,12 @@ import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
 import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
 import type { DisplayVerb } from '../../paradigms/verbs.ts'
 import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../dimensions.ts'
-import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../distractors.ts'
+import {
+  randomizeOptions,
+  readingsOf,
+  singleLetterWordDistractor,
+  weakAlternativeRootDistractor,
+} from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const masdarVerbExercise = defineExercise(
@@ -12,7 +17,7 @@ export const masdarVerbExercise = defineExercise(
     const verb = randomNominalVerb(profile, constraints)
     const masdar = random(deriveMasdar(verb))
     const word = exerciseDiacritics(String(masdar))
-    const options = buildOptions(verb)
+    const options = buildOptions(verb, word)
     const answerLabel = exerciseDiacritics(verb.lemma)
     const answer = options.indexOf(answerLabel)
     const explanation = resolveNominalExplanationLayers(verb, 'masdar', word)
@@ -32,7 +37,7 @@ export const masdarVerbExercise = defineExercise(
   { minNominals: 2 },
 )
 
-function buildOptions(verb: DisplayVerb): readonly string[] {
+function buildOptions(verb: DisplayVerb, word: string): readonly string[] {
   const answer = exerciseDiacritics(verb.lemma)
 
   const generators = [
@@ -42,7 +47,11 @@ function buildOptions(verb: DisplayVerb): readonly string[] {
     mediumDifferentFormSingleLetterDistractor(verb),
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(answer, generators)
+  const masdarVerbs = readingsOf(word)
+    .filter((reading) => reading.paradigm === 'masdar')
+    .map((reading) => exerciseDiacritics(reading.verb.lemma))
+
+  return randomizeOptions(answer, generators, (candidate) => masdarVerbs.includes(candidate))
 }
 
 function sameRootDifferentFormDistractor(verb: DisplayVerb): () => string {

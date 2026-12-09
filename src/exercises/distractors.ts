@@ -1,4 +1,5 @@
 import { shuffle } from '@pacote/shuffle'
+import { analyse, type Reading } from '../paradigms/analyser'
 import {
   ALIF,
   ALIF_MAQSURA,
@@ -19,19 +20,23 @@ const WEAK_LETTER_REPLACEMENTS = [WAW, YEH, ALIF, ALIF_MAQSURA]
 
 const RANDOM_LETTERS = [...Array.from(new Set(verbs.flatMap((verb) => verb.rootTokens))), WAW, YEH, ALIF, ALIF_MAQSURA]
 
+export function readingsOf(word: string): readonly Reading[] {
+  return analyse(word).filter((reading) => exerciseDiacritics(reading.form) === word)
+}
+
 export function randomizeOptions(
   answer: string,
   generators: readonly DistractorGenerator[],
-  size = 4,
+  isAlsoCorrect: (candidate: string) => boolean = () => false,
   normalizers: readonly DistractorNormaliser[] = [],
 ): string[] {
   const options = new Set([answer])
 
   const allNormalizers = [...normalizers, exerciseDiacritics]
 
-  while (options.size < size) {
-    const generateCandidate = random(generators)
-    options.add(allNormalizers.reduce((c, normalizer) => normalizer(c), generateCandidate()))
+  while (options.size < 4) {
+    const candidate = allNormalizers.reduce((c, normalizer) => normalizer(c), random(generators)())
+    if (!isAlsoCorrect(candidate)) options.add(candidate)
   }
 
   return shuffle(Array.from(options))

@@ -14,6 +14,7 @@ import {
   type TensesLevel,
   tensePool,
 } from '../dimensions.ts'
+import { readingsOf } from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const verbTenseExercise = defineExercise(
@@ -56,8 +57,11 @@ function buildOptions(
 ): [string, readonly VerbTense[]] {
   const word = exerciseDiacritics(String(conjugate(verb, tense)[pronoun]))
 
+  const readTenses = readingsOf(word)
+    .filter((reading) => reading.pronoun != null)
+    .map((reading) => reading.paradigm)
   const distractors = tensePool(Math.max(profile.tenses, 3) as TensesLevel).filter(
-    (option) => exerciseDiacritics(String(conjugate(verb, option)[pronoun])) !== word,
+    (option) => !readTenses.includes(option),
   )
 
   return [word, shuffle([tense, ...shuffle(distractors).slice(0, 3)])]

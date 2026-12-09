@@ -141,4 +141,17 @@ describe('verbFormExercise with constraints', () => {
       pronoun: '3ms',
     })
   })
+
+  test('leaves out a form that reads the same in another tense and pronoun', () => {
+    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
+
+    forAnyRandomness(() => {
+      const { options } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE, {
+        tense: 'active.past',
+        pronoun: '3ms',
+      })
+
+      expect(options.filter((option) => ['I', 'IV'].includes(option))).toEqual(['IV'])
+    })
+  })
 })

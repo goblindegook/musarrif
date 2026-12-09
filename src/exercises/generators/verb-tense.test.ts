@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { getVerbById } from '../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
 import { forAnyRandomness } from '../../test/random'
+import * as dimensions from '../dimensions.ts'
 import { verbTenseExercise } from './verb-tense.ts'
 
 describe('tenseExercise', () => {
@@ -97,6 +99,21 @@ describe('tenseExercise distractor strategies', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     expect(verbTenseExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 4 })).toMatchObject({
       withVoice: true,
+    })
+  })
+
+  test('leaves out a tense in which another verb reads the same', () => {
+    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-1')!)
+
+    forAnyRandomness(() => {
+      const { options } = verbTenseExercise.generate(INITIAL_DIMENSION_PROFILE, {
+        tense: 'active.present.subjunctive',
+        pronoun: '1s',
+      })
+
+      expect(options.filter((option) => ['active.present.subjunctive', 'active.past'].includes(option))).toEqual([
+        'active.present.subjunctive',
+      ])
     })
   })
 })

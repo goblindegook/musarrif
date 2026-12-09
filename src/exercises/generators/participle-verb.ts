@@ -2,7 +2,12 @@ import { resolveNominalExplanationLayers } from '../../paradigms/explanation.ts'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
 import type { DisplayVerb } from '../../paradigms/verbs.ts'
 import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../dimensions.ts'
-import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../distractors.ts'
+import {
+  randomizeOptions,
+  readingsOf,
+  singleLetterWordDistractor,
+  weakAlternativeRootDistractor,
+} from '../distractors.ts'
 import { defineExercise, type Participle } from '../exercises.ts'
 
 export const participleVerbExercise = defineExercise(
@@ -14,7 +19,7 @@ export const participleVerbExercise = defineExercise(
     const passive = String(derivePassiveParticiple(verb))
     const kind: Participle = passive ? random(['active', 'passive']) : 'active'
     const participle = kind === 'active' ? active : passive
-    const options = buildOptions(verb)
+    const options = buildOptions(verb, exerciseDiacritics(participle), kind)
     const answerLabel = exerciseDiacritics(verb.lemma)
 
     return {
@@ -37,7 +42,7 @@ export const participleVerbExercise = defineExercise(
   { minNominals: 1 },
 )
 
-function buildOptions(verb: DisplayVerb): readonly string[] {
+function buildOptions(verb: DisplayVerb, word: string, kind: Participle): readonly string[] {
   const answer = exerciseDiacritics(verb.lemma)
 
   const generators = [
@@ -47,7 +52,11 @@ function buildOptions(verb: DisplayVerb): readonly string[] {
     mediumDifferentFormSingleLetterDistractor(verb),
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(answer, generators)
+  const participleVerbs = readingsOf(word)
+    .filter((reading) => reading.paradigm === `${kind}.participle`)
+    .map((reading) => exerciseDiacritics(reading.verb.lemma))
+
+  return randomizeOptions(answer, generators, (candidate) => participleVerbs.includes(candidate))
 }
 
 function sameRootDifferentFormDistractor(verb: DisplayVerb): () => string {

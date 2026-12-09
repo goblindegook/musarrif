@@ -3,6 +3,7 @@ import { conjugate } from '../../paradigms/conjugation'
 import { resolveVerbExplanationLayers } from '../../paradigms/explanation'
 import { formatFormLabel, formsForRoot, getVerb } from '../../paradigms/verbs.ts'
 import { exerciseDiacritics, normalizeExercisePronoun, randomPronoun, randomTense, randomVerb } from '../dimensions.ts'
+import { readingsOf } from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const verbFormExercise = defineExercise(
@@ -20,9 +21,13 @@ export const verbFormExercise = defineExercise(
     const word = exerciseDiacritics(conjugatedVerb)
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
 
+    const readForms = readingsOf(word)
+      .filter((reading) => reading.pronoun != null)
+      .map((reading) => reading.verb.form)
+    // Built verbs outside the dataset are invisible to the analyser, so they are still conjugated and compared.
     const eligibleForms = formsForRoot(verb.root).filter(
       (f) =>
-        f !== verb.form &&
+        !readForms.includes(f) &&
         exerciseDiacritics(
           String(conjugate(f === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, f), tense)[pronoun]),
         ) !== word,

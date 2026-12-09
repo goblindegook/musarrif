@@ -104,6 +104,16 @@ describe('masdarFormExercise', () => {
       isMasdarMimi: true,
     })
   })
+
+  test('leaves out a form of another root whose masdar reads the same', () => {
+    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwr-4')!)
+
+    forAnyRandomness(() => {
+      const { options } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
+
+      expect(options.filter((option) => ['I', 'IV'].includes(option))).toEqual(['IV'])
+    })
+  })
 })
 
 describe('masdarFormExercise with constraints', () => {

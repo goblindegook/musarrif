@@ -14,6 +14,7 @@ import {
   randomTense,
   randomVerb,
 } from '../dimensions.ts'
+import { readingsOf } from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const verbPronounExercise = defineExercise(
@@ -58,9 +59,8 @@ function buildOptions(
   // Exclude dual pronouns unless the user has reached that level
   const pronouns = pronounPool(Math.max(profile.pronouns, 2) as PronounsLevel)
 
-  const eligible = pronouns.filter(
-    (p) => word !== exerciseDiacritics(String(conjugated[p])) && ARABIC_PRONOUNS[p] !== ARABIC_PRONOUNS[pronoun],
-  )
+  const readPronouns = readingsOf(word).map((reading) => reading.pronoun)
+  const eligible = pronouns.filter((p) => !readPronouns.includes(p) && ARABIC_PRONOUNS[p] !== ARABIC_PRONOUNS[pronoun])
 
   const distractors = shuffle(eligible).slice(0, 3)
   const options = shuffle([pronoun, ...distractors])

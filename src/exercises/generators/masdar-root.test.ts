@@ -78,6 +78,16 @@ describe('masdarRootExercise', () => {
       isMasdarMimi: true,
     })
   })
+
+  test('leaves out another root whose masdar reads the same', () => {
+    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$'w-1")!)
+
+    forAnyRandomness(() => {
+      const { options } = masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE)
+
+      expect(options.filter((option) => ['ش ء و', 'ش ء ي'].includes(option))).toEqual(['ش ء و'])
+    })
+  })
 })
 
 describe('masdarRootExercise with constraints', () => {

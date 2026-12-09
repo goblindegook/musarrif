@@ -3,6 +3,7 @@ import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
 import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
 import { formatFormLabel, formsForRoot, getVerb } from '../../paradigms/verbs.ts'
 import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
+import { readingsOf } from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const masdarFormExercise = defineExercise(
@@ -13,8 +14,12 @@ export const masdarFormExercise = defineExercise(
     const masdar = String(random(deriveMasdar(verb)))
     const word = exerciseDiacritics(masdar)
 
+    const readForms = readingsOf(word)
+      .filter((reading) => reading.paradigm === 'masdar')
+      .map((reading) => reading.verb.form)
+    // Built verbs outside the dataset are invisible to the analyser, so their masdars are still derived and compared.
     const eligibleForms = formsForRoot(verb.root).filter((form) => {
-      if (form === verb.form) return false
+      if (readForms.includes(form)) return false
       const alternative = form === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, form)
       return !deriveMasdar(alternative).some((masdar) => exerciseDiacritics(masdar) === word)
     })

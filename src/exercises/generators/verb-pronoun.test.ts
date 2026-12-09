@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { getVerbById } from '../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
 import { forAnyRandomness } from '../../test/random'
+import * as dimensions from '../dimensions.ts'
 import { verbPronounExercise } from './verb-pronoun.ts'
 
 const ALL_PRONOUN_KEYS = new Set(['أَنَا', 'نَحْنُ', 'أَنْتَ', 'أَنْتِ', 'أَنْتُمَا', 'أَنْتُمْ', 'أَنْتُنَّ', 'هُوَ', 'هِيَ', 'هُمَا', 'هُمْ', 'هُنَّ'])
@@ -98,6 +100,19 @@ describe('verbPronounExercise distractor strategies', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
     expect(options.every((o) => ALL_PRONOUN_KEYS.has(o))).toBe(true)
+  })
+
+  test('leaves out a pronoun for which another verb reads the same', () => {
+    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
+
+    forAnyRandomness(() => {
+      const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE, {
+        tense: 'active.past',
+        pronoun: '3ms',
+      })
+
+      expect(options.filter((option) => ['هُوَ', 'أَنَا'].includes(option))).toEqual(['هُوَ'])
+    })
   })
 })
 

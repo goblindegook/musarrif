@@ -6,6 +6,7 @@ import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
 import {
   mixedWordDistractor,
   randomizeOptions,
+  readingsOf,
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
   wordSliceDistractor,
@@ -21,7 +22,7 @@ export const participleRootExercise = defineExercise(
     const passive = String(derivePassiveParticiple(verb))
     const kind: Participle = passive ? random(['active', 'passive']) : 'active'
     const participle = kind === 'active' ? active : passive
-    const options = buildOptions(verb, exerciseDiacritics(participle))
+    const options = buildOptions(verb, exerciseDiacritics(participle), kind)
 
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
@@ -42,7 +43,7 @@ export const participleRootExercise = defineExercise(
   { minNominals: 1 },
 )
 
-function buildOptions(verb: Verb, word: string): readonly string[] {
+function buildOptions(verb: Verb, word: string, kind: Participle): readonly string[] {
   const generators = [
     singleLetterWordDistractor(verb.root),
     wordSliceDistractor(word, verb.root.length),
@@ -50,5 +51,9 @@ function buildOptions(verb: Verb, word: string): readonly string[] {
     verb.rootTokens.some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root) : null,
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(verb.root, generators, 4, [normalizeHamza])
+  const participleRoots = readingsOf(word)
+    .filter((reading) => reading.paradigm === `${kind}.participle`)
+    .map((reading) => normalizeHamza(reading.verb.root))
+
+  return randomizeOptions(verb.root, generators, (candidate) => participleRoots.includes(candidate), [normalizeHamza])
 }

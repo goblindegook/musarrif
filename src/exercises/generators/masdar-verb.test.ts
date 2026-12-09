@@ -64,6 +64,15 @@ describe('masdarVerbExercise', () => {
       isMasdarMimi: true,
     })
   })
+
+  test('leaves out a sibling verb that shares the shown masdar', () => {
+    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$n'-1-a-a")!)
+    vi.spyOn(dimensions, 'randomGeneratedVerb').mockReturnValueOnce(getVerbById("$n'-1-i-a")!)
+
+    const { options } = masdarVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
+
+    expect(options.filter((option) => ['شَنَأَ', 'شَنئَ'].includes(option))).toEqual(['شَنَأَ'])
+  })
 })
 
 describe('masdarVerbExercise with constraints', () => {

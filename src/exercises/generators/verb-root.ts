@@ -5,6 +5,7 @@ import { exerciseDiacritics, normalizeExercisePronoun, randomPronoun, randomTens
 import {
   mixedWordDistractor,
   randomizeOptions,
+  readingsOf,
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
   wordSliceDistractor,
@@ -50,5 +51,9 @@ function buildOptions(answer: string, word: string): readonly string[] {
     tokenize(answer).some((t) => t.isWeak) ? weakAlternativeRootDistractor(answer) : null,
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(answer, generators, 4, [normalizeHamza])
+  const verbRoots = readingsOf(word)
+    .filter((reading) => reading.pronoun != null)
+    .map((reading) => normalizeHamza(reading.verb.root))
+
+  return randomizeOptions(answer, generators, (candidate) => verbRoots.includes(candidate), [normalizeHamza])
 }

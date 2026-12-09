@@ -1,9 +1,8 @@
-import { shuffle } from '@pacote/shuffle'
 import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
 import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
 import type { DisplayVerb } from '../../paradigms/verbs.ts'
 import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../dimensions.ts'
-import { singleLetterWordDistractor, weakAlternativeRootDistractor } from '../distractors.ts'
+import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../distractors.ts'
 import { defineExercise } from '../exercises.ts'
 
 export const verbMasdarExercise = defineExercise(
@@ -43,14 +42,7 @@ function buildOptions(verb: DisplayVerb, answer: string, stopList: readonly stri
     singleLetterWordDistractor(answer),
   ].filter((g) => g != null)
 
-  const options = new Set<string>([answer])
-
-  while (options.size < 4) {
-    const candidate = exerciseDiacritics(random(generators)())
-    if (!stopList.includes(candidate)) options.add(candidate)
-  }
-
-  return shuffle(Array.from(options))
+  return randomizeOptions(answer, generators, (candidate) => stopList.includes(candidate))
 }
 
 function formDistractor(verb: DisplayVerb): () => string {

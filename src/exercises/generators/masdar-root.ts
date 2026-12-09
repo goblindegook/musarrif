@@ -6,6 +6,7 @@ import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
 import {
   mixedWordDistractor,
   randomizeOptions,
+  readingsOf,
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
   wordSliceDistractor,
@@ -45,5 +46,9 @@ function buildOptions(verb: Verb, word: string): readonly string[] {
     Array.from(verb.rootTokens).some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root) : null,
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(verb.root, generators, 4, [normalizeHamza])
+  const masdarRoots = readingsOf(word)
+    .filter((reading) => reading.paradigm === 'masdar')
+    .map((reading) => normalizeHamza(reading.verb.root))
+
+  return randomizeOptions(verb.root, generators, (candidate) => masdarRoots.includes(candidate), [normalizeHamza])
 }
