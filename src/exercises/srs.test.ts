@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
+import { forAnyRandomness } from '../test/random'
 import type { CardState } from './srs'
 import {
   buildCardKey,
@@ -340,24 +341,21 @@ describe('cardSrsWeight', () => {
 })
 
 describe('weightedRandomSrs', () => {
-  afterEach(() => vi.restoreAllMocks())
-
-  test('selects item proportional to weight — high weight selected at low random value', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.1)
-    const items = [
-      { v: 'a', w: 9 },
-      { v: 'b', w: 1 },
-    ]
-    expect(weightedRandomSrs(items, (i) => i.w).v).toBe('a')
-  })
-
-  test('selects item proportional to weight — low weight selected at high random value', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.95)
-    const items = [
-      { v: 'a', w: 9 },
-      { v: 'b', w: 1 },
-    ]
-    expect(weightedRandomSrs(items, (i) => i.w).v).toBe('b')
+  test.each([
+    { expected: 'a', range: [0, 0.9] },
+    { expected: 'b', range: [0.91, 1] },
+  ] as const)('selects $expected for draws in $range, in proportion to its weight', ({ expected, range }) => {
+    forAnyRandomness(() => {
+      expect(
+        weightedRandomSrs(
+          [
+            { v: 'a', w: 9 },
+            { v: 'b', w: 1 },
+          ],
+          (i) => i.w,
+        ).v,
+      ).toBe(expected)
+    }, range)
   })
 })
 

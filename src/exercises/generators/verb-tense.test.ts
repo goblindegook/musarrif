@@ -96,9 +96,10 @@ describe('tenseExercise distractor strategies', () => {
   })
 
   test('options name the voice on higher difficulty', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(verbTenseExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 4 })).toMatchObject({
-      withVoice: true,
+    forAnyRandomness(() => {
+      expect(verbTenseExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 4 })).toMatchObject({
+        withVoice: true,
+      })
     })
   })
 
@@ -132,11 +133,12 @@ describe('verbTenseExercise with constraints', () => {
   })
 
   test('uses a valid imperative pronoun when constrained to imperative at pronoun level 0', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const exercise = verbTenseExercise.generate(
-      { ...INITIAL_DIMENSION_PROFILE, tenses: 4 },
-      { tense: 'active.imperative' },
-    )
-    expect(exercise.cardKey).toMatch(/:active\.imperative:2\w+$/)
+    forAnyRandomness(() => {
+      const exercise = verbTenseExercise.generate(
+        { ...INITIAL_DIMENSION_PROFILE, tenses: 4 },
+        { tense: 'active.imperative' },
+      )
+      expect(exercise.cardKey).toMatch(/:active\.imperative:2\w+$/)
+    })
   })
 })

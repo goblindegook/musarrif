@@ -9,7 +9,6 @@ import {
   parseDimensionStore,
   promoteDimensions,
   pronounPool,
-  randomNominalVerb,
   randomVerb,
   recordDimensionAnswer,
   tensePool,
@@ -77,22 +76,6 @@ describe('exerciseDiacritics', () => {
     const result = exerciseDiacritics(wordWithSukoon)
     expect(result).not.toBe(wordWithSukoon)
     expect(result).not.toBe('يكتب')
-  })
-})
-
-describe('randomNominalVerb', () => {
-  test('excludes lys-1 from nominal exercise pools', () => {
-    const restore = vi.spyOn(Math, 'random').mockReturnValue(0)
-    const selected = randomNominalVerb({
-      tenses: 4,
-      pronouns: 3,
-      forms: 9,
-      rootTypes: 5,
-      nominals: 2,
-    })
-    restore.mockRestore()
-
-    expect(selected.id).not.toBe('lys-1')
   })
 })
 

@@ -88,26 +88,15 @@ describe('formExercise difficulty', () => {
     vi.restoreAllMocks()
   })
 
-  test('pronouns:0 uses 3ms active past tense when random picks past (random=0)', () => {
+  test('word uses the exercise diacritics display', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
-
-    const { word } = verbFormExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 0 })
-
-    expect(word).toBe('شَعَبَ')
+    expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).word).toBe('شَعَبَ')
   })
 
-  test('pronouns:0 always uses 3ms — word is 3ms active past of selected verb', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-
-    const { word } = verbFormExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 0 })
-
-    expect(word).toBe('شَعَبَ')
-  })
-
-  test('pronouns:2 uses a random pronoun with the exercise diacritics display', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { word } = verbFormExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2 })
-    expect(word).toBe('شَعَبَ')
+  test('pronouns:0 asks for the 3ms', () => {
+    forAnyRandomness(() => {
+      expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(/:3ms$/)
+    })
   })
 })
 

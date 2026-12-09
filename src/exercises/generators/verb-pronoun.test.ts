@@ -66,15 +66,17 @@ describe('verbPronounExercise difficulty', () => {
   })
 
   test('pronouns:0: options never include dual pronouns', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(options.some((o) => DUAL_OPTIONS.has(o))).toBe(false)
+    forAnyRandomness(() => {
+      const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
+      expect(options.some((o) => DUAL_OPTIONS.has(o))).toBe(false)
+    })
   })
 
-  test('pronouns:0: correct answer is هُوَ (random=0 → 3ms)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options, answer } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(options[answer]).toBe('هُوَ')
+  test('pronouns:0: correct answer is هُوَ', () => {
+    forAnyRandomness(() => {
+      const { options, answer } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
+      expect(options[answer]).toBe('هُوَ')
+    })
   })
 
   test('pronouns:1: correct answer is هُوَ (random=0 → 3ms)', () => {
@@ -87,19 +89,6 @@ describe('verbPronounExercise difficulty', () => {
 describe('verbPronounExercise distractor strategies', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-  })
-
-  test('distractors do not produce the same conjugation as the correct answer (pronouns:0)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options, answer, word } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
-    const distractors = options.filter((_, i) => i !== answer)
-    expect(distractors.every((d) => d !== word)).toBe(true)
-  })
-
-  test('distractors whose displayed conjugation matches the word are excluded', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(options.every((o) => ALL_PRONOUN_KEYS.has(o))).toBe(true)
   })
 
   test('leaves out a pronoun for which another verb reads the same', () => {

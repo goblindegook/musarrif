@@ -68,39 +68,37 @@ describe('conjugationExercise difficulty', () => {
     expect(word).toEqualT('شَعَبَ')
   })
 
-  test('pronouns:0/tenses:0: answer is 3ms active past (random=0)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options, answer } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(options[answer]).toEqualT('شَعَبَ')
+  test('pronouns:0/tenses:0: answer is the 3ms active past shown as the word', () => {
+    forAnyRandomness(() => {
+      const { options, answer, word } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
+      expect(options[answer]).toBe(word)
+    })
   })
 
-  test('pronouns:0/tenses:0: asks for the active past without voice (random=0)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)).toMatchObject({
-      tense: 'active.past',
-      withVoice: false,
+  test('pronouns:0/tenses:0: asks for the 3ms active past without voice', () => {
+    forAnyRandomness(() => {
+      expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)).toMatchObject({
+        tense: 'active.past',
+        pronoun: '3ms',
+        withVoice: false,
+      })
     })
   })
 
   test('tenses:3: omits voice (voice not yet unlocked)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 3 })).toMatchObject({
-      tense: 'active.past',
-      withVoice: false,
+    forAnyRandomness(() => {
+      expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 3 })).toMatchObject({
+        withVoice: false,
+      })
     })
   })
 
-  test('tenses:4: names the voice for active past (random=0)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 4 })).toMatchObject({
-      tense: 'active.past',
-      withVoice: true,
+  test('tenses:4: names the voice', () => {
+    forAnyRandomness(() => {
+      expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 4 })).toMatchObject({
+        withVoice: true,
+      })
     })
-  })
-
-  test('pronouns:0/tenses:0: pronoun is 3ms (random=0 → 3ms)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)).toMatchObject({ pronoun: '3ms' })
   })
 })
 
@@ -109,37 +107,16 @@ describe('conjugationExercise distractors', () => {
     vi.restoreAllMocks()
   })
 
-  test('pronouns:0/tenses:0: all options are non-empty strings', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(options.every((o) => o.length > 0)).toBe(true)
-  })
-
-  test('medium profile: all options are non-empty strings', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options } = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 1, tenses: 2 })
-    expect(options.every((o) => o.length > 0)).toBe(true)
-  })
-
-  test('hard profile: all options are non-empty strings', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options } = conjugationExercise.generate({
-      ...INITIAL_DIMENSION_PROFILE,
-      pronouns: 2,
-      tenses: 2,
+  test.each([
+    { level: 'easy', pronouns: 0, tenses: 0 },
+    { level: 'medium', pronouns: 1, tenses: 2 },
+    { level: 'hard', pronouns: 2, tenses: 2 },
+  ] as const)('$level profile: options are distinct non-empty strings', ({ pronouns, tenses }) => {
+    forAnyRandomness(() => {
+      const { options } = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns, tenses })
+      expect(options.every((o) => o.length > 0)).toBe(true)
+      expect(new Set(options).size).toBe(options.length)
     })
-    expect(options.every((o) => o.length > 0)).toBe(true)
-  })
-
-  test('hard profile: three distractors are each distinct from the answer', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options, answer } = conjugationExercise.generate({
-      ...INITIAL_DIMENSION_PROFILE,
-      pronouns: 2,
-      tenses: 2,
-    })
-    const distractors = options.filter((_, i) => i !== answer)
-    expect(distractors.every((d) => d !== options[answer])).toBe(true)
   })
 })
 

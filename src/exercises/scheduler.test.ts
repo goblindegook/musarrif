@@ -325,7 +325,6 @@ describe('nextExercise', () => {
     })
 
     test('exercises without a tense slot pass through when tense focus is active', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.5) // always apply focus
       const store = {
         'production:verb:sound:1': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
         'production:verb:sound:1:active.present.indicative:3ms': {
@@ -335,15 +334,15 @@ describe('nextExercise', () => {
           dueDate: '2026-03-23',
         },
       }
-      const exercises = Array.from({ length: 20 }, () =>
-        nextExercise(
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
           { ...INITIAL_DIMENSION_PROFILE, tenses: 1 },
           store,
           { reviews: 0, lastNewAt: 0 },
           { tense: 'active.past' },
-        ),
-      )
-      expect(exercises.map((e) => e.kind)).toContain('rootFormVerb')
+        )
+        expect(exercise.kind).toBe('rootFormVerb')
+      }, [0, 0.75])
     })
 
     test('freezes overdue reviews to cards with the focused tense when backlog is present', () => {
@@ -434,38 +433,36 @@ describe('nextExercise', () => {
     })
 
     test('exercises without a pronoun slot pass through when pronoun focus is active', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.5)
       const store = {
         'production:verb:sound:1': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
         'production:verb:sound:1:active.past:3ms': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
       }
-      const exercises = Array.from({ length: 20 }, () =>
-        nextExercise(
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
           { ...INITIAL_DIMENSION_PROFILE, pronouns: 1 },
           store,
           { reviews: 0, lastNewAt: 0 },
           { pronoun: '1s' },
-        ),
-      )
-      expect(exercises.map((e) => e.kind)).toContain('rootFormVerb')
+        )
+        expect(exercise.kind).toBe('rootFormVerb')
+      }, [0, 0.75])
     })
 
     test('nominal focus filters due cards to masdar kinds', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.5)
       const masdarKinds = ['masdarForm', 'masdarRoot', 'masdarVerb', 'verbMasdar']
       const store = {
         'recognition:participle:sound:1': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
         'recognition:masdar:sound:1': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
       }
-      const exercises = Array.from({ length: 20 }, () =>
-        nextExercise(
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
           { ...INITIAL_DIMENSION_PROFILE, nominals: 2 },
           store,
           { reviews: 0, lastNewAt: 0 },
           { nominal: 'masdar' },
-        ),
-      )
-      expect(exercises.every((e) => masdarKinds.includes(e.kind))).toBe(true)
+        )
+        expect(masdarKinds).toContain(exercise.kind)
+      }, [0, 0.75])
     })
   })
 })
