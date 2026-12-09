@@ -3,10 +3,11 @@
 --
 -- Muṣarrif: Exercise System
 --
--- Scope: Exercise mode — generating, presenting, and answering drills;
+-- Scope: Exercise mode, generating, presenting, and answering drills;
 --        learner dimension-based progression; spaced repetition tracking
 -- Includes: exercise catalogue, dimension progression, scheduling policy,
---           exercise session, spaced repetition, daily stats, exercise surface
+--           exercise session, spaced repetition, daily stats, exercise data merge,
+--           exercise surface
 -- Excludes:
 --   - Conjugation algorithms (see conjugate.allium)
 --   - Distractor generation strategy internals
@@ -33,19 +34,19 @@ given {
 -- Value Types
 ------------------------------------------------------------
 
--- The exercise system tracks the learner's mastery across six independent dimensions.
+-- The exercise system tracks the learner's mastery across five independent dimensions.
 -- Each dimension has a fixed number of levels; advancing unlocks new content.
 --
 -- Dimension levels and the content they unlock:
 --
---   tenses (0–4)
+--   tenses (0–5)
 --     0: active.past only
 --     1: + active.present.indicative
 --     2: + active.present.subjunctive, active.present.jussive
 --     3: + active.imperative
---     4: + passive.past and passive.present (indicative, subjunctive, jussive)
---     The future tense is never drilled: it appears in no tense pool, and stored
---     cards for future tenses are discarded when the store is loaded.
+--     4: + passive.past
+--     5: + passive.present (indicative, subjunctive, jussive)
+--     The future tense is never drilled: it appears in no tense pool.
 --     Within a level, only the tenses the chosen verb actually supports are drawn.
 --
 --   pronouns (0–3)
@@ -53,8 +54,6 @@ given {
 --     1: + 1s, 2ms, 2fs, 3fs
 --     2: + 1p, 2mp, 2fp, 3mp, 3fp
 --     3: + 2d, 3md, 3fd (dual forms)
---
---   diacritics (0–2): all → some → none
 --
 --   forms (0–9)
 --     0: Form I only; each further level adds the next form, up to Form X at level 9.
@@ -66,18 +65,19 @@ given {
 --     0: nominal exercises disabled
 --     1: participle exercises enabled
 --     2: masdar exercises enabled
+--
+-- Diacritics are not a dimension: every exercise shows partial diacritics.
 value DimensionProfile {
-    tenses:    Integer    -- 0–4
+    tenses:    Integer    -- 0–5
     pronouns:  Integer    -- 0–3
-    diacritics: Integer   -- 0–2
     forms:     Integer    -- 0–9
     rootTypes: Integer    -- 0–5
     nominals:  Integer    -- 0–2
 }
 
 -- A rolling window of recent answers for one dimension, used for promotion and
--- demotion. The window holds at most config.accuracy_window entries
--- (config.diacritics_accuracy_window for diacritics); older entries are dropped.
+-- demotion. The window holds at most config.accuracy_window entries; older
+-- entries are dropped.
 value DimensionWindow {
     dimension: DimensionKey
     recentResults: List<Boolean>
@@ -88,7 +88,7 @@ value DimensionWindow {
 value CardState {
     interval:    Integer    -- whole days until next review, at least 1
     ef:          Decimal    -- ease factor (>= 1.3), governs interval growth
-    repetitions: Integer    -- consecutive non-wrong answers
+    repetitions: Integer    -- correct or partial answers since the last wrong one
     dueDate:     String     -- ISO calendar date, UTC
 }
 
@@ -104,6 +104,8 @@ value CardState {
 -- carry a tense and a pronoun; rootFormVerb's verb cards carry neither, so they
 -- stay separate from any conjugated card with the same root type and form.
 --
+-- Only conjugated cards some exercise can produce exist: imperative cards carry a
+-- 2nd-person pronoun, and passive cards of verbs with an impersonal passive carry 3ms.
 value CardIdentity {
     type: CardType
     category: MorphologicalCategory
@@ -113,7 +115,7 @@ value CardIdentity {
     pronoun: conjugate/PronounId?
 }
 
--- One calendar day of exercise activity, kept in the learner's browser.
+-- One calendar day of exercise activity, kept on the learner's device.
 value DailyActivity {
     date: String     -- local calendar date
     correct: Integer
@@ -121,11 +123,27 @@ value DailyActivity {
     passed: Integer
 }
 
+-- A learner's exercise progress as exported from one device and imported on another.
+value ExerciseData {
+    cards: List<SrsCard>
+    days: List<DailyActivity>
+    dimensions: DimensionStore
+}
+
+-- A learner-chosen restriction on what to practise next. Exactly one facet is set.
+value ExerciseFocus {
+    form: Integer?
+    tense: conjugate/VerbTense?
+    rootType: SrsRootType?
+    pronoun: conjugate/PronounId?
+    nominal: NominalKind?
+}
+
 ------------------------------------------------------------
 -- Enumerations
 ------------------------------------------------------------
 
-enum DimensionKey { tenses | pronouns | diacritics | forms | rootTypes | nominals }
+enum DimensionKey { tenses | pronouns | forms | rootTypes | nominals }
 
 -- The coarse root classification used for scheduling, distinct from the finer
 -- morphological classification in conjugate.allium. A root takes the first
@@ -137,6 +155,8 @@ enum CardType { production | recognition }
 
 enum MorphologicalCategory { verb | masdar | participle }
 
+enum NominalKind { participles | masdar }
+
 enum ExerciseKind {
     conjugation | verbForm | verbRoot | verbTense | verbPronoun
         | verbMasdar | verbParticiple
@@ -145,8 +165,10 @@ enum ExerciseKind {
         | rootFormVerb
 }
 
--- Every exercise supports multiple choice. Exercises whose answer is a single
--- Arabic word also accept typed and spoken input.
+-- Every exercise supports multiple choice. Exercises that ask the learner to produce
+-- an Arabic word (conjugation, rootFormVerb, verbParticiple, verbMasdar, masdarVerb,
+-- participleVerb) also accept typed and spoken input, except verbMasdar for Form I
+-- verbs, whose masdar cannot be predicted from the verb.
 enum InputMode { multipleChoice | keyboard | speech }
 
 -- A typed answer with the right letters but missing optional short vowels is
@@ -159,15 +181,17 @@ enum AnswerResult { correct | partial | wrong | pass }
 ------------------------------------------------------------
 
 -- DimensionStore persists the dimension profile and the accuracy windows used for
--- automatic promotion and demotion. Persisted in the learner's browser.
+-- automatic promotion and demotion. Persisted on the learner's device.
 entity DimensionStore {
     profile: DimensionProfile
     windows: List<DimensionWindow>
 }
 
--- Persisted in the learner's browser across sessions.
+-- Persisted on the learner's device across sessions. When the store is loaded,
+-- conjugated cards no exercise can produce (such as future tense cards) are
+-- discarded, and intervals are rounded to whole days of at least 1.
 entity SrsStore {
-    cards: SrsCard with store = this
+    cards: Set<SrsCard> with store = this
 
     -- Projections
     dueCards: cards where state.dueDate <= today()    -- today(): black box, UTC calendar date
@@ -179,7 +203,7 @@ entity SrsCard {
     state: CardState
 }
 
--- Streak and accuracy tracking, persisted in the learner's browser.
+-- Streak and accuracy tracking, persisted on the learner's device.
 -- A day counts towards the streak once config.streak_daily_goal correct answers
 -- are recorded on it; the streak may start today or yesterday.
 entity ExerciseStats {
@@ -189,11 +213,14 @@ entity ExerciseStats {
 }
 
 -- An exercise presents a stimulus and up to config.option_count labelled options.
--- The answer field holds the 0-based index of the correct option. Fewer options
--- are presented when the generator cannot find enough distinct distractors.
+-- The answer field holds the 0-based index of the correct option. No distractor is
+-- another valid answer for the stimulus: an option the stimulus can also be read as
+-- (a homograph form, tense, pronoun, root or verb) is never offered as wrong.
+-- Exercises that pick distractors from a closed set (form, tense, pronoun and
+-- conjugation options) present fewer options when not enough distinct ones exist.
 --
--- word is the Arabic text shown as the question stimulus, with diacritics applied
--- per the learner's diacritics level. Its content depends on the exercise kind:
+-- word is the Arabic text shown as the question stimulus, with partial diacritics.
+-- Its content depends on the exercise kind:
 --   - verb exercises: the verb citation form (3ms active past) or a conjugated form
 --   - nominal exercises: a masdar or participle form
 --   - root exercises: the root letters (space-separated)
@@ -201,12 +228,13 @@ entity ExerciseStats {
 -- spokenWord is the same stimulus fully vocalised, for speech synthesis; for root
 -- stimuli it is the spelled-out letter names.
 --
--- prompt is the localised instruction; it may name the target tense, pronoun or form.
+-- prompt is the localised instruction; it may name the target tense, pronoun or form,
+-- and names the voice once passive tenses are unlocked.
 -- explanation is the morpheme-level grammatical breakdown, revealed after answering.
 --
 -- Exercise kind selection is weighted: conjugation is weighted config.conjugation_weight;
--- pronoun and tense identification config.identification_weight; all others
--- config.base_weight.
+-- pronoun and tense identification config.identification_weight; verbForm, verbRoot
+-- and rootFormVerb config.secondary_weight; all others config.base_weight.
 entity Exercise {
     kind: ExerciseKind
     word: String
@@ -237,15 +265,6 @@ entity ExerciseSession {
     is_correct: result = correct or result = partial
 }
 
--- A learner-chosen restriction on what to practise next. Exactly one facet is set.
-value ExerciseFocus {
-    form: Integer?
-    tense: conjugate/VerbTense?
-    rootType: SrsRootType?
-    pronoun: conjugate/PronounId?
-    nominal: String?             -- "participles" or "masdar"
-}
-
 ------------------------------------------------------------
 -- Config
 ------------------------------------------------------------
@@ -255,23 +274,20 @@ config {
 
     -- Dimension promotion and demotion
     accuracy_window: Integer = 20
-    diacritics_accuracy_window: Integer = 100
     promotion_threshold: Decimal = 0.8
-    diacritics_final_promotion_threshold: Decimal = 0.9
     demotion_threshold: Decimal = 0.4
     min_demotion_window: Integer = 20
 
     -- Exercise kind weighting
-    conjugation_weight: Integer = 5
-    identification_weight: Integer = 2
+    conjugation_weight: Integer = 10
+    identification_weight: Integer = 4
+    secondary_weight: Integer = 2
     base_weight: Integer = 1
 
     -- Scheduling
     focus_retention: Decimal = 0.75          -- share of draws that honour the focus
-    backlog_freeze_threshold: Integer = 2    -- overdue cards above which breadth freezes
-    backlog_pause_threshold: Integer = 20    -- overdue cards above which nothing new is introduced
-    backlog_review_gap: Integer = 8          -- reviews between new cards while frozen
-    default_review_gap: Integer = 3          -- reviews between new cards normally
+    backlog_freeze_threshold: Integer = 2    -- overdue cards above which nothing new is introduced
+    default_review_gap: Integer = 3          -- reviews between new cards
 
     -- Spaced repetition and stats
     quick_answer_time: Duration = 5.seconds  -- below this a correct answer grades higher
@@ -286,7 +302,7 @@ config {
 ------------------------------------------------------------
 
 rule ExerciseAnswered {
-    when: UserSelectsAnswer(index, result)
+    when: UserSelectsAnswer(learner, index, result)
     requires: not session.is_answered
     requires: index >= 0 and index < session.exercise.options.count
     ensures: session.selected = index
@@ -300,7 +316,7 @@ rule ExerciseAnswered {
 }
 
 rule ExercisePassed {
-    when: UserPassesExercise()
+    when: UserPassesExercise(learner)
     requires: not session.is_answered
     ensures: session.passed = true
     ensures: SrsAnswerRecorded(card: session.exercise.cardKey, result: pass)
@@ -311,12 +327,13 @@ rule ExercisePassed {
 }
 
 rule NextExerciseRequested {
-    when: UserRequestsNextExercise()
+    when: UserRequestsNextExercise(learner)
     requires: session.is_answered
     ensures: ExerciseSession.created(
         exercise: ExerciseScheduling.next(
             profile: dimensionStore.profile,
             cards: srsStore,
+            due: srsStore.dueCards,
             focus: session.focus
         ),
         selected: null,
@@ -329,36 +346,55 @@ rule NextExerciseRequested {
 }
 
 rule LearnerChoseFocus {
-    when: UserSelectsFocus(focus)
+    when: UserSelectsFocus(learner, focus)
     ensures: session.focus = focus
     @guidance
-        -- The focus picker only offers facets the learner has unlocked, and marks
-        -- the weakest items by mastery as recommended.
+        -- The focus picker only offers facets with at least two unlocked items, so
+        -- the nominal facet appears once masdars are unlocked. It marks the weakest
+        -- items by mastery as recommended.
 }
 
 -- Promotion is attempted only after a non-wrong answer. A dimension advances when
--- its window is full, its accuracy reaches the promotion threshold for the current
--- level, and its gate is satisfied. Demotion is evaluated on every recorded answer.
+-- its window is full, its accuracy reaches config.promotion_threshold, and its gate
+-- is satisfied. Demotion is evaluated on every recorded answer.
 rule DimensionProgressUpdated {
     when: DimensionAnswerRecorded(dimensions, correct)
-    ensures: DimensionWindowsAppended(dimensions: dimensions, correct: correct)
+    ensures: DimensionWindowsAppended(
+        windows: dimensionStore.windows,
+        dimensions: dimensions,
+        correct: correct
+    )
     ensures:
         if correct:
             DimensionPromotionAttempted(store: dimensionStore)
     ensures: DimensionDemotionAttempted(store: dimensionStore)
     @guidance
+        -- Promotion gates: tenses, forms and rootTypes advance only once pronouns >= 1;
+        -- forms leave level 0 only once tenses >= 1 (textbooks pair Form I past and
+        -- present before any derived form); tenses advance past level 3 (into the
+        -- passive) only once forms >= 4. Gates block promotion only: a later demotion
+        -- of the gating dimension does not pull the gated one back.
         -- While nominals is 0 but its prerequisites are met, nominal answers are
         -- tracked anyway so the dimension can accumulate a window to be promoted on.
         -- Windows of any dimension whose level changed are cleared.
         -- At most one dimension is demoted per answer, chosen by the priority order
-        -- diacritics, nominals, forms, rootTypes, tenses, pronouns.
+        -- nominals, forms, rootTypes, tenses, pronouns.
         -- Demotion needs at least config.min_demotion_window answers and accuracy at
         -- or below config.demotion_threshold.
-        -- The diacritics level 1 → 2 step uses config.diacritics_final_promotion_threshold;
-        -- every other step uses config.promotion_threshold.
         -- Prerequisites are re-applied after every profile change and when the store
-        -- is loaded: nominals drops to 0 when tenses < 2 or pronouns < 2, to 1 when
-        -- forms < 9; diacritics drops to 1 unless every other dimension is maxed.
+        -- is loaded: nominals drops to 0 when tenses < 2 or forms < 4, and to 1 when
+        -- forms < 9.
+}
+
+-- Exercise data imported from another device is merged with the local data. On a
+-- tie the local side wins, so importing the same data twice changes nothing.
+rule ExerciseDataMerged {
+    when: ExerciseDataImported(learner, incoming)
+    ensures: ExerciseDataReconciled(incoming: incoming)
+    @guidance
+        -- Each card keeps the state from its most recent review.
+        -- Each day keeps the record with more answers.
+        -- The dimension store comes from whichever side reviewed a card most recently.
 }
 
 ------------------------------------------------------------
@@ -366,89 +402,63 @@ rule DimensionProgressUpdated {
 ------------------------------------------------------------
 
 invariant ParticipleNominalsRequiresPrerequisites {
-    for s in DimensionStores:
-        s.profile.nominals >= 1 implies s.profile.tenses >= 2 and s.profile.pronouns >= 2
+    for s in DimensionStore:
+        s.profile.nominals >= 1 implies s.profile.tenses >= 2 and s.profile.forms >= 4
 }
 
 invariant MasdarNominalsRequiresPrerequisites {
-    for s in DimensionStores:
+    for s in DimensionStore:
         s.profile.nominals >= 2 implies s.profile.forms >= 9
 }
 
-invariant DiacriticsRequiresMaxOtherDimensions {
-    for s in DimensionStores:
-        s.profile.diacritics >= 2 implies
-            s.profile.tenses = 4 and s.profile.pronouns = 3
-            and s.profile.forms = 9 and s.profile.rootTypes = 5
-            and s.profile.nominals = 2
-}
-
--- Tenses, forms and rootTypes may only advance once the learner has reached pronoun
--- level 1 (beyond 3ms-only). Exposure to at least the singular pronouns is expected
--- before introducing tense complexity, multi-form paradigms or irregular root types.
--- Enforced by the promotion gate, not by prerequisite enforcement: a profile cannot
--- reach these levels through normal exercise flow without pronouns >= 1.
-invariant ComplexDimensionsRequirePronounLevel1 {
-    for s in DimensionStores:
-        (s.profile.tenses > 0 or s.profile.forms > 0 or s.profile.rootTypes > 0)
-            implies s.profile.pronouns >= 1
-}
-
--- The first derived form is gated on the present tense: textbooks pair Form I past
--- and present before any derived form.
-invariant DerivedFormsRequirePresentTense {
-    for s in DimensionStores:
-        s.profile.forms > 0 implies s.profile.tenses >= 1
-}
-
--- Passive tenses are not unlocked before every form has been seen.
-invariant PassiveTensesRequireAllForms {
-    for s in DimensionStores:
-        s.profile.tenses >= 4 implies s.profile.forms >= 9
-}
-
 invariant ExerciseOptionsWithinLimit {
-    for e in Exercises: e.options.count >= 1 and e.options.count <= config.option_count
+    for e in Exercise: e.options.count >= 1 and e.options.count <= config.option_count
 }
 
 invariant ExerciseAnswerInRange {
-    for e in Exercises: e.answer >= 0 and e.answer < e.options.count
+    for e in Exercise: e.answer >= 0 and e.answer < e.options.count
 }
 
 -- Every exercise supports multiple choice
 invariant MultipleChoiceAlwaysAvailable {
-    for e in Exercises: multipleChoice in e.inputModes
+    for e in Exercise: multipleChoice in e.inputModes
 }
 
 -- Nominal exercises require a minimum nominals level
 invariant ParticipleExercisesRequireNominalsLevel {
-    for e in Exercises:
+    for e in Exercise:
         e.kind in { verbParticiple, participleForm, participleRoot, participleVerb }
             implies dimensionStore.profile.nominals >= 1
 }
 
 invariant MasdarExercisesRequireNominalsLevel {
-    for e in Exercises:
+    for e in Exercise:
         e.kind in { verbMasdar, masdarForm, masdarRoot, masdarVerb }
             implies dimensionStore.profile.nominals >= 2
 }
 
 -- Imperative cards use only 2nd-person pronouns
 invariant ImperativeCardPronouns {
-    for c in SrsCards:
+    for c in SrsCard:
         (c.identity.tense != null and c.identity.tense.kind = conjugate/ActiveImperative)
             implies c.identity.pronoun.code in { "2ms", "2fs", "2d", "2mp", "2fp" }
 }
 
+-- Enforced when the store is loaded and on every update
+invariant CardStateWithinBounds {
+    for c in SrsCard:
+        c.state.interval >= 1 and c.state.ef >= 1.3
+}
+
 -- Verb cards carry both a tense and a pronoun, or neither
 invariant CardTenseAndPronounTogether {
-    for c in SrsCards:
+    for c in SrsCard:
         (c.identity.tense = null) implies (c.identity.pronoun = null)
 }
 
 -- No card drills the future tense
 invariant NoFutureCards {
-    for c in SrsCards:
+    for c in SrsCard:
         c.identity.tense != null implies c.identity.tense.tense != future
 }
 
@@ -457,7 +467,7 @@ invariant NoFutureCards {
 ------------------------------------------------------------
 
 surface ExerciseSurface {
-    facing visitor: conjugate/User
+    facing learner: conjugate/User
 
     context session: ExerciseSession
 
@@ -466,6 +476,8 @@ surface ExerciseSurface {
         session.exercise.spokenWord
         session.exercise.prompt
         session.exercise.options
+        session.exercise.answerText
+            when session.is_answered
         session.exercise.inputModes
         session.exercise.explanation
             when session.is_answered
@@ -475,18 +487,19 @@ surface ExerciseSurface {
         session.result
         session.focus
         dimensionStore.profile
+        stats.days
         stats.currentStreak
         stats.bestStreak
 
     provides:
-        UserSelectsAnswer(index: Integer, result: AnswerResult)
+        UserSelectsAnswer(learner, index: Integer, result: AnswerResult)
             when not session.is_answered
-        UserPassesExercise()
+        UserPassesExercise(learner)
             when not session.is_answered
-        UserRequestsNextExercise()
+        UserRequestsNextExercise(learner)
             when session.is_answered
-        UserSelectsFocus(focus: ExerciseFocus)
-        UserSelectsInputMode(mode: InputMode)
+        UserSelectsFocus(learner, focus: ExerciseFocus)
+        UserSelectsInputMode(learner, mode: InputMode)
 
     @guarantee AnswerFeedback
         -- After an answer or a pass, each option is marked correct or incorrect and
@@ -506,21 +519,35 @@ surface ExerciseSurface {
         -- The exposed explanation hides an explanation/ExplanationLayer once the
         -- strongest non-due interval among cards matching that layer reaches
         -- config.mastery_threshold_days. This only applies after a correct answer;
-        -- a wrong answer or a pass always exposes the full, unfiltered explanation.
+        -- a partial or wrong answer or a pass always exposes the full explanation.
+
+    @guidance
+        -- Clients may offer a subset of the surface: speech input only where the
+        -- platform supports recognition, and the focus picker only where provided.
+}
+
+surface ExerciseDataTransfer {
+    facing learner: conjugate/User
+
+    provides:
+        ExerciseDataImported(learner, incoming: ExerciseData)
 }
 
 ------------------------------------------------------------
 -- Deferred Specifications
 ------------------------------------------------------------
 
--- Selection prefers due cards over new material, subject to a backlog policy:
---   overdue <= config.backlog_freeze_threshold: new cards may be introduced whenever
---     nothing is due or config.default_review_gap reviews have passed
---   overdue > config.backlog_freeze_threshold: breadth freezes — new cards are drawn
---     only from (kind, root type, form) triples already covered, and only every
---     config.backlog_review_gap reviews
---   overdue > config.backlog_pause_threshold: no new cards at all
--- Due cards are drawn with weight proportional to how overdue they are, multiplied
--- by the exercise kind weight. The learner's focus is honoured on
--- config.focus_retention of draws.
+-- Only cards within the unlocked dimension levels and answerable by an unlocked
+-- exercise are considered. Selection prefers due cards over new material, subject
+-- to a backlog policy:
+--   overdue <= config.backlog_freeze_threshold: a new (exercise, root type, form)
+--     combination is introduced whenever nothing is due or config.default_review_gap
+--     reviews have passed since the last new one
+--   overdue > config.backlog_freeze_threshold: nothing new is introduced; if no due
+--     card matches the focus, any due card is served
+-- A review is an answered exercise whose combination was already covered; passes
+-- do not count. New combinations are drawn weighted by exercise kind weight.
+-- Due cards are drawn weighted by a base weight plus days overdue, multiplied by
+-- the summed weight of the exercises that answer the card. The learner's focus is
+-- honoured on config.focus_retention of draws.
 deferred ExerciseScheduling.next    -- see: src/exercises/scheduler.ts

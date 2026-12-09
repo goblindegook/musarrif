@@ -744,6 +744,14 @@ describe('localizedExplanation elision prose', () => {
     })
   })
 
+  test('سكن + active.past + 1p keeps the merged nūn when the tense layer is hidden', () => {
+    const layers = { ...resolveVerbExplanationLayers(getVerb('سكن', 1), 'active.past', '1p'), tense: undefined }
+    expect(localizedExplanation((key) => key, layers).at(-1)).toContainEqual({
+      text: 'explanation.pronoun.assimilated-nun',
+      kind: 'elided',
+    })
+  })
+
   test.each([
     ['كتب', 'active.past', '3fp'],
     ['سكن', 'active.past', '2fp'],

@@ -31,22 +31,22 @@ given {
 
 -- The root is the consonantal skeleton of an Arabic verb, stored as an Arabic string.
 -- Most roots are triliteral (3 radicals); a small number are quadriliteral (4 radicals).
--- Root type is computed on demand from the phonological character of each radical
--- and is not stored on the verb.
+-- Root shapes are computed on demand from the radicals and are not stored on the verb.
 --
--- Hollow and defective types are further distinguished by which weak letter occupies
--- the weak position (waw vs yaa), since this affects the conjugation pattern.
+-- A root carries every shape that applies, so shapes combine (a hamzated hollow root,
+-- an assimilated defective root). Only wāw and yāʾ make a root weak: a root is sound
+-- unless it is assimilated, hollow or defective, so a hamzated, doubled or biliteral
+-- root can also be sound. Assimilated, hollow, defective and doubled describe radical
+-- positions of a triliteral root; a doubled root is neither hollow nor defective.
+-- Biliteral is a reduplicated quadriliteral root (زلزل).
+--
+-- Hollow and defective roots are further distinguished by their weak letter (wāw vs
+-- yāʾ), since this affects the conjugation pattern. A root that is both hollow and
+-- defective takes the middle radical's letter, and has none when it is also hamzated.
 value Root {
-    arabic: String    -- Arabic script, e.g. "كتب" (triliteral) or "دحرج" (quadriliteral)
-    type: sound | doubled | assimilated
-        | hollow-waw | hollow-yaa
-        | defective-waw | defective-yaa
-        | doubly-weak-waw | doubly-weak-yaa
-        | hamzated | hamzated-doubled
-        | hamzated-hollow-waw | hamzated-hollow-yaa
-        | hamzated-defective-waw | hamzated-defective-yaa
-        | hamzated-hollow-defective
-    -- type is derived; it is not stored alongside the root
+    arabic: String              -- Arabic script, e.g. "كتب" (triliteral) or "دحرج" (quadriliteral)
+    shapes: Set<RootShape>      -- derived
+    weakLetter: WeakLetter?     -- derived; hollow or defective roots only
 }
 
 -- Form I verbs specify a vowel pattern encoding the middle-radical vowel
@@ -71,7 +71,7 @@ value FormIVowelPattern {
 
 -- Verbal-noun (masdar) shapes attested in the corpus.
 -- A single Form I verb may have more than one accepted masdar.
--- Forms II–X derive a single shape from the binyan (mimi: maf3al / muf3al),
+-- Forms II–X and the quadriliteral forms derive a single shape fixed by the form,
 -- to which any lexically attested masdars are appended.
 value MasdarPattern {
     name: MasdarPatternName
@@ -89,6 +89,24 @@ value ConjugationTable {
 value ConjugatedForm {
     pronounId: PronounId
     arabic: String                 -- normalised Arabic script with diacritics per preference
+}
+
+-- A reading of a searched Arabic word: one conjugated form or nominal derivation of a
+-- corpus verb that the word could be. A verbal reading names its tense and pronoun;
+-- a nominal reading names which derivation it is.
+value FormReading {
+    verb: Verb
+    tense: VerbTense?              -- verbal readings only
+    pronounId: PronounId?          -- verbal readings only
+    nominal: NominalKind?          -- nominal readings only
+    arabic: String                 -- the form, fully vowelled
+}
+
+-- The form the conjugation view marks after a reading was selected: the pronoun row
+-- of the selected tense, or one nominal derivation.
+value FormHighlight {
+    pronounId: PronounId?
+    nominal: NominalKind?
 }
 
 -- Masdar, active participle and passive participle are derived from the verb
@@ -111,14 +129,23 @@ value NominalForms {
 
 enum Vowel { fatha | kasra | damma }
 
+enum RootShape { sound | assimilated | hollow | defective | doubled | hamzated | biliteral }
+
+enum WeakLetter { waw | yaa }
+
 enum MasdarPatternName {
     fa3l | fi3l | fu3l
         | fa3al | fa3il | fa3aal | fa3iil
-        | fi3aal | fu3aal | fu3ool
+        | fi3aal | fu3aal | fu3ool | fu3oola
         | fa3alaan | fu3laan
         | fa3aala | fa3la | fi3aala | fi3la | fu3la | fi3al
-        | mimi    -- derived shape for Forms II–X and the 'mimi' masdar of Form I
+        | mimi    -- the mīmī masdar of Form I; also the default when no pattern is
+                  -- recorded, under which other forms derive their fixed shape
 }
+
+enum NominalKind { masdar | active_participle | passive_participle }
+
+enum VerbSortOrder { frequency | alphabetical }
 
 -- Passive voice restriction recorded on a verb.
 -- Absent means the full passive paradigm (all pronouns) is available.
@@ -160,9 +187,11 @@ value PronounId {
 -- Verbs are identified by (root, form) plus, for Form I roots with more than one
 -- attested reading, the vowel pattern. A single root may have multiple forms.
 --
--- Verbs absent from the corpus are constructed on demand (synthetic verbs);
--- they borrow masdar patterns, lexical overrides and valency from a corpus entry
--- for the same root when one exists.
+-- Verbs absent from the corpus are constructed on demand (synthetic verbs). They
+-- carry only root, form and (Form I) vowel pattern: no masdar or participle overrides,
+-- valency, prepositions or gloss, even when the corpus holds other forms of the root.
+-- A synthetic Form VII or IX verb has an impersonal passive, since no attested verb
+-- of those forms has a personal one; other synthetic verbs have the full passive.
 entity Verb {
     root: Root
     form: Integer                          -- 1–10 for triliteral roots, 1–4 for quadriliteral
@@ -171,16 +200,22 @@ entity Verb {
     -- Absent for forms II–X (stem vowels are determined by the binyan).
     vowels: FormIVowelPattern?
 
-    -- Form I only; lists accepted masdar shapes.
-    -- Absent means the mimi shape is derived.
+    -- Accepted masdar patterns. Absent means the default (Form I: mīmī; other forms:
+    -- their fixed shape). An empty list derives no masdar, leaving only lexical ones.
     masdars: List<MasdarPattern>?
 
     -- Attested masdars that no pattern derives; appended after the derived shapes.
     lexicalMasdars: List<String>?
 
-    -- Attested participles that no pattern derives.
+    -- Attested participles that no pattern derives. The active one is Form I only.
     lexicalActiveParticiple: String?
     lexicalPassiveParticiple: String?
+
+    -- true for verbs whose middle-radical hamza drops out of the stem (رَأَى، يَرَى؛ أَرَى).
+    hamzaElision: Boolean?
+
+    -- Prepositions the verb governs, shown next to its citation form.
+    prepositions: List<String>?
 
     -- Passive restriction; absent means the full passive paradigm is available.
     passive: Passive?
@@ -193,7 +228,8 @@ entity Verb {
     -- even though their present vowel is not ḍamma (وَحِلَ، يَوْحَلُ).
     retainsInitialWaw: Boolean?
 
-    -- Numbers of arguments the verb takes; drives the grammatical explanations.
+    -- Numbers of arguments the verb takes (1–3); drives the grammatical explanations.
+    -- Empty when not recorded.
     valency: List<Integer>
 
     -- true when the verb was constructed on demand rather than read from the corpus.
@@ -201,8 +237,9 @@ entity Verb {
 
     -- Derived
     rootId: String        -- transliterated root, e.g. "ktb"
-    id: String            -- rootId + "-" + form, e.g. "ktb-1"; Form I roots with more
-                          -- than one attested reading append the pattern, e.g. "Hsb-1-a-u"
+    id: String            -- rootId + "-" + form, e.g. "ktb-1". A Form I reading appends its
+                          -- pattern, e.g. "Hsb-1-a-u", unless it is the root's only attested
+                          -- reading or, for a root with none, the default a-a reading
     lemma: String         -- 3ms active past in Arabic script (citation form)
     supportsPassive: passive != none
     supportsPassiveParticiple: supportsPassive
@@ -262,6 +299,7 @@ entity UserPreferences {
 entity VerbSelection {
     verb: Verb?
     tense: VerbTense
+    highlight: FormHighlight?              -- set only by selecting a search reading
     conjugationTable: ConjugationTable?    -- null when verb is null
     nominalForms: NominalForms?            -- null when verb is null
 }
@@ -283,7 +321,7 @@ rule UserViewedVerb {
     let remainder = prefs.recentVerbs where id != verb.id
     ensures: prefs.recentVerbs = prepend(verb, remainder).first(config.max_recent_verbs)
     @guidance
-        -- prepend(v, list): black box — returns an ordered list with v inserted at the front.
+        -- prepend(v, list): black box, returns an ordered list with v inserted at the front.
         -- The resulting list is ordered most-recent-first, deduplicated by verb id.
 }
 
@@ -301,13 +339,29 @@ rule UserSelectsVerb {
     when: UserSelectsVerb(verb)
     ensures: selection.verb = verb
     ensures: selection.tense = PastOrFuture.created(voice: active, tense: past)
+    ensures: selection.highlight = null
     ensures: UserViewsVerb(verb: verb)
+}
+
+-- Selecting a search reading opens its verb at the reading's tense and marks the
+-- matched form: its pronoun row, or its nominal derivation under the default tense.
+rule UserSelectsReading {
+    when: UserSelectsReading(reading)
+    ensures: selection.verb = reading.verb
+    ensures:
+        if reading.tense != null:
+            selection.tense = reading.tense
+        else:
+            selection.tense = PastOrFuture.created(voice: active, tense: past)
+    ensures: selection.highlight = FormHighlight{pronounId: reading.pronounId, nominal: reading.nominal}
+    ensures: UserViewsVerb(verb: reading.verb)
 }
 
 -- Selecting the imperative also forces the voice to active, because the
 -- passive imperative does not exist.
 rule UserSelectsTense {
     when: UserSelectsTense(tense)
+    ensures: selection.highlight = null
     ensures:
         if tense = imperative:
             selection.tense = ActiveImperative.created(voice: active, tense: imperative)
@@ -325,6 +379,7 @@ rule UserSelectsTense {
 -- form, so switching to passive while the imperative is selected falls back to past.
 rule UserSelectsVoice {
     when: UserSelectsVoice(voice)
+    ensures: selection.highlight = null
     ensures:
         if selection.tense.kind = PresentWithMood:
             selection.tense = PresentWithMood.created(
@@ -342,6 +397,7 @@ rule UserSelectsVoice {
 
 rule UserSelectsMood {
     when: UserSelectsMood(mood)
+    ensures: selection.highlight = null
     ensures: selection.tense = PresentWithMood.created(
         voice: selection.tense.voice,
         tense: present,
@@ -355,29 +411,41 @@ rule UserSelectsMood {
 
 -- Passive tables may only exist for verbs that support passive voice
 invariant PassiveConjugationRequiresSupport {
-    for t in ConjugationTables:
+    for t in ConjugationTable:
         t.tense.voice = passive implies t.verb.supportsPassive
 }
 
 -- Imperative forms exist only for 2nd-person pronouns
 invariant ImperativeSecondPersonOnly {
-    for t in ConjugationTables:
+    for t in ConjugationTable:
         t.tense.kind = ActiveImperative
             implies t.forms.all(f => f.pronounId.code in { "2ms", "2fs", "2d", "2mp", "2fp" })
 }
 
 -- Impersonal passive verbs produce only the 3ms form (subject is unexpressed)
 invariant ImpersonalPassiveConjugation {
-    for t in ConjugationTables:
+    for t in ConjugationTable:
         (t.tense.voice = passive and t.verb.passive = impersonal)
             implies (t.forms.count = 1 and t.forms.all(f => f.pronounId.code = "3ms"))
 }
 
 -- A passive participle is only derived when the verb supports the passive voice
--- and does not suppress the participle
 invariant PassiveParticipleRequiresSupport {
     for n in NominalForms:
         n.passiveParticiple != null implies n.verb.supportsPassiveParticiple
+}
+
+-- A reading is either a conjugated form (tense and pronoun) or a nominal derivation
+invariant ReadingIsVerbalOrNominal {
+    for r in FormReading:
+        (r.tense != null and r.pronounId != null and r.nominal = null)
+            or (r.tense = null and r.pronounId = null and r.nominal != null)
+}
+
+-- Readings come from corpus verbs and from forms their paradigm offers
+invariant ReadingsFromCorpusVerbs {
+    for r in FormReading:
+        r.verb.synthetic != true
 }
 
 invariant RecentVerbsMaxSize {
@@ -402,29 +470,45 @@ actor User {
 -- Surfaces
 ------------------------------------------------------------
 
--- Search accepts Arabic script, Buckwalter transliteration, verb ids, or translation
--- keywords in the active language. Arabic substrings of the query are matched against
--- roots, preferring an exact root match over a prefix match. Results are ranked by
--- edit distance between the query and the verb's citation form, breaking ties by root
--- and then by translation.
+-- Search accepts Arabic script (diacritics optional), Buckwalter transliteration,
+-- romanised digraphs (kh, dh, sh, th, gh), verb ids, citation forms, or translation
+-- keywords in the active language (English glosses fill in where one is missing).
+-- Arabic words of the query are matched against roots, preferring an exact root match
+-- over a prefix match; a bare alif also tries a hamza in its place.
+--
+-- Each Arabic word of the query is also analysed as a possible conjugated form or
+-- nominal derivation of a corpus verb, yielding readings. Hamza seats and tatweel are
+-- ignored, as are punctuation and invisible marks around a copied word. Diacritics the
+-- user typed must appear on the form; omitted ones match anything. Only forms the
+-- verb's paradigm offers are read. Readings are listed under their own heading above
+-- the matching verbs, most frequent verb first.
+--
+-- Verbs rank in three groups: exact root matches, then verbs that have a reading, then
+-- the rest. Within a group, verbs rank by edit distance between the query and the
+-- citation form, then by corpus frequency, then by root and translation; verbs with a
+-- reading skip the edit distance. On mobile, search narrows the browsable list instead, which keeps its
+-- own filters and sort order for both readings and verbs.
 --
 -- The verb builder constructs synthetic verbs for any (root, form) pair not present
 -- in the corpus, allowing conjugation of roots that are not yet indexed.
 --
--- The verb list is additionally browsable: it can be filtered by form, by root type
--- (filters combine conjunctively) and by group (favourites, kāna sisters,
--- ẓanna sisters), and is paginated. Filter and page state is carried in the URL.
+-- The verb list is additionally browsable: it can be sorted by frequency (default) or
+-- alphabetically, filtered by form, by root shape (shapes combine conjunctively) and by
+-- group (favourites, kāna sisters, ẓanna sisters), and is paged. A filter that would
+-- leave the list empty is disabled. Sort, filter and page state is carried in the URL.
 surface VerbBrowse {
     facing visitor: User
 
     exposes:
-        prefs.favouriteVerbs
+        visitor.favouriteVerbs
 
     provides:
         UserSearchesVerbs(query: String)
         UserBuildsVerb(rootLetters: String, form: Integer)
-        UserFiltersVerbs(form: Integer?, rootTypes: Set<RootType>, group: String?)
+        UserSortsVerbs(order: VerbSortOrder)
+        UserFiltersVerbs(form: Integer?, rootShapes: Set<RootShape>, group: String?)
         UserSelectsVerb(verb: Verb)
+        UserSelectsReading(reading: FormReading)
 }
 
 surface ConjugationSurface {
@@ -439,16 +523,19 @@ surface ConjugationSurface {
         selection.verb.form
         selection.verb.vowels
         selection.verb.valency
+        selection.verb.prepositions
         selection.tense
+        selection.highlight
         selection.conjugationTable
         selection.nominalForms
-        prefs.recentVerbs
-        prefs.favouriteVerbs
-        prefs.diacriticsPreference
-        prefs.language
+        visitor.recentVerbs
+        visitor.favouriteVerbs
+        visitor.diacriticsPreference
+        visitor.language
 
     provides:
         UserSelectsVerb(verb: Verb)
+        UserSelectsReading(reading: FormReading)
         UserSelectsVoice(voice: Voice)
             when selection.verb != null and selection.verb.supportsPassive
         UserSelectsTense(tense: Tense)
@@ -474,7 +561,12 @@ surface ConjugationSurface {
     @guarantee InsightsPerSelection
         -- Root, form, masdar, active participle and passive participle each expose
         -- a grammatical breakdown of the currently selected verb. Participle and
-        -- masdar breakdowns are offered only when the verb derives them.
+        -- masdar breakdowns are offered only when the verb derives them. Each
+        -- conjugated form exposes its own explanation (see explanation.allium).
+
+    @guarantee HighlightedFormInView
+        -- A highlighted pronoun row or nominal derivation is marked and scrolled
+        -- into view instead of the page resetting to the top.
 
     related:
         VerbBrowse

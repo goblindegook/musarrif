@@ -590,9 +590,10 @@ export function hasAbsorbedDualAlif(layers: VerbExplanationLayers): boolean {
 // ـْنَ and ـْنَا merge into a stem that already ends in ن (سَكَنَّ, سَكَنَّا), so the ending's own nūn
 // never reaches the extracted suffix and the affix sentence alone would leave it unaccounted for.
 // Outside the past, 1p carries no nūn at all: its ending is the bare mood vowel of نَكْتُبَ.
+// Only the past lacks the نَ prefix, and the prefix stays visible when the tense layer is hidden.
 export function hasAssimilatedEndingNun(layers: VerbExplanationLayers): boolean {
   const pronoun = layers.pronoun as PronounId
   if (!NUN_INITIAL_ENDING_PRONOUNS.includes(pronoun)) return false
-  if (pronoun === '1p' && !layers.tense?.endsWith('past')) return false
+  if (pronoun === '1p' && layers.prefix != null) return false
   return layers.suffix != null && !layers.suffix.includes(String(NOON))
 }
