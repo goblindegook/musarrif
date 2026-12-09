@@ -29,7 +29,7 @@ interface Letter {
 
 function toLetters(text: string): Letter[] {
   return Array.from(
-    normalizeHamza(text)
+    normalizeHamza(text.normalize('NFC'))
       .normalize('NFD')
       .replace(/\u0640/g, '')
       .matchAll(/(\P{M})(\p{M}*)/gu),
@@ -103,6 +103,8 @@ function matchesForm(query: readonly Letter[], form: readonly Letter[]): boolean
 export function analyse(query: string): readonly Reading[] {
   const matchedVerbs = query
     .split(/\s+/)
+    // Words copied from a sentence carry punctuation and invisible direction marks. Search keeps them, Buckwalter needs them.
+    .map((token) => token.replace(/[\p{P}\p{Cf}]/gu, ''))
     .filter((token) => /^[\u0621-\u064A\p{M}\u0640]+$/u.test(token))
     .flatMap((token) => {
       const letters = toLetters(token)

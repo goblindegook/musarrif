@@ -2,15 +2,13 @@ import { describe, expect, test } from 'vitest'
 import { analyse } from './analyser'
 import { getVerbById } from './verbs'
 
-const elm1 = getVerbById('Elm-1')
-
 describe('analyse', () => {
   test('lists every reading of a bare form', () => {
     const readings = analyse('تعلم')
 
     expect(readings).toHaveLength(40)
     expect(readings).toContainEqual({
-      verb: elm1,
+      verb: getVerbById('Elm-1'),
       paradigm: 'active.present.indicative',
       pronoun: '3fs',
       form: 'تَعْلَمُ',
@@ -31,14 +29,14 @@ describe('analyse', () => {
 
   test('typed marks narrow the readings', () => {
     expect(analyse('تَعلَمُ')).toEqual([
-      { verb: elm1, paradigm: 'active.present.indicative', pronoun: '2ms', form: 'تَعْلَمُ' },
-      { verb: elm1, paradigm: 'active.present.indicative', pronoun: '3fs', form: 'تَعْلَمُ' },
+      { verb: getVerbById('Elm-1'), paradigm: 'active.present.indicative', pronoun: '2ms', form: 'تَعْلَمُ' },
+      { verb: getVerbById('Elm-1'), paradigm: 'active.present.indicative', pronoun: '3fs', form: 'تَعْلَمُ' },
     ])
   })
 
   test('nominal readings carry no pronoun', () => {
-    expect(analyse('عِلْم')).toContainEqual({ verb: elm1, paradigm: 'masdar', form: 'عِلْم' })
-    expect(analyse('عالم')).toContainEqual({ verb: elm1, paradigm: 'active.participle', form: 'عَالِم' })
+    expect(analyse('عِلْم')).toContainEqual({ verb: getVerbById('Elm-1'), paradigm: 'masdar', form: 'عِلْم' })
+    expect(analyse('عالم')).toContainEqual({ verb: getVerbById('Elm-1'), paradigm: 'active.participle', form: 'عَالِم' })
   })
 
   test('finds a one-letter imperative', () => {
@@ -61,6 +59,23 @@ describe('analyse', () => {
       paradigm: 'active.past',
       pronoun: '3ms',
       form: 'لَيْسَ',
+    })
+  })
+
+  test.each([
+    ['ا\u0654كل', { verb: getVerbById("'kl-1"), paradigm: 'active.past', pronoun: '3ms', form: 'أَكَلَ' }],
+    ['ا\u0653من', { verb: getVerbById("'mn-2"), paradigm: 'active.past', pronoun: '3ms', form: 'أَمَّنَ' }],
+    ['مسو\u0654ول', { verb: getVerbById("s'l-1"), paradigm: 'passive.participle', form: 'مَسْؤُول' }],
+  ])('reads %s with a decomposed hamza or madda', (query, reading) => {
+    expect(analyse(query)).toContainEqual(reading)
+  })
+
+  test.each(['تعلم،', '«تعلم»', 'تعلم؟', 'تعلم\u200f'])('reads %s without its punctuation', (query) => {
+    expect(analyse(query)).toContainEqual({
+      verb: getVerbById('Elm-1'),
+      paradigm: 'active.present.indicative',
+      pronoun: '3fs',
+      form: 'تَعْلَمُ',
     })
   })
 })

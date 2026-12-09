@@ -107,7 +107,8 @@ export function applyDiacriticsPreference(text: string | Stringifiable, preferen
 export const normalizeHamza = (value: string): string => value.replace(/[آأإؤئ]/g, String(HAMZA))
 
 export function normalizeForComparison(text: string | Stringifiable): string {
-  return normalizeHamza(applyDiacriticsPreference(String(text), 'none'))
+  // Composing first keeps a decomposed hamza or madda (ا + U+0654) from being stripped as a mark.
+  return normalizeHamza(applyDiacriticsPreference(String(text).normalize('NFC'), 'none'))
     .trim()
     .normalize('NFD')
 }
