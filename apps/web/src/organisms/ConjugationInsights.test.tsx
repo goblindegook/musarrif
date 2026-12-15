@@ -18,7 +18,7 @@ describe('ConjugationInsights', () => {
   test('clicking the trigger opens the modal', () => {
     renderComponent()
     fireEvent.click(screen.getByLabelText(`Show explanation for كَتَبَ`))
-    expect(screen.getByText('Conjugation insights')).toBeInTheDocument()
+    expect(screen.getByText('About the conjugation')).toBeInTheDocument()
   })
 
   test('modal displays the Arabic form', () => {

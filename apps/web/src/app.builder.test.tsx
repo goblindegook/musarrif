@@ -43,9 +43,9 @@ describe('Builder navigation', () => {
     renderApp('/#/verbs/qqq-2')
     fireEvent.click(screen.getByText('Build'))
     fireEvent.click(screen.getByText('I'))
-    fireEvent.click(screen.getByLabelText(/View form insights/i))
+    fireEvent.click(screen.getByLabelText(/Show details for Form/i))
 
-    const dialog = screen.getByText('Form I insights').closest<HTMLElement>('[role="dialog"]')!
+    const dialog = screen.getByText('About Form I').closest<HTMLElement>('[role="dialog"]')!
     const exampleLink = dialog.querySelector<HTMLAnchorElement>('a[href]')!
     const expectedPath = exampleLink.getAttribute('href')
 

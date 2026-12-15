@@ -19,4 +19,9 @@ describe('RootInsights', () => {
     renderWithProviders(<RootInsights root="كتب" rootId="root.ktb" />)
     expect(screen.getByText(/strong root: all its radicals are consonants/i, { selector: 'p' })).toBeInTheDocument()
   })
+
+  test('renders Arabic marked up in the description as Arabic text', () => {
+    renderWithProviders(<RootInsights root="ودد" rootId="root.wdd" />)
+    expect(screen.getByText('وَدَّ، يَوَدُّ')).toHaveAttribute('lang', 'ar')
+  })
 })

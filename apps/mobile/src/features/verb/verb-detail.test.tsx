@@ -37,7 +37,7 @@ describe('verb detail', () => {
     expect(screen.queryByRole('header', { name: verb.lemma })).toBeNull()
     expect(screen.queryByText(/Verb:/u)).toBeNull()
     expect(screen.getByText('ك ت ب')).toBeTruthy()
-    expect(within(screen.getByRole('button', { name: 'Form insights' })).getByText('I')).toBeTruthy()
+    expect(within(screen.getByRole('button', { name: 'Form details' })).getByText('I')).toBeTruthy()
     expect(passiveSwitch()).not.toBeChecked()
     expect(tenses().getByRole('radio', { name: 'Past' })).toBeSelected()
     expect(screen.getAllByTestId('conjugation-form')).toHaveLength(13)
@@ -180,7 +180,7 @@ describe('verb detail', () => {
   test('opens root insights from the verb metadata', async () => {
     await render(<VerbDetail verb={getVerbById('ktb-1')!} {...english} />)
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Root insights' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Root details' }))
     const drawer = screen.getByLabelText('Explanation details')
     expect(within(drawer).getAllByLabelText(/^Root radical /)).toHaveLength(3)
     expect(within(drawer).getByText(/writing/)).toBeTruthy()
@@ -189,9 +189,16 @@ describe('verb detail', () => {
     expect(within(drawer).getByTestId('root-form-ktb-6')).toBeTruthy()
   })
 
+  test('renders Arabic marked up in the root description as Arabic text', async () => {
+    await render(<VerbDetail verb={getVerbById('wdd-1')!} {...english} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Root details' }))
+
+    expect(screen.getByText('وَدَّ، يَوَدُّ').props.accessibilityLanguage).toBe('ar')
+  })
+
   test('shows root forms with the lemma, form, Form I vowel pattern, and gloss', async () => {
     await render(<VerbDetail verb={getVerbById('ktb-1')!} {...english} />)
-    await fireEvent.press(screen.getByRole('button', { name: 'Root insights' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Root details' }))
 
     expect(screen.getByTestId('root-form-ktb-1').props.accessibilityLabel).toBe('كَتَبَ, Form I, ◌َ / ◌ُ, to write')
     expect(screen.getByTestId('root-form-ktb-3').props.accessibilityLabel).toBe('كَاتَبَ, Form III, to correspond')
@@ -212,7 +219,7 @@ describe('verb detail', () => {
   test('opens the form semantic explanation from the verb metadata', async () => {
     await render(<VerbDetail verb={getVerbById('ktb-1')!} {...english} />)
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Form insights' }))
+    await fireEvent.press(screen.getByRole('button', { name: 'Form details' }))
     expect(screen.getByLabelText('Explanation details')).toBeTruthy()
     expect(screen.getByText('Base meaning · Action')).toBeTruthy()
   })

@@ -343,7 +343,7 @@ export function Insights({
           </Section>
           <Section>
             <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
-              {localizedRootDescription(t, rootAnalysis)}
+              {formattedInline(localizedRootDescription(t, rootAnalysis), diacriticsPreference)}
             </Text>
             {rootAnalysis.type.includes('biliteral') && (
               <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>

@@ -4,6 +4,7 @@ import { localizedRootDescription } from '../../../../src/localization.explanati
 import { analyzeRoot } from '../../../../src/paradigms/roots.ts'
 import { tokenize } from '../../../../src/paradigms/tokens.ts'
 import { findVerbsByRoot } from '../../../../src/paradigms/verbs.ts'
+import { FormattedText } from '../atoms/FormattedText.tsx'
 import { Heading } from '../atoms/Heading.tsx'
 import { InlineVerbList } from '../atoms/InlineVerbList.tsx'
 import { Text } from '../atoms/Text.tsx'
@@ -40,9 +41,7 @@ export const RootInsights = ({ root, rootId }: { root: string; rootId: string })
           })}
         </RootLetters>
       </RootDisplay>
-      <Text dir={dir} lang={lang}>
-        {localizedRootDescription(t, rootAnalysis)}
-      </Text>
+      <FormattedText dir={dir} lang={lang} text={localizedRootDescription(t, rootAnalysis)} />
       {rootAnalysis.type.includes('biliteral') && (
         <Text dir={dir} lang={lang}>
           {t('rootInfo.biliteral.description')}

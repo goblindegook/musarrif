@@ -228,9 +228,9 @@ describe('Form', () => {
 
   it('has insights with linked examples', async () => {
     renderConjugationMode({ verbId: 'Elm-5' })
-    fireEvent.click(within(getVerbDetails()).getByLabelText(/View form insights/i))
+    fireEvent.click(within(getVerbDetails()).getByLabelText(/Show details for Form/i))
 
-    const dialog = screen.getByText('Form V insights').closest('[role="dialog"]') as HTMLElement
+    const dialog = screen.getByText('About Form V').closest('[role="dialog"]') as HTMLElement
     expect(within(dialog).getByText(/causes the change and undergoes it/i)).toBeInTheDocument()
     const links = Array.from(dialog.querySelectorAll('a[href]'))
     expect(links.length).toBeGreaterThan(0)
@@ -245,15 +245,15 @@ describe('Form', () => {
 
   it('shows the selected Form I past/present pattern in form insights', () => {
     renderConjugationMode({ verbId: 'glb-1' })
-    fireEvent.click(within(getVerbDetails()).getByLabelText('View form insights for Form I'))
-    const dialog = screen.getByText('Form I insights').closest('[role="dialog"]') as HTMLElement
+    fireEvent.click(within(getVerbDetails()).getByLabelText('Show details for Form I'))
+    const dialog = screen.getByText('About Form I').closest('[role="dialog"]') as HTMLElement
     expect(within(dialog).getByText('فَعَلَ / يَفعِلُ')).toBeInTheDocument()
   })
 
   it('shows both past and present patterns in non-Form-I insights', () => {
     renderConjugationMode({ verbId: 'Elm-5' })
-    fireEvent.click(within(getVerbDetails()).getByLabelText('View form insights for Form V'))
-    const dialog = screen.getByText('Form V insights').closest('[role="dialog"]') as HTMLElement
+    fireEvent.click(within(getVerbDetails()).getByLabelText('Show details for Form V'))
+    const dialog = screen.getByText('About Form V').closest('[role="dialog"]') as HTMLElement
     expect(within(dialog).getByText('تَفَعَّلَ / يَتَفَعَّلُ')).toBeInTheDocument()
   })
 
@@ -264,15 +264,15 @@ describe('Form', () => {
     const formDetail = formLabel.parentElement as HTMLElement
     expect(within(formDetail).getByText('IVq')).toBeInTheDocument()
 
-    fireEvent.click(within(getVerbDetails()).getByLabelText('View form insights for Form IVq'))
-    expect(screen.getByText('Form IVq insights')).toBeInTheDocument()
+    fireEvent.click(within(getVerbDetails()).getByLabelText('Show details for Form IVq'))
+    expect(screen.getByText('About Form IVq')).toBeInTheDocument()
   })
 
   it('shows only quadriliteral examples for quadriliteral forms', () => {
     renderConjugationMode({ verbId: 'jlEb-4' })
 
-    fireEvent.click(within(getVerbDetails()).getByLabelText('View form insights for Form IVq'))
-    const dialog = screen.getByText('Form IVq insights').closest('[role="dialog"]') as HTMLElement
+    fireEvent.click(within(getVerbDetails()).getByLabelText('Show details for Form IVq'))
+    const dialog = screen.getByText('About Form IVq').closest('[role="dialog"]') as HTMLElement
     const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('a[aria-label]'))
 
     expect(links.length).toBeGreaterThan(0)
@@ -282,8 +282,8 @@ describe('Form', () => {
   it('shows only triliteral examples for triliteral forms', () => {
     renderConjugationMode({ verbId: 'ktb-4' })
 
-    fireEvent.click(within(getVerbDetails()).getByLabelText('View form insights for Form IV'))
-    const dialog = screen.getByText('Form IV insights').closest('[role="dialog"]') as HTMLElement
+    fireEvent.click(within(getVerbDetails()).getByLabelText('Show details for Form IV'))
+    const dialog = screen.getByText('About Form IV').closest('[role="dialog"]') as HTMLElement
     const links = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('a[aria-label]'))
 
     expect(links.length).toBeGreaterThan(0)
@@ -320,13 +320,13 @@ describe('Sister verbs', () => {
   })
 })
 
-describe('Root insights', () => {
+describe('About the root', () => {
   it('displays root semantics when available', async () => {
     renderConjugationMode({ verbId: 'ktb-1' })
 
-    fireEvent.click(within(getVerbDetails()).getByLabelText(/View root insights/i))
+    fireEvent.click(within(getVerbDetails()).getByLabelText(/Show root details/i))
 
-    const dialog = screen.getByText('Root insights').closest<HTMLElement>('[role="dialog"]')!
+    const dialog = screen.getByText('About the root').closest<HTMLElement>('[role="dialog"]')!
     expect(await within(dialog).findByText('writing')).toBeInTheDocument()
   })
 })

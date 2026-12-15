@@ -365,7 +365,7 @@ describe('ExerciseStats', () => {
     test('hides empty strengths and challenge but always shows momentum, keeping the recommendation last', () => {
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       const dialog = screen.getByText(/^Your practice so far:/).closest('[role="dialog"]')!
       expect([...dialog.querySelectorAll('strong')].map((label) => label.textContent)).toEqual([
         'Your practice so far:',
@@ -390,7 +390,7 @@ describe('ExerciseStats', () => {
       localStorage.setItem('conjugator:srs', JSON.stringify(store))
       renderStats(stats)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       const momentum = screen.getByText(/^Your momentum:/)
       const backlog = screen.getByText(/^Your backlog:/)
       expect(momentum.parentElement?.textContent).toContain('You’re maintaining a consistent practice rhythm.')
@@ -413,7 +413,7 @@ describe('ExerciseStats', () => {
       localStorage.setItem('conjugator:srs', JSON.stringify(store))
       renderStats(stats)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       expect(screen.getByText(/^Recommendation:/).parentElement?.textContent).toContain(
         'Aim for about 15 answers a day this week to catch up.',
       )
@@ -422,14 +422,14 @@ describe('ExerciseStats', () => {
     test('shows a recommendation section', () => {
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       expect(screen.getByText(/^Recommendation:/)).toBeInTheDocument()
     })
 
     test('stage line names only what unlocks next', () => {
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       expect(screen.getByText(/^Your stage:/).parentElement?.textContent).toBe('Your stage: Up next: Doubled roots.')
     })
 
@@ -442,7 +442,7 @@ describe('ExerciseStats', () => {
       localStorage.setItem('conjugator:srs', JSON.stringify(store))
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       expect(screen.getByText(/Some paradigms are proving difficult/)).toBeInTheDocument()
     })
 
@@ -458,7 +458,7 @@ describe('ExerciseStats', () => {
       )
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
-      fireEvent.click(screen.getByText('See insights'))
+      fireEvent.click(screen.getByText('See report'))
       expect(screen.queryByText(/Some paradigms are proving difficult/)).not.toBeInTheDocument()
       expect(screen.getByText(/^Your current challenge:/)).toBeInTheDocument()
     })
@@ -473,10 +473,10 @@ describe('ExerciseStats', () => {
   test('shows insights entry button when expanded', () => {
     renderStats()
     fireEvent.click(screen.getByText('Progress'))
-    expect(screen.getByText('See insights')).toBeInTheDocument()
+    expect(screen.getByText('See report')).toBeInTheDocument()
   })
 
-  test('does not render learning insights modal before See insights is clicked', () => {
+  test('does not render learning insights modal before See report is clicked', () => {
     renderStats()
     fireEvent.click(screen.getByText('Progress'))
     expect(document.querySelector('[role="dialog"]')).not.toBeInTheDocument()
@@ -486,8 +486,8 @@ describe('ExerciseStats', () => {
   test('opens learning insights modal from stats panel', () => {
     renderStats()
     fireEvent.click(screen.getByText('Progress'))
-    fireEvent.click(screen.getByText('See insights'))
-    expect(screen.getByText('Learning insights')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('See report'))
+    expect(screen.getByText('Learning report')).toBeInTheDocument()
     expect(screen.getByText(/^Your practice so far:/)).toBeInTheDocument()
     expect(screen.getByText(/^Your stage:/)).toBeInTheDocument()
     expect(screen.getByText(/^Recommendation:/)).toBeInTheDocument()
