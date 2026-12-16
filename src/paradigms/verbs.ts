@@ -59,7 +59,7 @@ export const KWN_SISTERS_IDS = new Set([
   'SbH-4',
   'Syr-1',
   'Zll-1',
-  'zwl-1',
+  'zyl-1',
   "ft'-1",
 ])
 export const ZNN_SISTERS_IDS = new Set([
