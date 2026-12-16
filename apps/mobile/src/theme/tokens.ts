@@ -14,7 +14,6 @@ export interface ThemeTokens {
   border: string
   onAccent: string
   correct: string
-  partial: string
   wrong: string
   insight: {
     radical: string
@@ -41,7 +40,6 @@ const lightTokens: ThemeTokens = {
   border: '#969085',
   onAccent: '#fbfaf7',
   correct: '#2f7d4f',
-  partial: '#a8650c',
   wrong: '#b3261e',
   insight: {
     radical: '#1f5fbf',
@@ -66,7 +64,6 @@ const darkTokens: ThemeTokens = {
   border: '#726855',
   onAccent: '#17140f',
   correct: '#6cc08b',
-  partial: '#e0a050',
   wrong: '#f2776d',
   insight: {
     radical: '#6fa3ff',

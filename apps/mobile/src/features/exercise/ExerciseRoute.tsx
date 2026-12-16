@@ -48,11 +48,7 @@ export function ExerciseRoute() {
       for (const change of progress.dimensionChanges) {
         const items = change.items.map((item) => localizedUnlock(t, item)).join(', ')
         const dimension = localizedDimension(t, change.dimension)
-        showBanner(
-          change.type === 'promotion'
-            ? { kind: 'success', message: t('exercise.unlock.line', { dimension, items }), color: theme.correct }
-            : { kind: 'warning', message: t('exercise.demotion.line', { dimension, items }), color: theme.partial },
-        )
+        showBanner({ kind: 'success', message: t('exercise.unlock.line', { dimension, items }), color: theme.correct })
       }
       if (progress.streakExtended) {
         showBanner({ kind: 'streak', message: t('exercise.streak.extended'), color: theme.accent })

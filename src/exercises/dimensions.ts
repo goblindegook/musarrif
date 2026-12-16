@@ -63,9 +63,10 @@ export type PronounUnlock = 'singular' | 'plural' | 'dual'
 export type NominalUnlock = 'participles' | 'masdar'
 export type DimensionUnlock = TenseUnlock | PronounUnlock | TriliteralForm | SrsRootType | NominalUnlock
 
-export type DimensionChange =
-  | { type: 'promotion'; dimension: DimensionKey; items: readonly DimensionUnlock[] }
-  | { type: 'demotion'; dimension: DimensionKey; items: readonly DimensionUnlock[] }
+export interface DimensionChange {
+  dimension: DimensionKey
+  items: readonly DimensionUnlock[]
+}
 
 export function random<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
@@ -256,11 +257,6 @@ const PROMOTION_THRESHOLDS: Record<DimensionKey, readonly number[]> = {
   rootTypes: [0.8, 0.8, 0.8, 0.8, 0.8],
   nominals: [0.8, 0.8],
 }
-const DEMOTION_THRESHOLD = 0.4
-const MIN_DEMOTION_WINDOW = 20
-
-const DEMOTION_PRIORITY: readonly DimensionKey[] = ['nominals', 'forms', 'rootTypes', 'tenses', 'pronouns']
-
 export function parseDimensionStore(raw: unknown): DimensionStore {
   return normalizeDimensionStore(v.parse(DimensionStore, raw) as DimensionStore)
 }
@@ -303,27 +299,18 @@ export function recordDimensionAnswer(
 export function promoteDimensions(store: DimensionStore, allowPromotion = true): DimensionStore {
   const { profile, windows } = store
   const nextProfile = { ...profile }
-  const demotionCandidates = new Set<DimensionKey>()
 
   for (const dimension of DIMENSIONS) {
     const level = profile[dimension]
     const w = windows[dimension]
-    if (w.length < MIN_DEMOTION_WINDOW) continue
-    const accuracy = w.filter(Boolean).length / w.length
-
     if (
       allowPromotion &&
       w.length >= WINDOW_SIZES[dimension] &&
-      accuracy >= PROMOTION_THRESHOLDS[dimension][level] &&
+      w.filter(Boolean).length / w.length >= PROMOTION_THRESHOLDS[dimension][level] &&
       canPromote(profile, dimension)
     )
       setProfileDimension(nextProfile, dimension, level + 1)
-
-    if (accuracy <= DEMOTION_THRESHOLD) demotionCandidates.add(dimension)
   }
-
-  const dimensionToDemote = DEMOTION_PRIORITY.find((dimension) => demotionCandidates.has(dimension))
-  if (dimensionToDemote) setProfileDimension(nextProfile, dimensionToDemote, profile[dimensionToDemote] - 1)
 
   const nextWindows = { ...windows }
   const enforced = enforcePrerequisites(nextProfile)
@@ -364,14 +351,7 @@ export function getDimensionChanges(previous: DimensionProfile, next: DimensionP
       for (let level = current + 1; level <= target; level++) {
         items.push(DIMENSION_UNLOCKS[dimension][level - 1])
       }
-      if (items.length) changes.push({ type: 'promotion', dimension, items })
-    }
-    if (target < current) {
-      const items: DimensionUnlock[] = []
-      for (let level = current; level > target; level--) {
-        items.push(DIMENSION_UNLOCKS[dimension][level - 1])
-      }
-      if (items.length) changes.push({ type: 'demotion', dimension, items })
+      if (items.length) changes.push({ dimension, items })
     }
   }
   return changes

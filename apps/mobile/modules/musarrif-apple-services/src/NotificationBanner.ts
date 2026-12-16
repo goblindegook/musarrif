@@ -1,6 +1,6 @@
 import { requireNativeModule } from 'expo'
 
-type BannerKind = 'success' | 'warning' | 'streak'
+type BannerKind = 'success' | 'streak'
 
 interface NotificationBannerModule {
   show(kind: BannerKind, message: string, color: string): Promise<void>

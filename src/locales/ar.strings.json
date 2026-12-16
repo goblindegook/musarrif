@@ -26,7 +26,6 @@
   "documentTitle.conjugation.withGloss": "تَصْرِيفُ {verb} ({gloss})",
   "error.boundary.message": "حَدَثَ خَطَأٌ مَا. عَادَةً مَا تَحُلُّ إِعَادَةُ التَّحْمِيلِ الْمُشْكِلَةَ.",
   "error.boundary.title": "وَاجَهَتْ هَذِهِ الصَّفْحَةُ مُشْكِلَةً.",
-  "exercise.demotion.line": "نَتَرَاجَعُ قَلِيلاً عَنْ {items}. وَاصِلِ الْمُمَارَسَةَ وَسَتَعُودُ.",
   "exercise.focus.back": "رُجُوع",
   "exercise.focus.clear": "إِلْغَاءُ ٱلتَّرْكِيزِ",
   "exercise.focus.form.label": "ٱلصِّيغَةُ",

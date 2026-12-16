@@ -342,59 +342,15 @@ describe('promoteDimensions', () => {
     return Array.from({ length: total }, (_, i) => i < correct)
   }
 
-  test('does not demote on partial window when accuracy is above threshold', () => {
+  test('keeps unlocked levels and the window when every answer is wrong', () => {
     expect(
       promoteDimensions({
         profile: { ...INITIAL_DIMENSION_PROFILE, forms: 1 },
-        windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(10, 19) },
-      }).profile.forms,
-    ).toBe(1)
-  })
-
-  test('does not demote above 40% accuracy', () => {
-    expect(
-      promoteDimensions({
-        profile: { ...INITIAL_DIMENSION_PROFILE, forms: 1 },
-        windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(9) },
-      }).profile.forms,
-    ).toBe(1)
-  })
-
-  test('demotes at exactly 40% accuracy', () => {
-    expect(
-      promoteDimensions({
-        profile: { ...INITIAL_DIMENSION_PROFILE, forms: 1 },
-        windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(8) },
-      }).profile.forms,
-    ).toBe(0)
-  })
-
-  test('does not demote below level 0', () => {
-    expect(
-      promoteDimensions({
-        profile: { ...INITIAL_DIMENSION_PROFILE, forms: 0 },
         windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(0) },
-      }).profile.forms,
-    ).toBe(0)
-  })
-
-  test('clears window after demotion', () => {
-    expect(
-      promoteDimensions({
-        profile: { ...INITIAL_DIMENSION_PROFILE, forms: 1 },
-        windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(8) },
-      }).windows.forms,
-    ).toEqual([])
-  })
-
-  test('demotion cascades via enforcePrerequisites', () => {
-    const next = promoteDimensions({
-      profile: { ...INITIAL_DIMENSION_PROFILE, tenses: 2, pronouns: 2, nominals: 1 },
-      windows: { ...INITIAL_DIMENSION_WINDOWS, tenses: filledWindow(8, 40) },
-    })
-    expect(next.profile).toMatchObject({
-      tenses: 1,
-      nominals: 0,
+      }),
+    ).toEqual({
+      profile: { ...INITIAL_DIMENSION_PROFILE, forms: 1 },
+      windows: { ...INITIAL_DIMENSION_WINDOWS, forms: filledWindow(0) },
     })
   })
 
@@ -591,7 +547,7 @@ describe('promoteDimensions', () => {
     ).toBe(4)
   })
 
-  test('the same gate holds the passive present back when forms have been demoted', () => {
+  test('the same gate holds the passive present back while Forms II to V are not all unlocked', () => {
     expect(
       promoteDimensions({
         profile: { ...INITIAL_DIMENSION_PROFILE, tenses: 4, pronouns: 3, forms: 3 },
@@ -642,58 +598,19 @@ describe('promoteDimensions', () => {
       }).profile.tenses,
     ).toBe(5)
   })
-
-  test('pronoun demotion does not re-lock unlocked tenses, forms, or root types', () => {
-    const next = promoteDimensions({
-      profile: { ...INITIAL_DIMENSION_PROFILE, pronouns: 1, tenses: 2, forms: 1, rootTypes: 1 },
-      windows: { ...INITIAL_DIMENSION_WINDOWS, pronouns: filledWindow(8) },
-    })
-    expect(next.profile).toEqual({ forms: 1, nominals: 0, pronouns: 0, rootTypes: 1, tenses: 2 })
-  })
-
-  test('demotes only one dimension at a time using reverse unlock order', () => {
-    const next = promoteDimensions({
-      profile: {
-        forms: 9,
-        rootTypes: 3,
-        tenses: 4,
-        pronouns: 3,
-        nominals: 2,
-      },
-      windows: {
-        ...INITIAL_DIMENSION_WINDOWS,
-        forms: filledWindow(0),
-        rootTypes: filledWindow(0),
-      },
-    })
-
-    expect(next).toMatchObject({
-      profile: {
-        forms: 8,
-        nominals: 1,
-        pronouns: 3,
-        rootTypes: 3,
-        tenses: 4,
-      },
-      windows: {
-        forms: [],
-      },
-    })
-    expect(next.windows.rootTypes).toHaveLength(20)
-  })
 })
 
 describe('getDimensionChanges', () => {
   test('returns promotion for pronoun level increase', () => {
     expect(
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, pronouns: 0 }, { ...INITIAL_DIMENSION_PROFILE, pronouns: 1 }),
-    ).toEqual([{ type: 'promotion', dimension: 'pronouns', items: ['singular'] }])
+    ).toEqual([{ dimension: 'pronouns', items: ['singular'] }])
   })
 
   test('returns promotion for forms level increase from 0 to 1', () => {
     expect(
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, forms: 0 }, { ...INITIAL_DIMENSION_PROFILE, forms: 1 }),
-    ).toEqual([{ type: 'promotion', dimension: 'forms', items: [2] }])
+    ).toEqual([{ dimension: 'forms', items: [2] }])
   })
 
   test('returns promotion with merged items across a multi-level jump', () => {
@@ -701,7 +618,6 @@ describe('getDimensionChanges', () => {
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, tenses: 0 }, { ...INITIAL_DIMENSION_PROFILE, tenses: 2 }),
     ).toEqual([
       {
-        type: 'promotion',
         dimension: 'tenses',
         items: ['presentIndicative', 'subjunctiveJussive'],
       },
@@ -711,19 +627,13 @@ describe('getDimensionChanges', () => {
   test('returns promotion for passive past unlock', () => {
     expect(
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, tenses: 3 }, { ...INITIAL_DIMENSION_PROFILE, tenses: 4 }),
-    ).toEqual([{ type: 'promotion', dimension: 'tenses', items: ['passivePast'] }])
+    ).toEqual([{ dimension: 'tenses', items: ['passivePast'] }])
   })
 
   test('returns promotion for passive present unlock', () => {
     expect(
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, tenses: 4 }, { ...INITIAL_DIMENSION_PROFILE, tenses: 5 }),
-    ).toEqual([{ type: 'promotion', dimension: 'tenses', items: ['passivePresent'] }])
-  })
-
-  test('returns demotion for level decrease', () => {
-    expect(
-      getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, forms: 2 }, { ...INITIAL_DIMENSION_PROFILE, forms: 1 }),
-    ).toEqual([{ type: 'demotion', dimension: 'forms', items: [3] }])
+    ).toEqual([{ dimension: 'tenses', items: ['passivePresent'] }])
   })
 
   test('rootTypes promotion from 1 to 2 announces assimilated', () => {
@@ -732,7 +642,7 @@ describe('getDimensionChanges', () => {
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 1 },
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 2 },
       ),
-    ).toEqual([{ type: 'promotion', dimension: 'rootTypes', items: ['assimilated'] }])
+    ).toEqual([{ dimension: 'rootTypes', items: ['assimilated'] }])
   })
 
   test('rootTypes promotion from 2 to 3 announces hollow', () => {
@@ -741,7 +651,7 @@ describe('getDimensionChanges', () => {
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 2 },
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 3 },
       ),
-    ).toEqual([{ type: 'promotion', dimension: 'rootTypes', items: ['hollow'] }])
+    ).toEqual([{ dimension: 'rootTypes', items: ['hollow'] }])
   })
 
   test('rootTypes promotion from 3 to 4 announces defective', () => {
@@ -750,7 +660,7 @@ describe('getDimensionChanges', () => {
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 3 },
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 4 },
       ),
-    ).toEqual([{ type: 'promotion', dimension: 'rootTypes', items: ['defective'] }])
+    ).toEqual([{ dimension: 'rootTypes', items: ['defective'] }])
   })
 
   test('rootTypes promotion from 4 to 5 announces hamzated', () => {
@@ -759,24 +669,12 @@ describe('getDimensionChanges', () => {
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 4 },
         { ...INITIAL_DIMENSION_PROFILE, rootTypes: 5 },
       ),
-    ).toEqual([{ type: 'promotion', dimension: 'rootTypes', items: ['hamzated'] }])
+    ).toEqual([{ dimension: 'rootTypes', items: ['hamzated'] }])
   })
 
   test('nominals promotion from 0 to 1 announces participles', () => {
     expect(
       getDimensionChanges({ ...INITIAL_DIMENSION_PROFILE, nominals: 0 }, { ...INITIAL_DIMENSION_PROFILE, nominals: 1 }),
-    ).toEqual([{ type: 'promotion', dimension: 'nominals', items: ['participles'] }])
-  })
-
-  test('returns both promotion and demotion for simultaneous changes', () => {
-    expect(
-      getDimensionChanges(
-        { ...INITIAL_DIMENSION_PROFILE, forms: 1, rootTypes: 2 },
-        { ...INITIAL_DIMENSION_PROFILE, forms: 2, rootTypes: 1 },
-      ),
-    ).toEqual([
-      { type: 'promotion', dimension: 'forms', items: [3] },
-      { type: 'demotion', dimension: 'rootTypes', items: ['assimilated'] },
-    ])
+    ).toEqual([{ dimension: 'nominals', items: ['participles'] }])
   })
 })

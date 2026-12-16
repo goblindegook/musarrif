@@ -73,7 +73,6 @@ private final class BannerPresenter {
     let symbol =
       switch kind {
       case "success": "lock.open.fill"
-      case "warning": "arrow.down.circle.fill"
       default: "flame.fill"
       }
 

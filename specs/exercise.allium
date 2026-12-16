@@ -75,9 +75,8 @@ value DimensionProfile {
     nominals:  Integer    -- 0–2
 }
 
--- A rolling window of recent answers for one dimension, used for promotion and
--- demotion. The window holds at most config.accuracy_window entries; older
--- entries are dropped.
+-- A rolling window of recent answers for one dimension, used for promotion. The
+-- window holds at most config.accuracy_window entries; older entries are dropped.
 value DimensionWindow {
     dimension: DimensionKey
     recentResults: List<Boolean>
@@ -181,7 +180,7 @@ enum AnswerResult { correct | partial | wrong | pass }
 ------------------------------------------------------------
 
 -- DimensionStore persists the dimension profile and the accuracy windows used for
--- automatic promotion and demotion. Persisted on the learner's device.
+-- automatic promotion. Persisted on the learner's device.
 entity DimensionStore {
     profile: DimensionProfile
     windows: List<DimensionWindow>
@@ -272,11 +271,9 @@ entity ExerciseSession {
 config {
     option_count: Integer = 4
 
-    -- Dimension promotion and demotion
+    -- Dimension promotion
     accuracy_window: Integer = 20
     promotion_threshold: Decimal = 0.8
-    demotion_threshold: Decimal = 0.4
-    min_demotion_window: Integer = 20
 
     -- Exercise kind weighting
     conjugation_weight: Integer = 10
@@ -323,7 +320,7 @@ rule ExercisePassed {
     ensures: DailyResultRecorded(outcome: pass)
     @guidance
         -- A pass reveals the correct option and the full explanation. It does not
-        -- touch the dimension windows, so passing can neither promote nor demote.
+        -- touch the dimension windows, so passing cannot promote.
 }
 
 rule NextExerciseRequested {
@@ -356,7 +353,8 @@ rule LearnerChoseFocus {
 
 -- Promotion is attempted only after a non-wrong answer. A dimension advances when
 -- its window is full, its accuracy reaches config.promotion_threshold, and its gate
--- is satisfied. Demotion is evaluated on every recorded answer.
+-- is satisfied. Levels never go down: unlocked content stays unlocked, and
+-- spaced repetition brings back the cards the learner gets wrong.
 rule DimensionProgressUpdated {
     when: DimensionAnswerRecorded(dimensions, correct)
     ensures: DimensionWindowsAppended(
@@ -367,20 +365,14 @@ rule DimensionProgressUpdated {
     ensures:
         if correct:
             DimensionPromotionAttempted(store: dimensionStore)
-    ensures: DimensionDemotionAttempted(store: dimensionStore)
     @guidance
         -- Promotion gates: tenses, forms and rootTypes advance only once pronouns >= 1;
         -- forms leave level 0 only once tenses >= 1 (textbooks pair Form I past and
         -- present before any derived form); tenses advance past level 3 (into the
-        -- passive) only once forms >= 4. Gates block promotion only: a later demotion
-        -- of the gating dimension does not pull the gated one back.
+        -- passive) only once forms >= 4.
         -- While nominals is 0 but its prerequisites are met, nominal answers are
         -- tracked anyway so the dimension can accumulate a window to be promoted on.
         -- Windows of any dimension whose level changed are cleared.
-        -- At most one dimension is demoted per answer, chosen by the priority order
-        -- nominals, forms, rootTypes, tenses, pronouns.
-        -- Demotion needs at least config.min_demotion_window answers and accuracy at
-        -- or below config.demotion_threshold.
         -- Prerequisites are re-applied after every profile change and when the store
         -- is loaded: nominals drops to 0 when tenses < 2 or forms < 4, and to 1 when
         -- forms < 9.
@@ -508,7 +500,7 @@ surface ExerciseSurface {
         -- A correctly spoken answer is submitted without explicit confirmation.
 
     @guarantee ProgressFeedback
-        -- Dimension promotions and demotions caused by the answer are announced
+        -- Dimension promotions caused by the answer are announced
         -- alongside the result, as is reaching the daily streak goal.
 
     @guarantee MasteryBreakdown

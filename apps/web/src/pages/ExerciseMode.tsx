@@ -327,29 +327,17 @@ export function ExerciseMode({ generateExercise = nextExercise }: Props) {
           <>
             {(dimensionChanges.length || streakExtendedAlert) && (
               <Alerts>
-                {dimensionChanges.map((change, index) =>
-                  change.type === 'promotion' ? (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a change has no id of its own; the list is rebuilt per exercise and never reordered
-                    <SuccessAlert key={`${exercise.cardKey}-change-${index}`} lang={lang} dir={dir}>
-                      <Text>
-                        {t('exercise.unlock.line', {
-                          dimension: localizedDimension(t, change.dimension),
-                          items: change.items.map((item) => localizedUnlock(t, item)).join(', '),
-                        })}
-                      </Text>
-                    </SuccessAlert>
-                  ) : (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a change has no id of its own; the list is rebuilt per exercise and never reordered
-                    <WarningAlert key={`${exercise.cardKey}-change-${index}`} lang={lang} dir={dir}>
-                      <Text>
-                        {t('exercise.demotion.line', {
-                          dimension: localizedDimension(t, change.dimension),
-                          items: change.items.map((item) => localizedUnlock(t, item)).join(', '),
-                        })}
-                      </Text>
-                    </WarningAlert>
-                  ),
-                )}
+                {dimensionChanges.map((change, index) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a change has no id of its own; the list is rebuilt per exercise and never reordered
+                  <SuccessAlert key={`${exercise.cardKey}-change-${index}`} lang={lang} dir={dir}>
+                    <Text>
+                      {t('exercise.unlock.line', {
+                        dimension: localizedDimension(t, change.dimension),
+                        items: change.items.map((item) => localizedUnlock(t, item)).join(', '),
+                      })}
+                    </Text>
+                  </SuccessAlert>
+                ))}
                 {streakExtendedAlert && (
                   <StreakAlert key={`${exercise.cardKey}-streak`} lang={lang} dir={dir}>
                     <Text>{t('exercise.streak.extended')}</Text>
@@ -481,19 +469,6 @@ const SuccessAlert = styled('output')`
   background: var(--color-success-bg);
   border: 2px solid var(--color-success-border);
   color: var(--color-success-text);
-  border-radius: var(--radius);
-  padding: 0.625rem 0.75rem;
-  animation: alert-in 320ms cubic-bezier(0.25, 1, 0.5, 1) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`
-
-const WarningAlert = styled('output')`
-  background: var(--color-warning-bg);
-  border: 2px solid var(--color-warning-border);
-  color: var(--color-warning-text);
   border-radius: var(--radius);
   padding: 0.625rem 0.75rem;
   animation: alert-in 320ms cubic-bezier(0.25, 1, 0.5, 1) both;

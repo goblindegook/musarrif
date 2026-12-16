@@ -123,7 +123,6 @@ describe('useDimensionStore', () => {
         {
           dimension: 'forms',
           items: [2],
-          type: 'promotion',
         },
       ])
     })
