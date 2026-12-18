@@ -543,11 +543,26 @@ const ActionCell = styled('td')`
   }
 `
 
+// Hidden by opacity, not visibility, so the buttons stay in the tab order and the accessibility tree.
 const ActionButtons = styled('div')`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.25rem;
+
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    tr:hover &,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   @media print {
     display: none;
