@@ -13,7 +13,7 @@ describe('passive present indicative', () => {
           fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
           fc.constantFrom(...PRONOUN_IDS),
           (verb, pronounId) => {
-            expect(conjugatePassivePresentMood(verb, mood)[pronounId]).toEqualT('')
+            expect(conjugatePassivePresentMood(verb, mood)[pronounId]).toMatchT([])
           },
         ),
       )
@@ -31,7 +31,7 @@ describe('passive present indicative', () => {
         ),
         fc.constantFrom(...PRONOUN_IDS.filter((pronounId) => pronounId !== '3ms')),
         (verb, pronounId) => {
-          expect(conjugatePassivePresentMood(verb, 'indicative')[pronounId]).toEqualT('')
+          expect(conjugatePassivePresentMood(verb, 'indicative')[pronounId]).toMatchT([])
         },
       ),
     )

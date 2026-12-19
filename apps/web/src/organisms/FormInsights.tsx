@@ -22,7 +22,7 @@ const getVowelPattern = (verb: DisplayVerb): string => {
   const synthetic = isTriliteralFormIDisplayVerb(verb)
     ? getVerb(templateRoot, 1, verb.vowels)
     : getVerb(templateRoot, verb.form)
-  return [synthetic.lemma, String(conjugate(synthetic, 'active.present.indicative')['3ms'])].join(' / ')
+  return [synthetic.lemma, String(conjugate(synthetic, 'active.present.indicative')['3ms'][0])].join(' / ')
 }
 
 export const FormInsights = ({ verb }: { verb: DisplayVerb }) => {

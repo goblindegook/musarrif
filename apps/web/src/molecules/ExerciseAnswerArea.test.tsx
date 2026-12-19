@@ -206,7 +206,7 @@ test("typing a wrong answer calls onAnswer with 'wrong' and reveals correct answ
 test('a wrong typed answer replaces the input with the annotated answer in place', () => {
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={noop}
     />,
     { wrapper: Wrapper },
@@ -217,6 +217,27 @@ test('a wrong typed answer replaces the input with the annotated answer in place
 
   expect(screen.getByTestId('typed-answer-diff')).toHaveTextContent('كَتَمَ')
   expect(screen.queryByPlaceholderText('Type your answer')).not.toBeInTheDocument()
+})
+
+test('a typed written-out doubled jussive is graded correct', () => {
+  const onAnswer = vi.fn()
+  render(
+    <ExerciseAnswerArea
+      exercise={makeExercise({
+        inputModes: ['multiple-choice', 'keyboard'],
+        options: ['يَمُدَّ', 'يَمُدُّ', 'تَمُدَّ', 'يَمُدَّا'],
+        answer: 0,
+        answerText: ['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'],
+      })}
+      onAnswer={onAnswer}
+    />,
+    { wrapper: Wrapper },
+  )
+  fireEvent.click(screen.getByText(/Type the answer/))
+  fireEvent.change(screen.getByPlaceholderText('Type your answer'), { target: { value: 'يَمْدُدْ' } })
+  fireEvent.click(screen.getByLabelText('Submit'))
+
+  expect(onAnswer).toHaveBeenCalledWith(0, 'correct')
 })
 
 test('empty typing submit does not answer', () => {
@@ -622,7 +643,7 @@ test('speech mode falls back to MC when new exercise does not support speech', (
 test('a wrong typed answer shows what was typed alongside the correct form', () => {
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={noop}
     />,
     { wrapper: Wrapper },
@@ -638,7 +659,7 @@ test('a wrong typed answer shows what was typed alongside the correct form', () 
 test('a wrong typed answer marks the offending letter on both sides', () => {
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={noop}
     />,
     { wrapper: Wrapper },
@@ -655,7 +676,7 @@ test('an answer missing only a vowel is graded partial and marks the missing vow
   const onAnswer = vi.fn()
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={onAnswer}
     />,
     { wrapper: Wrapper },
@@ -672,7 +693,7 @@ test('a bare skeleton with matching letters is graded correct', () => {
   const onAnswer = vi.fn()
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={onAnswer}
     />,
     { wrapper: Wrapper },
@@ -687,7 +708,7 @@ test('a bare skeleton with matching letters is graded correct', () => {
 test('a wrong typed answer announces the correct answer to screen readers', () => {
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={noop}
     />,
     { wrapper: Wrapper },
@@ -702,7 +723,7 @@ test('a wrong typed answer announces the correct answer to screen readers', () =
 test('a partial answer announces that vowel marks were missing', () => {
   render(
     <ExerciseAnswerArea
-      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: 'كَتَبَ' })}
+      exercise={makeExercise({ inputModes: ['multiple-choice', 'keyboard'], answerText: ['كَتَبَ'] })}
       onAnswer={noop}
     />,
     { wrapper: Wrapper },

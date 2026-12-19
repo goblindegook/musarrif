@@ -1,6 +1,13 @@
 import { mapRecord } from '../../primitives/objects'
 import { formIPresentVowel, isFormIPresentVowel } from '../form-i-vowels'
-import type { PronounId } from '../pronouns'
+import {
+  type HamzaSeating,
+  seatHamzasBeforeLongU,
+  seatHamzasBelowAlif,
+  seatHamzasOnAlif,
+  seatHamzasOnLine,
+} from '../hamza'
+import { isMasculinePlural, type PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import type { Mood } from '../tense'
 import {
@@ -159,35 +166,45 @@ function presentPrefixVowel(verb: Verb): Token {
 
 // Subjunctive and jussive differ only where the indicative ends in a vowel (singular and 1p):
 // every -na/-ni ending drops the same way in both moods.
-function conjugateNonIndicative(verb: Verb, mood: Exclude<Mood, 'indicative'>): Record<PronounId, readonly Morpheme[]> {
-  return mapRecord(conjugateIndicative(verb), (indicative, pronoun) => {
+function conjugateNonIndicative(
+  verb: Verb,
+  mood: Exclude<Mood, 'indicative'>,
+): Record<PronounId, readonly (readonly Morpheme[])[]> {
+  const indicatives = conjugateIndicative(verb)
+  return mapRecord(indicatives, (indicative, pronoun) => {
     switch (pronoun) {
       case '2fs':
         return [
-          ...indicative.slice(0, -1),
-          agreementMorpheme(YEH, indicative.at(-2)?.endsWith([FATHA]) ? SUKOON : null),
-          elidedMorpheme(NOON, FATHA),
+          [
+            ...indicative.slice(0, -1),
+            agreementMorpheme(YEH, indicative.at(-2)?.endsWith([FATHA]) ? SUKOON : null),
+            elidedMorpheme(NOON, FATHA),
+          ],
         ]
       case '2d':
       case '3md':
       case '3fd':
-        return dropTrailingNoon(indicative)
+        return [dropTrailingNoon(indicative)]
       case '2mp':
       case '3mp':
         return [
-          ...indicative.slice(0, -1),
-          agreementMorpheme(WAW, indicative.at(-1)?.startsWith([WAW, SUKOON]) ? SUKOON : null, ALIF),
-          elidedMorpheme(NOON, FATHA),
+          [
+            ...indicative.slice(0, -1),
+            agreementMorpheme(WAW, indicative.at(-1)?.startsWith([WAW, SUKOON]) ? SUKOON : null, ALIF),
+            elidedMorpheme(NOON, FATHA),
+          ],
         ]
       case '2fp':
       case '3fp':
-        return indicative
+        return [indicative]
       case '1s':
       case '2ms':
       case '3ms':
       case '3fs':
       case '1p':
-        return mood === 'subjunctive' ? subjunctiveStem(indicative) : jussiveStem(indicative, verb)
+        return mood === 'subjunctive'
+          ? [subjunctiveStem(indicative)]
+          : jussiveForms(indicative, verb, indicatives['3fp'])
     }
   })
 }
@@ -199,9 +216,13 @@ const subjunctiveStem = (stem: readonly Morpheme[]): readonly Morpheme[] => {
   return [...stem, agreementMorpheme(FATHA)]
 }
 
-function jussiveStem(indicative: readonly Morpheme[], verb: Verb): readonly Morpheme[] {
+function jussiveForms(
+  indicative: readonly Morpheme[],
+  verb: Verb,
+  femininePlural: readonly Morpheme[],
+): readonly (readonly Morpheme[])[] {
   const final = indicative.at(-1)
-  if (!final) return indicative
+  if (!final) return [indicative]
 
   const [, c2, c3] = verb.rootTokens
   const geminateJussiveFatha = verb.form === 9 || (c2.equals(c3) && [1, 3, 4, 6, 7, 8, 10].includes(verb.form))
@@ -209,16 +230,23 @@ function jussiveStem(indicative: readonly Morpheme[], verb: Verb): readonly Morp
   const finalToken = final.at(-1)
 
   if (finalToken?.equals(DAMMA)) {
-    if (isQuadriliteralVerb(verb) && stem.at(-1)?.at(0)?.equals(stem.at(-3)?.at(0)))
-      return [...migrateGeminateLinkingVowel(stem), agreementMorpheme(SUKOON)]
+    const isGeminateQuadriliteral = isQuadriliteralVerb(verb) && stem.at(-1)?.at(0)?.equals(stem.at(-3)?.at(0))
 
-    if (stem.some((m, i) => m.role === 'radical' && stem[i + 1]?.role === 'radical'))
-      return contractHollowRoot([...stem, agreementMorpheme(SUKOON)])
+    if (!isGeminateQuadriliteral && stem.some((m, i) => m.role === 'radical' && stem[i + 1]?.role === 'radical'))
+      return [contractHollowRoot([...stem, agreementMorpheme(SUKOON)])]
 
-    return [...stem, final.with(-1, geminateJussiveFatha ? FATHA : SUKOON)]
+    if (!geminateJussiveFatha && !isGeminateQuadriliteral) return [[...stem, final.with(-1, SUKOON)]]
+
+    // The doubled jussive has three correct forms: contracted with fatḥa (يَمُدَّ), contracted with
+    // kasra (يَمُدِّ), and written out like the feminine plural without its ending (يَمْدُدْ).
+    return [
+      [...stem, final.with(-1, FATHA)],
+      [...stem, final.with(-1, KASRA)],
+      [indicative[0], ...femininePlural.slice(1, -1)],
+    ]
   }
 
-  return [...stem, final.slice(0, -1), elidedMorpheme(final.tokens.at(-1))]
+  return [[...stem, final.slice(0, -1), elidedMorpheme(final.tokens.at(-1))]]
 }
 
 function dropTrailingNoon(stem: readonly Morpheme[]): readonly Morpheme[] {
@@ -232,11 +260,26 @@ function dropTrailingNoon(stem: readonly Morpheme[]): readonly Morpheme[] {
   ]
 }
 
-export function conjugatePresentMood(verb: Verb, mood: Mood): Record<PronounId, Word> {
-  return mapRecord(
-    mood === 'indicative' ? conjugateIndicative(verb) : conjugateNonIndicative(verb, mood),
-    (m) => new Word(m),
+export function conjugatePresentMood(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
+  return mapRecord(derivePresentMoodWords(verb, mood), (words, pronounId) =>
+    words.flatMap((word) => [
+      word,
+      ...hamzaSeatings(mood, pronounId).flatMap((seating) => word.respell(seating) ?? []),
+    ]),
   )
+}
+
+// Without the other hamza seats: the imperative takes these and respells its own cells.
+export function derivePresentMoodWords(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
+  if (mood === 'indicative') return mapRecord(conjugateIndicative(verb), (m) => [new Word(m)])
+  return mapRecord(conjugateNonIndicative(verb, mood), (forms) => forms.map((m) => new Word(m)))
+}
+
+function hamzaSeatings(mood: Mood, pronounId: PronounId): readonly HamzaSeating[] {
+  if (isMasculinePlural(pronounId)) return [seatHamzasBeforeLongU]
+  if (mood === 'jussive' && ['1s', '2ms', '3ms', '3fs', '1p'].includes(pronounId))
+    return [seatHamzasOnAlif, seatHamzasBelowAlif, seatHamzasOnLine]
+  return []
 }
 
 function deriveFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {

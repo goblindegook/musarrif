@@ -19,8 +19,8 @@ interface ConjugateBoxProps {
 const FORM_I_PATTERN_OPTIONS = FORM_I_PATTERNS.map((pattern) => [
   pattern,
   [
-    String(conjugate(getVerb('فعل', 1, pattern), 'active.past')['3ms']),
-    String(conjugate(getVerb('فعل', 1, pattern), 'active.present.indicative')['3ms']),
+    String(conjugate(getVerb('فعل', 1, pattern), 'active.past')['3ms'][0]),
+    String(conjugate(getVerb('فعل', 1, pattern), 'active.present.indicative')['3ms'][0]),
   ].join(' / '),
 ])
 

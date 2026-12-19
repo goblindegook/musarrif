@@ -65,7 +65,7 @@ describe('conjugationExercise difficulty', () => {
   test('word uses the exercise diacritics display', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const { word } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(word).toEqualT('شَعَبَ')
+    expect(word).toMatchT('شَعَبَ')
   })
 
   test('pronouns:0/tenses:0: answer is the 3ms active past shown as the word', () => {

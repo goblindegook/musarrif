@@ -1,12 +1,13 @@
 import { mapRecord } from '../../primitives/objects'
 import type { PronounId } from '../pronouns'
 import type { Verb } from '../verbs'
-import { Word } from '../word'
+import type { Word } from '../word'
 
-const noWord = new Word([])
-
-export function constrainPassiveConjugation(verb: Verb, conjugation: Record<PronounId, Word>): Record<PronounId, Word> {
-  if (verb.passive === 'none') return mapRecord(conjugation, () => noWord)
+export function constrainPassiveConjugation(
+  verb: Verb,
+  conjugation: Record<PronounId, readonly Word[]>,
+): Record<PronounId, readonly Word[]> {
+  if (verb.passive === 'none') return mapRecord(conjugation, () => [])
   if (verb.passive !== 'impersonal') return conjugation
-  return mapRecord(conjugation, (value, pronounId) => (pronounId === '3ms' ? value : noWord))
+  return mapRecord(conjugation, (value, pronounId) => (pronounId === '3ms' ? value : []))
 }

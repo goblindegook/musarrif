@@ -160,6 +160,7 @@ describe('fetchElixirFmParadigms', () => {
         masdar: ['كِتَابَة'],
         passiveParticiple: 'مَكْتُوب',
       },
+      matcherOptions: { ignoreSukuns: true },
     })
 
     expect(requests).toEqual([
@@ -246,27 +247,31 @@ describe('fetchElixirFmParadigms', () => {
 
 describe('compareForm', () => {
   test('matches identical forms', () => {
-    expect(compareForm('كَتَبَ', 'كَتَبَ')).toBe('match')
+    expect(compareForm(['كَتَبَ'], 'كَتَبَ')).toBe('match')
   })
 
   test('matches when only Muṣarrif marks sukūn, which ElixirFM omits', () => {
-    expect(compareForm('كَتَبْتُ', 'كَتَبتُ')).toBe('match')
+    expect(compareForm(['كَتَبْتُ'], 'كَتَبتُ')).toBe('match')
   })
 
   test('matches across combining-mark order', () => {
-    expect(compareForm('صَمَّ'.normalize('NFD'), 'صَمَّ'.normalize('NFC'))).toBe('match')
+    expect(compareForm(['صَمَّ'.normalize('NFD')], 'صَمَّ'.normalize('NFC'))).toBe('match')
+  })
+
+  test('matches when ElixirFM writes any of the forms of the cell', () => {
+    expect(compareForm(['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'], 'يَمدُد')).toBe('match')
   })
 
   test('reports a genuine vocalisation difference', () => {
-    expect(compareForm('يَصَمُّ', 'يَصُمُّ')).toBe('mismatch')
+    expect(compareForm(['يَصَمُّ'], 'يَصُمُّ')).toBe('mismatch')
   })
 
   test('skips pronouns Muṣarrif does not inflect', () => {
-    expect(compareForm('', 'اُنكُتِبتُ')).toBe('skip')
+    expect(compareForm([], 'اُنكُتِبتُ')).toBe('skip')
   })
 
   test('skips pronouns ElixirFM does not return', () => {
-    expect(compareForm('كَتَبْتُ', undefined)).toBe('skip')
+    expect(compareForm(['كَتَبْتُ'], undefined)).toBe('skip')
   })
 })
 

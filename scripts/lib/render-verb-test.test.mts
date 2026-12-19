@@ -55,14 +55,14 @@ describe('renderVerbTestFile', () => {
     expect(file).not.toContain("const verb = getVerbById('ktb-1')!")
     expect(file).toContain("describe('ktb-1 (Wiktionary)', () => {")
     expect(file).toContain("test('active past', () => {")
-    expect(file).toContain("expect(conjugatePast(getVerbById('ktb-1')!)).toEqualT({")
+    expect(file).toContain("expect(conjugatePast(getVerbById('ktb-1')!)).toMatchT({")
     expect(file).toContain("test('active imperative', () => {")
     expect(file).toContain("expect(conjugateImperative(getVerbById('ktb-1')!)).toMatchObjectT({")
     expect(file).toContain("test('active participle', () => {")
     expect(file).toContain("test('passive participle', () => {")
     expect(file).toContain("test('masdar', () => {")
     expect(file).toContain(
-      "expect(new Set(deriveMasdar(getVerbById('ktb-1')!))).toEqualT(new Set(['كِتَابَة', 'كَتْب', 'كِتَاب']))",
+      "expect(new Set(deriveMasdar(getVerbById('ktb-1')!))).toMatchT(new Set(['كِتَابَة', 'كَتْب', 'كِتَاب']))",
     )
   })
 
@@ -86,7 +86,7 @@ describe('renderVerbTestFile', () => {
       'wiktionary',
     )
 
-    expect(file).toContain("expect(conjugatePresentMood(getVerbById(\"n$'-4\")!, 'indicative')).toEqualT({")
+    expect(file).toContain("expect(conjugatePresentMood(getVerbById(\"n$'-4\")!, 'indicative')).toMatchT({")
   })
 
   test('labels the describe block with the ElixirFM source', () => {
@@ -95,34 +95,51 @@ describe('renderVerbTestFile', () => {
     expect(file).toContain("describe('ktb-1 (ElixirFM)', () => {")
   })
 
-  test('renders paradigm slots with multiple forms as toBeOneOf while keeping toEqualT when every pronoun is present', () => {
+  test('forwards the parsed matcher options to every assertion', () => {
     const file = renderVerbTestFile(
       'ktb-1',
+      { ...PARSED_FIXTURE, matcherOptions: { ignoreSukuns: true } },
+      'wiktionary',
+    )
+
+    expect(file).toContain("      '3fp': ['كَتَبْنَ'],\n    }, { ignoreSukuns: true })")
+    expect(file).toContain(
+      "expect(deriveActiveParticiple(getVerbById('ktb-1')!)).toMatchT('كَاتِب', { ignoreSukuns: true })",
+    )
+    expect(file).toContain(
+      "expect(new Set(deriveMasdar(getVerbById('ktb-1')!))).toMatchT(new Set(['كِتَابَة', 'كَتْب', 'كِتَاب']), { ignoreSukuns: true })",
+    )
+  })
+
+  test('renders every paradigm slot as its list of forms', () => {
+    const file = renderVerbTestFile(
+      'mdd-1',
       {
         ...PARSED_FIXTURE,
         paradigms: {
           ...PARSED_FIXTURE.paradigms,
           'active present jussive': {
-            '1s': ['أَكْتُبْ'],
-            '2ms': ['تَكْتُبْ'],
-            '2fs': ['تَكْتُبِي'],
-            '3ms': ['يَكْتُبْ', 'يَكْتُبِ', 'يَكْتُبِي'],
-            '3fs': ['تَكْتُبْ'],
-            '2d': ['تَكْتُبَا'],
-            '3md': ['يَكْتُبَا'],
-            '3fd': ['تَكْتُبَا'],
-            '1p': ['نَكْتُبْ'],
-            '2mp': ['تَكْتُبُوا'],
-            '2fp': ['تَكْتُبْنَ'],
-            '3mp': ['يَكْتُبُوا'],
-            '3fp': ['يَكْتُبْنَ'],
+            '1s': ['أَمُدَّ', 'أَمُدِّ', 'أَمْدُدْ'],
+            '2ms': ['تَمُدَّ', 'تَمُدِّ', 'تَمْدُدْ'],
+            '2fs': ['تَمُدِّي'],
+            '3ms': ['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'],
+            '3fs': ['تَمُدَّ', 'تَمُدِّ', 'تَمْدُدْ'],
+            '2d': ['تَمُدَّا'],
+            '3md': ['يَمُدَّا'],
+            '3fd': ['تَمُدَّا'],
+            '1p': ['نَمُدَّ', 'نَمُدِّ', 'نَمْدُدْ'],
+            '2mp': ['تَمُدُّوا'],
+            '2fp': ['تَمْدُدْنَ'],
+            '3mp': ['يَمُدُّوا'],
+            '3fp': ['يَمْدُدْنَ'],
           },
         },
       },
       'wiktionary',
     )
 
-    expect(file).toContain("expect(conjugatePresentMood(getVerbById('ktb-1')!, 'jussive')).toEqualT({")
-    expect(file).toContain("'3ms': expect.toBeOneOf(['يَكْتُبْ', 'يَكْتُبِ', 'يَكْتُبِي']),")
+    expect(file).toContain("expect(conjugatePresentMood(getVerbById('mdd-1')!, 'jussive')).toMatchT({")
+    expect(file).toContain("'3ms': ['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'],")
+    expect(file).toContain("'2fs': ['تَمُدِّي'],")
   })
 })

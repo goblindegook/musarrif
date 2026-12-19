@@ -6,12 +6,11 @@ import { particleMorpheme, Word } from '../word'
 import { conjugatePassivePresentMood } from './present'
 import { constrainPassiveConjugation } from './support'
 
-export function conjugatePassiveFuture(verb: Verb): Record<PronounId, Word> {
+export function conjugatePassiveFuture(verb: Verb): Record<PronounId, readonly Word[]> {
   return constrainPassiveConjugation(
     verb,
-    mapRecord(
-      conjugatePassivePresentMood(verb, 'indicative'),
-      (word) => new Word([particleMorpheme(SEEN, FATHA), ...word.morphemes]),
+    mapRecord(conjugatePassivePresentMood(verb, 'indicative'), (words) =>
+      words.map((word) => new Word([particleMorpheme(SEEN, FATHA), ...word.morphemes])),
     ),
   )
 }

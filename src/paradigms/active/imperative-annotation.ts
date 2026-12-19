@@ -5,7 +5,7 @@ import { conjugateImperative } from './imperative'
 import { activePresentMoodDerivationSteps } from './present-annotation'
 
 export function imperativeDerivationSteps(verb: Verb, pronounId: PronounId): DerivationSteps {
-  const word = conjugateImperative(verb)[pronounId]
+  const word = conjugateImperative(verb)[pronounId][0]
   const jussive = activePresentMoodDerivationSteps(verb, 'jussive', pronounId)
   const jussiveStep = jussive[jussive.length - 1]
   const dropped = [jussiveStep.morphemes[0].toElided()]
@@ -17,7 +17,7 @@ export function imperativeDerivationSteps(verb: Verb, pronounId: PronounId): Der
     {
       type: 'tense',
       tense: 'active.imperative',
-      morphemes: [...dropped, ...word.morphemes],
+      morphemes: [...dropped, ...(word?.morphemes ?? [])],
     },
   ]
 }

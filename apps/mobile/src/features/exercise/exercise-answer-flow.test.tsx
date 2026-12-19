@@ -16,7 +16,7 @@ const exercise: Exercise<'conjugation'> = {
   withVoice: false,
   options: ['يَكْتُبُ', 'كَتَبَ', 'يَكْتَبُ', 'كُتِبَ'],
   answer: 0,
-  answerText: 'يَكْتُبُ',
+  answerText: ['يَكْتُبُ'],
   cardKey: 'production:verb:sound:1:active.present.indicative:3ms',
   dimensions: ['tenses', 'pronouns'],
   inputModes: ['multiple-choice', 'keyboard', 'speech'],
@@ -56,6 +56,25 @@ describe('exercise answer flow', () => {
     expect(onPersistAnswer).toHaveBeenCalledWith(
       expect.objectContaining({ cardKey: exercise.cardKey, result: 'correct', answer: 'يَكْتُبُ' }),
     )
+  })
+
+  test('accepts a typed written-out doubled jussive', async () => {
+    const onPersistAnswer = jest.fn()
+    const doubled: Exercise<'conjugation'> = {
+      ...exercise,
+      word: 'يَمُدَّ',
+      spokenWord: 'يَمُدَّ',
+      tense: 'active.present.jussive',
+      options: ['يَمُدَّ', 'يَمُدُّ', 'تَمُدَّ', 'يَمُدَّا'],
+      answerText: ['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'],
+    }
+    await render(<ExerciseSession {...sessionProps({ exercise: doubled, onPersistAnswer })} />)
+
+    await fireEvent.press(screen.getByTestId('mode-keyboard'))
+    await fireEvent.changeText(answerField(), 'يَمْدُدْ')
+    await fireEvent.press(screen.getByTestId('submit-answer'))
+
+    expect(onPersistAnswer).toHaveBeenCalledWith(expect.objectContaining({ result: 'correct', answer: 'يَمْدُدْ' }))
   })
 
   test('choosing to type focuses the answer field so the keyboard opens', async () => {
@@ -149,7 +168,7 @@ describe('exercise answer flow', () => {
       word: 'كَتَبَ',
       options: ['كَتَبَ', 'يَكْتُبُ', 'كُتِبَ', 'يَكْتَبُ'],
       answer: 0,
-      answerText: 'كَتَبَ',
+      answerText: ['كَتَبَ'],
     }
     await rerender(<ExerciseSession {...sessionProps({ exercise: nextQuestion, onNext, onPersistAnswer })} />)
 

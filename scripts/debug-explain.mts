@@ -21,12 +21,11 @@ import { ALL_TENSES, type VerbParadigm, type VerbTense } from '../src/paradigms/
 import { type DisplayVerb, FORMS, getVerb, type TriliteralForm } from '../src/paradigms/verbs.ts'
 import type { Word } from '../src/paradigms/word.ts'
 import { toRoman } from '../src/primitives/numbers.ts'
-import { mapRecord } from '../src/primitives/objects.ts'
 
 const locale = en as Record<string, string>
 
 type TranslationParams = Record<string, string>
-type ConjugationForms = Record<PronounId, Word>
+type ConjugationForms = Record<PronounId, readonly Word[]>
 
 const ALL_PARADIGMS: readonly VerbParadigm[] = [...ALL_TENSES, 'active.participle', 'passive.participle', 'masdar']
 
@@ -176,7 +175,7 @@ if (nominalKind != null) {
 } else {
   const tense = paradigm as VerbTense
   const pronoun = pronounArg as PronounId
-  const derived = mapRecord(formsForTense(verb, tense), String)[pronoun]
+  const derived = String(formsForTense(verb, tense)[pronoun][0] ?? '')
   if (!derived?.length) {
     console.error(`No form produced for ${tense} / ${pronoun}.`)
     process.exit(1)

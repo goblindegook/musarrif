@@ -2,11 +2,11 @@ import 'vitest'
 
 declare module 'vitest' {
   interface Assertion {
-    toMatchObjectT(expected: unknown): void
-    toEqualT(expected: unknown): void
+    toMatchObjectT(expected: unknown, options?: { ignoreSukuns?: boolean }): void
+    toMatchT(expected: unknown, options?: { ignoreSukuns?: boolean }): void
   }
   interface AsymmetricMatchersContaining {
-    toMatchObjectT(expected: unknown): void
-    toEqualT(expected: unknown): void
+    toMatchObjectT(expected: unknown, options?: { ignoreSukuns?: boolean }): void
+    toMatchT(expected: unknown, options?: { ignoreSukuns?: boolean }): void
   }
 }

@@ -15,7 +15,7 @@ describe('passive past pattern', () => {
         ),
         fc.constantFrom(...PRONOUN_IDS.filter((pronounId) => pronounId !== '3ms')),
         (verb, pronounId) => {
-          expect(conjugatePassivePast(verb)[pronounId]).toEqualT('')
+          expect(conjugatePassivePast(verb)[pronounId]).toMatchT([])
         },
       ),
     )
@@ -27,7 +27,7 @@ describe('passive past pattern', () => {
         fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
         fc.constantFrom(...PRONOUN_IDS),
         (verb, pronounId) => {
-          expect(conjugatePassivePast(verb)[pronounId]).toEqualT('')
+          expect(conjugatePassivePast(verb)[pronounId]).toMatchT([])
         },
       ),
     )

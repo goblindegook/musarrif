@@ -16,6 +16,11 @@ export interface Reading {
 
 type FormReading = Omit<Reading, 'verb'>
 
+// A cell can be written several ways (يَمُدَّ، يَمُدِّ، يَمْدُدْ); every spelling finds the reading, which reports the canonical form.
+interface IndexedReading extends FormReading {
+  spelling: string
+}
+
 // Lives here, not in search.ts, because search takes its form matches from this module.
 export const normalizeQuery = (value: string): string =>
   normalizeForComparison(value)
@@ -56,14 +61,18 @@ function isSubsequence(needle: readonly string[], haystack: string): boolean {
   return matched === needle.length
 }
 
-function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly FormReading[] {
+function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly IndexedReading[] {
   switch (paradigm) {
-    case 'active.participle':
-      return [{ paradigm, form: String(deriveActiveParticiple(verb)) }]
-    case 'passive.participle':
-      return [{ paradigm, form: String(derivePassiveParticiple(verb)) }]
+    case 'active.participle': {
+      const form = String(deriveActiveParticiple(verb))
+      return [{ paradigm, form, spelling: form }]
+    }
+    case 'passive.participle': {
+      const form = String(derivePassiveParticiple(verb))
+      return [{ paradigm, form, spelling: form }]
+    }
     case 'masdar':
-      return deriveMasdar(verb).map((word) => ({ paradigm, form: String(word) }))
+      return deriveMasdar(verb).map((word) => ({ paradigm, form: String(word), spelling: String(word) }))
     case 'active.imperative':
     case 'active.past':
     case 'active.present.indicative':
@@ -76,7 +85,14 @@ function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly F
     case 'passive.present.jussive':
     case 'passive.future': {
       const table = conjugate(verb, paradigm)
-      return PRONOUN_IDS.map((pronoun) => ({ paradigm, pronoun, form: String(table[pronoun]) }))
+      return PRONOUN_IDS.flatMap((pronoun) =>
+        table[pronoun].map((spelling) => ({
+          paradigm,
+          pronoun,
+          form: String(table[pronoun][0]),
+          spelling: String(spelling),
+        })),
+      )
     }
   }
 }
@@ -84,13 +100,13 @@ function paradigmReadings(verb: DisplayVerb, paradigm: VerbParadigm): readonly F
 // Readings are keyed by their undiacritised letters. Every verb is kept once built: exercises analyse a new word each time, and a smaller cache rebuilt verbs faster than it reused them.
 const verbReadings = memoize(
   (verb: DisplayVerb) => verb.id,
-  (verb: DisplayVerb): ReadonlyMap<string, readonly FormReading[]> =>
+  (verb: DisplayVerb): ReadonlyMap<string, readonly IndexedReading[]> =>
     Map.groupBy(
       getAvailableParadigms(verb)
         .flatMap((paradigm) => paradigmReadings(verb, paradigm))
-        // The conjugator returns an empty word for cells that do not exist.
-        .filter((reading) => reading.form.length > 0),
-      (reading) => normalizeQuery(reading.form),
+        // A verb without a passive derives an empty passive participle.
+        .filter((reading) => reading.spelling.length > 0),
+      (reading) => normalizeQuery(reading.spelling),
     ),
   { capacity: verbs.length },
 )
@@ -112,11 +128,21 @@ export function analyse(query: string): readonly Reading[] {
       return verbs.flatMap((verb) =>
         isSubsequence(STRONG_ROOT_LETTERS.get(verb) ?? [], stripped)
           ? (verbReadings(verb).get(stripped) ?? [])
-              .filter((reading) => matchesForm(letters, toLetters(reading.form)))
-              .map((reading) => ({ verb, ...reading }))
+              .filter((reading) => matchesForm(letters, toLetters(reading.spelling)))
+              .map(({ spelling: _, ...reading }) => ({ verb, ...reading }))
           : [],
       )
     })
 
-  return matchedVerbs.toSorted((a, b) => frequencyRank(a.verb) - frequencyRank(b.verb))
+  // Two spellings of one cell can share their letters (يَمُدَّ، يَمُدِّ): the cell is still one reading.
+  const unique = [
+    ...new Map(
+      matchedVerbs.map((reading) => [
+        `${reading.verb.id} ${reading.paradigm} ${reading.pronoun ?? ''} ${reading.form}`,
+        reading,
+      ]),
+    ).values(),
+  ]
+
+  return unique.toSorted((a, b) => frequencyRank(a.verb) - frequencyRank(b.verb))
 }

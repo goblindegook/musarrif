@@ -14,7 +14,7 @@ export function passivePastDerivationSteps(verb: Verb, pronounId: PronounId): re
     {
       type: 'tense',
       tense: 'passive.past',
-      morphemes: allForms['3ms'].morphemes,
+      morphemes: allForms['3ms'][0]?.morphemes ?? [],
     },
   ]
 
@@ -25,7 +25,7 @@ export function passivePastDerivationSteps(verb: Verb, pronounId: PronounId): re
     {
       type: 'pronoun',
       pronounId,
-      morphemes: allForms[pronounId].morphemes,
+      morphemes: allForms[pronounId][0]?.morphemes ?? [],
     },
   ]
 }

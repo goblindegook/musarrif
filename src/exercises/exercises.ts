@@ -37,7 +37,7 @@ interface ExerciseBase {
   spokenWord: string
   options: readonly string[]
   answer: number
-  answerText?: string
+  answerText?: readonly string[]
   cardKey: string
   dimensions: readonly DimensionKey[]
   explanation?: ExplanationLayers | null

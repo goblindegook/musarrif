@@ -5,9 +5,8 @@ import type { Verb } from '../verbs'
 import { particleMorpheme, Word } from '../word'
 import { conjugatePresentMood } from './present'
 
-export function conjugateFuture(verb: Verb): Record<PronounId, Word> {
-  return mapRecord(
-    conjugatePresentMood(verb, 'indicative'),
-    (value) => new Word([particleMorpheme(SEEN, FATHA), ...value.morphemes]),
+export function conjugateFuture(verb: Verb): Record<PronounId, readonly Word[]> {
+  return mapRecord(conjugatePresentMood(verb, 'indicative'), (words) =>
+    words.map((word) => new Word([particleMorpheme(SEEN, FATHA), ...word.morphemes])),
   )
 }

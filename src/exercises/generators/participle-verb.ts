@@ -29,7 +29,7 @@ export const participleVerbExercise = defineExercise(
       spokenWord: participle,
       options,
       answer: options.indexOf(answerLabel),
-      answerText: String(verb.lemma),
+      answerText: [String(verb.lemma)],
       card: { root: verb.root, form: verb.form },
       explanation: resolveNominalExplanationLayers(
         verb,

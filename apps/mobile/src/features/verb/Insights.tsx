@@ -212,7 +212,7 @@ function formPattern(verb: DisplayVerb): string {
   const template = isTriliteralFormIDisplayVerb(verb)
     ? getVerb(templateRoot, 1, verb.vowels)
     : getVerb(templateRoot, verb.form)
-  return [template.lemma, String(conjugate(template, 'active.present.indicative')['3ms'])].join(' / ')
+  return [template.lemma, String(conjugate(template, 'active.present.indicative')['3ms'][0])].join(' / ')
 }
 
 export function Insights({

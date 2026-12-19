@@ -80,6 +80,21 @@ describe('verb detail', () => {
     expect(screen.getAllByTestId('conjugation-form')).toHaveLength(5)
   })
 
+  test.each([
+    ['all' as const, 'يَمُدِّ، يَمْدُدْ'],
+    ['none' as const, 'يمدد'],
+  ])(
+    'lists the other forms of a cell under the canonical form with %s diacritics',
+    async (diacriticsPreference, others) => {
+      await render(<VerbDetail verb={getVerbById('mdd-1')!} {...english} diacriticsPreference={diacriticsPreference} />)
+
+      await fireEvent.press(tenses().getByRole('radio', { name: 'Present' }))
+      await fireEvent.press(moods().getByRole('radio', { name: 'Jussive' }))
+
+      expect(within(screen.getAllByTestId('conjugation-form')[3]).getByText(others)).toBeTruthy()
+    },
+  )
+
   test('locks paradigms that are unavailable for the selected verb', async () => {
     await render(<VerbDetail verb={getVerbById('lys-1')!} {...english} />)
 

@@ -22,8 +22,14 @@ export interface NominalSet {
   passiveParticiple?: string
 }
 
+export interface MatcherOptions {
+  ignoreSukuns?: boolean
+}
+
 export interface ParsedParadigms {
   paradigms: Partial<Record<VerbParadigm, Partial<Record<PronounId, string[]>>>>
   nominals: NominalSet
   prepositions?: Preposition[]
+  // Forwarded to the generated assertions, for a source whose spelling differs from ours.
+  matcherOptions?: MatcherOptions
 }

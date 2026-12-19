@@ -218,9 +218,9 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
       </thead>
       <TableBody>
         {PRONOUN_IDS.map((pronoun) => {
-          const conjugation = conjugations[pronoun]
+          const [conjugation, ...others] = conjugations[pronoun]
 
-          if (!String(conjugation))
+          if (conjugation == null)
             return (
               <BlankRow key={pronoun}>
                 <PronounCell scope="row" />
@@ -232,6 +232,9 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
             )
 
           const displayText = applyDiacriticsPreference(String(conjugation), diacriticsPreference)
+          const otherForms = [
+            ...new Set(others.map((word) => applyDiacriticsPreference(String(word), diacriticsPreference))),
+          ].filter((form) => form !== displayText)
 
           return (
             <Row key={pronoun} marked={pronoun === highlightedPronoun}>
@@ -245,6 +248,7 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
               </PronounCell>
               <VerbCell dir="rtl" lang="ar">
                 {displayText}
+                {otherForms.length > 0 && <OtherForms>{`، ${otherForms.join('، ')}`}</OtherForms>}
               </VerbCell>
 
               <ActionCell>
@@ -471,6 +475,11 @@ const PronounDescription = styled('small')<{ marked?: boolean }>`
   @media print {
     display: none;
   }
+`
+
+const OtherForms = styled('span')`
+  font-weight: 400;
+  color: var(--color-text-secondary);
 `
 
 const VerbCell = styled('td')`

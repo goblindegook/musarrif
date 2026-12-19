@@ -34,7 +34,7 @@ export const rootFormVerbExercise = defineExercise(
       spokenWord: spell(verb.root).join(', '),
       options: options.map(({ label }) => exerciseDiacritics(label)),
       answer,
-      answerText: String(verb.lemma),
+      answerText: [String(verb.lemma)],
       card: { root: verb.root, form: verb.form },
       explanation,
       inputModes: ['multiple-choice', 'keyboard', 'speech'],

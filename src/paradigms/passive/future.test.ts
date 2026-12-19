@@ -15,7 +15,7 @@ describe('passive future', () => {
         fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
         fc.constantFrom(...PRONOUN_IDS),
         (verb, pronounId) => {
-          expect(conjugatePassiveFuture(verb)[pronounId]).toEqualT('')
+          expect(conjugatePassiveFuture(verb)[pronounId]).toMatchT([])
         },
       ),
     )
@@ -31,7 +31,7 @@ describe('passive future', () => {
         ),
         fc.constantFrom(...PRONOUN_IDS.filter((pronounId) => pronounId !== '3ms')),
         (verb, pronounId) => {
-          expect(conjugatePassiveFuture(verb)[pronounId]).toEqualT('')
+          expect(conjugatePassiveFuture(verb)[pronounId]).toMatchT([])
         },
       ),
     )
@@ -51,7 +51,7 @@ describe('passive future', () => {
           const present = conjugatePassivePresentMood(verb, 'indicative')
           const future = conjugatePassiveFuture(verb)
 
-          expect(future[pronoun]).toEqualT(`${SEEN}${FATHA}${present[pronoun]}`)
+          expect(future[pronoun]).toMatchT(present[pronoun].map((word) => `${SEEN}${FATHA}${word}`))
         },
       ),
     )

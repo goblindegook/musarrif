@@ -57,7 +57,11 @@ export function ExerciseSession({
   const [explanationScroll, setExplanationScroll] = useState({ content: 0, offset: 0, viewport: 0 })
   const [activeExercise, setActiveExercise] = useState(exercise)
   const currentMode = exercise.inputModes.includes(mode) ? mode : 'multiple-choice'
-  const correctAnswer = exercise.answerText ?? exercise.options[exercise.answer]
+  const correctAnswers = exercise.answerText ?? [exercise.options[exercise.answer]]
+  // Any correct form is accepted; a wrong answer is shown against the canonical one.
+  const grade = (answer: string) =>
+    correctAnswers.map((correct) => diffAnswer(answer, correct)).find((diff) => diff.outcome === 'correct') ??
+    diffAnswer(answer, correctAnswers[0])
   const explanation =
     result != null && exercise.explanation != null
       ? localizedExplanation(
@@ -90,7 +94,7 @@ export function ExerciseSession({
 
   function submit(answer: string, index?: number) {
     if (result != null) return
-    const finalResult = diffAnswer(answer, correctAnswer).outcome
+    const finalResult = grade(answer).outcome
     setResult(finalResult)
     if (index != null) setSelectedIndex(index)
     onPersistAnswer({
@@ -105,7 +109,7 @@ export function ExerciseSession({
 
   function submitTypedAnswer() {
     if (typedValue.trim() === '' || result != null) return
-    const diff = diffAnswer(typedValue, correctAnswer)
+    const diff = grade(typedValue)
     setTypedDiff(diff)
     submit(typedValue)
   }

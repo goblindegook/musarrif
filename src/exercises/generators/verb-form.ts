@@ -17,7 +17,7 @@ export const verbFormExercise = defineExercise(
       tense,
       constraints?.pronoun ?? (profile.pronouns === 0 ? '3ms' : randomPronoun(verb, tense, profile.pronouns)),
     )
-    const conjugatedVerb = String(conjugate(verb, tense)[pronoun])
+    const conjugatedVerb = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const word = exerciseDiacritics(conjugatedVerb)
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
 
@@ -29,7 +29,7 @@ export const verbFormExercise = defineExercise(
       (f) =>
         !readForms.includes(f) &&
         exerciseDiacritics(
-          String(conjugate(f === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, f), tense)[pronoun]),
+          String(conjugate(f === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, f), tense)[pronoun][0] ?? ''),
         ) !== word,
     )
 

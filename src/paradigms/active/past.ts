@@ -1,5 +1,6 @@
 import { mapRecord } from '../../primitives/objects.ts'
 import { formIPastVowel, isFormIPastVowel } from '../form-i-vowels'
+import { seatHamzasBeforeLongU } from '../hamza.ts'
 import type { PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import {
@@ -35,15 +36,17 @@ function isFormIVerb(verb: Verb): verb is FormIVerb {
 
 type PastBaseForms = [vowelStem: readonly Morpheme[], consonantStem?: readonly Morpheme[]]
 
-export function conjugatePast(verb: Verb): Record<PronounId, Word> {
+export function conjugatePast(verb: Verb): Record<PronounId, readonly Word[]> {
   const isQuadriliteral = isQuadriliteralVerb(verb)
-  return mapRecord(addAgreement(derivePastForms(verb)), (morphemes) => {
+  return mapRecord(addAgreement(derivePastForms(verb)), (morphemes, pronounId) => {
     // Gemination and hollow contraction only apply to triliterals.
-    return new Word(
+    const word = new Word(
       isQuadriliteral
         ? contractDefectiveRoot(morphemes)
         : contractActivePastHollowRoot(verb, contractActivePastGeminateRoot(contractDefectiveRoot(morphemes))),
     )
+    const respelled = pronounId === '3mp' ? word.respell(seatHamzasBeforeLongU) : undefined
+    return respelled ? [word, respelled] : [word]
   })
 }
 

@@ -96,7 +96,8 @@ describe('defineExerciseGenerator', () => {
   test('a keyboard-capable exercise carries the fully vocalised answer', () => {
     const exercise = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
 
-    expect(exercise.answerText).toBe(exerciseDiacritics(exercise.answerText ?? ''))
-    expect(exerciseDiacritics(exercise.answerText ?? '')).toBe(exercise.options[exercise.answer])
+    const [canonical = ''] = exercise.answerText ?? []
+    expect(canonical).toBe(exerciseDiacritics(canonical))
+    expect(exerciseDiacritics(canonical)).toBe(exercise.options[exercise.answer])
   })
 })

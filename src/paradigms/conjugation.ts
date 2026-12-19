@@ -11,7 +11,7 @@ import type { VerbTense } from './tense'
 import type { Verb } from './verbs'
 import type { Word } from './word'
 
-export function conjugate(verb: Verb, verbTense: VerbTense): Record<PronounId, Word> {
+export function conjugate(verb: Verb, verbTense: VerbTense): Record<PronounId, readonly Word[]> {
   return CONJUGATE[verbTense](verb)
 }
 

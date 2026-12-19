@@ -23,7 +23,7 @@ export const verbRootExercise = defineExercise(
       tense,
       constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
     )
-    const conjugatedVerb = String(conjugate(verb, tense)[pronoun])
+    const conjugatedVerb = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
 
     const word = exerciseDiacritics(conjugatedVerb)

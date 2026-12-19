@@ -11,9 +11,9 @@ export const verbMasdarExercise = defineExercise(
   (profile, constraints) => {
     const verb = randomNominalVerb(profile, constraints)
     const rawMasdars = deriveMasdar(verb)
-    const answerText = String(random(rawMasdars))
+    const masdar = String(random(rawMasdars))
     const stopList = rawMasdars.map((m) => exerciseDiacritics(m))
-    const answer = exerciseDiacritics(answerText)
+    const answer = exerciseDiacritics(masdar)
     const word = exerciseDiacritics(verb.lemma)
     const options = buildOptions(verb, answer, stopList)
     const answerIndex = options.indexOf(answer)
@@ -25,7 +25,7 @@ export const verbMasdarExercise = defineExercise(
       spokenWord: verb.lemma,
       options,
       answer: answerIndex,
-      answerText,
+      answerText: [masdar],
       card: { root: verb.root, form: verb.form },
       explanation,
       inputModes: verb.form !== 1 ? ['multiple-choice', 'keyboard', 'speech'] : ['multiple-choice'],

@@ -16,13 +16,13 @@ describe('toMatchObjectT', () => {
   })
 })
 
-describe('toEqualT', () => {
+describe('toMatchT', () => {
   test('passes for matching values', () => {
-    expect('كَتَبَ').toEqualT('كَتَبَ')
+    expect('كَتَبَ').toMatchT('كَتَبَ')
   })
 
   test('includes transliterated diff for string mismatches', () => {
-    const run = () => expect('كَتَبَ').toEqualT('كُتِبَ')
+    const run = () => expect('كَتَبَ').toMatchT('كُتِبَ')
 
     expect(run).toThrow(/Transliterated diff/)
     expect(run).toThrow(/kataba/)
@@ -30,7 +30,7 @@ describe('toEqualT', () => {
   })
 
   test('includes transliterated diff for array mismatches', () => {
-    const run = () => expect(['كَتَبَ']).toEqualT(['كُتِبَ'])
+    const run = () => expect(['كَتَبَ']).toMatchT(['كُتِبَ'])
 
     expect(run).toThrow(/Transliterated diff/)
     expect(run).toThrow(/kataba/)
@@ -38,7 +38,7 @@ describe('toEqualT', () => {
   })
 
   test('transliterates the options inside a nested expect.toBeOneOf', () => {
-    const run = () => expect({ value: 'كُتِبَ' }).toEqualT({ value: expect.toBeOneOf(['كَتَبَ', 'كَتَبَتْ']) })
+    const run = () => expect({ value: 'كُتِبَ' }).toMatchT({ value: expect.toBeOneOf(['كَتَبَ', 'كَتَبَتْ']) })
 
     expect(run).toThrow(/Transliterated diff/)
     expect(run).toThrow(/kataba/)
@@ -46,9 +46,43 @@ describe('toEqualT', () => {
   })
 })
 
+describe('variant order', () => {
+  test('toMatchT ignores the order of the forms in a cell', () => {
+    expect({ '3ms': ['يَمُدَّ', 'يَمُدِّ', 'يَمْدُدْ'] }).toMatchT({ '3ms': ['يَمْدُدْ', 'يَمُدَّ', 'يَمُدِّ'] })
+  })
+
+  test('toMatchObjectT ignores the order of the forms in a cell', () => {
+    expect({ '2ms': ['مُدَّ', 'مُدِّ', 'اُمْدُدْ'], '3ms': [] }).toMatchObjectT({ '2ms': ['اُمْدُدْ', 'مُدِّ', 'مُدَّ'] })
+  })
+})
+
+describe('subset of the source forms', () => {
+  test('toMatchT passes a cell whose forms the source all lists', () => {
+    expect({ '2ms': ['مُرْ'] }).toMatchT({ '2ms': ['مُرْ', 'اُؤْمُرْ'] })
+  })
+
+  test('toMatchObjectT passes a cell whose forms the source all lists', () => {
+    expect({ '2ms': ['مُرْ'], '3ms': [] }).toMatchObjectT({ '2ms': ['مُرْ', 'اُؤْمُرْ'] })
+  })
+
+  test('an empty cell fails against a source form', () => {
+    expect(() => expect({ '3ms': [] }).toMatchT({ '3ms': ['يَمُدَّ'] })).toThrow()
+  })
+})
+
+describe('ignoreSukuns', () => {
+  test('toMatchT matches a form written without sukūn', () => {
+    expect({ '1s': ['وَذِرْتُ'] }).toMatchT({ '1s': ['وَذِرتُ'] }, { ignoreSukuns: true })
+  })
+
+  test('toMatchObjectT matches a form written without sukūn', () => {
+    expect({ '1s': ['وَذِرْتُ'], '3ms': ['وَذِرَ'] }).toMatchObjectT({ '1s': ['وَذِرتُ'] }, { ignoreSukuns: true })
+  })
+})
+
 describe('stringification', () => {
-  test('toEqualT stringifies a Word', () => {
-    expect(new Word([measureMorpheme(FATHA)])).toEqualT('َ')
+  test('toMatchT stringifies a Word', () => {
+    expect(new Word([measureMorpheme(FATHA)])).toMatchT('َ')
   })
 
   test('toMatchObjectT stringifies nested values', () => {

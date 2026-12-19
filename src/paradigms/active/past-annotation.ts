@@ -6,7 +6,7 @@ import { conjugatePast } from './past'
 
 export function activePastDerivationSteps(verb: Verb, pronounId: PronounId): DerivationSteps {
   const past = conjugatePast(verb)
-  const morphemes = past['3ms'].morphemes
+  const morphemes = past['3ms'][0]?.morphemes ?? []
 
   const steps: DerivationSteps = [
     {
@@ -32,7 +32,7 @@ export function activePastDerivationSteps(verb: Verb, pronounId: PronounId): Der
     {
       type: 'pronoun',
       pronounId,
-      morphemes: past[pronounId].morphemes,
+      morphemes: past[pronounId][0]?.morphemes ?? [],
     },
   ]
 }

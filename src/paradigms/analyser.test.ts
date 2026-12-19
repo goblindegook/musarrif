@@ -34,6 +34,24 @@ describe('analyse', () => {
     ])
   })
 
+  test('finds a written-out doubled jussive under its canonical form', () => {
+    expect(analyse('يَمْدُدْ')).toEqual([
+      { verb: getVerbById('mdd-1'), paradigm: 'active.present.jussive', pronoun: '3ms', form: 'يَمُدَّ' },
+    ])
+  })
+
+  test('finds a doubled jussive with kasra under its canonical form', () => {
+    expect(analyse('يَمُدِّ')).toEqual([
+      { verb: getVerbById('mdd-1'), paradigm: 'active.present.jussive', pronoun: '3ms', form: 'يَمُدَّ' },
+    ])
+  })
+
+  test('a bare doubled jussive is read once', () => {
+    expect(
+      analyse('يمد').filter(({ verb, paradigm }) => verb.id === 'mdd-1' && paradigm === 'active.present.jussive'),
+    ).toEqual([{ verb: getVerbById('mdd-1'), paradigm: 'active.present.jussive', pronoun: '3ms', form: 'يَمُدَّ' }])
+  })
+
   test('nominal readings carry no pronoun', () => {
     expect(analyse('عِلْم')).toContainEqual({ verb: getVerbById('Elm-1'), paradigm: 'masdar', form: 'عِلْم' })
     expect(analyse('عالم')).toContainEqual({ verb: getVerbById('Elm-1'), paradigm: 'active.participle', form: 'عَالِم' })

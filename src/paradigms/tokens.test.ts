@@ -11,7 +11,7 @@ test.each<[DiacriticsPreference, string, string]>([
   ['none', 'يَقُولُ', 'يقول'],
   ['all', 'يَقُولُ', 'يَقُولُ'],
 ])('showing %s of the diacritics for %s yields %s', (preference, input, expected) => {
-  expect(applyDiacriticsPreference(input, preference)).toEqualT(expected)
+  expect(applyDiacriticsPreference(input, preference)).toMatchT(expected)
 })
 
 describe('spell', () => {

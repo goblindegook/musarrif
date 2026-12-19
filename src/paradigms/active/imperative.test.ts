@@ -18,7 +18,7 @@ describe('imperative', () => {
         arbitraryVerb.filter(({ form, root }) => root.length === 3 && form === 4),
         arbitraryPronoun,
         (verb, pronounId) => {
-          expect(['\u0622', '\u0623'].includes(String(conjugateImperative(verb)[pronounId])[0])).toEqualT(true)
+          expect(['\u0622', '\u0623'].includes(String(conjugateImperative(verb)[pronounId][0])[0])).toMatchT(true)
         },
       ),
     )
@@ -29,7 +29,7 @@ describe('imperative', () => {
       fc.property(arbitraryVerb, arbitraryPronoun, (verb, pronounId) => {
         const jussive = conjugatePresentMood(verb, 'jussive')
         const imperative = conjugateImperative(verb)
-        expect(String(imperative[pronounId])).toContain(String(jussive[pronounId]).slice(-1))
+        expect(String(imperative[pronounId][0])).toContain(String(jussive[pronounId][0]).slice(-1))
       }),
     )
   })
@@ -38,14 +38,14 @@ describe('imperative', () => {
     fc.assert(
       fc.property(arbitraryVerb, (verb) => {
         expect(conjugateImperative(verb)).toMatchObjectT({
-          '1s': '',
-          '1p': '',
-          '3ms': '',
-          '3fs': '',
-          '3md': '',
-          '3fd': '',
-          '3mp': '',
-          '3fp': '',
+          '1s': [],
+          '1p': [],
+          '3ms': [],
+          '3fs': [],
+          '3md': [],
+          '3fd': [],
+          '3mp': [],
+          '3fp': [],
         })
       }),
     )

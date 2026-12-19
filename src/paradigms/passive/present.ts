@@ -1,4 +1,5 @@
 import { mapRecord } from '../../primitives/objects'
+import { type HamzaSeating, seatHamzasBeforeLongU, seatHamzasOnAlif } from '../hamza'
 import type { PronounId } from '../pronouns'
 import { isDual, isFemininePlural, isMasculinePlural } from '../pronouns'
 import { derivedRadicals } from '../roots'
@@ -230,6 +231,24 @@ function derivePassivePresentStemFormVII(verb: NonFormIVerb, pronounId: PronounI
   const [c1, c2, c3] = verb.rootTokens
   const prefix = [measureMorpheme(NOON, SUKOON), radicalMorpheme(c1), measureMorpheme(FATHA)]
 
+  if (c2.equals(c3)) {
+    if (isFemininePlural(pronounId))
+      return [
+        ...prefix,
+        radicalMorpheme(c2),
+        measureMorpheme(FATHA),
+        radicalMorpheme(c3),
+        ...MOOD_SUFFIXES[mood][pronounId],
+      ]
+    return [
+      ...prefix,
+      radicalMorpheme(c2),
+      measureMorpheme(SUKOON),
+      radicalMorpheme(c3),
+      ...geminateSuffix(mood, pronounId),
+    ]
+  }
+
   if (!c3.isWeak && c2.isWeak) {
     const longVowel = hasClosedFinalSyllable(mood, pronounId) ? [] : [radicalMorpheme(ALIF)]
     return [...prefix, ...longVowel, radicalMorpheme(c3), ...MOOD_SUFFIXES[mood][pronounId]]
@@ -296,7 +315,7 @@ function derivePassivePresentStemFormIX(verb: NonFormIVerb, pronounId: PronounId
     radicalMorpheme(c2),
     measureMorpheme(FATHA),
     radicalMorpheme(c3),
-    measureMorpheme(SUKOON),
+    measureMorpheme(isFemininePlural(pronounId) ? FATHA : SUKOON),
     radicalMorpheme(c3),
     ...geminateSuffix(mood, pronounId),
   ]
@@ -401,7 +420,7 @@ function derivePassivePresentStemFormIVq(
   mood: Mood,
 ): readonly Morpheme[] {
   const [c1, c2, c3, c4] = verb.rootTokens
-  const geminate = hasClosedFinalSyllable(mood, pronounId)
+  const geminate = isFemininePlural(pronounId)
     ? [measureMorpheme(SUKOON), radicalMorpheme(c4), measureMorpheme(FATHA), radicalMorpheme(c4)]
     : [measureMorpheme(FATHA), radicalMorpheme(c4), measureMorpheme(SHADDA)]
 
@@ -412,7 +431,7 @@ function derivePassivePresentStemFormIVq(
     measureMorpheme(FATHA),
     radicalMorpheme(c3),
     ...geminate,
-    ...MOOD_SUFFIXES[mood][pronounId],
+    ...geminateSuffix(mood, pronounId),
   ]
 }
 
@@ -490,7 +509,7 @@ function derivePassivePresentStem(verb: Verb, pronounId: PronounId, mood: Mood):
   }
 }
 
-export function conjugatePassivePresentMood(verb: Verb, mood: Mood): Record<PronounId, Word> {
+export function conjugatePassivePresentMood(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
   return constrainPassiveConjugation(
     verb,
     mapRecord(
@@ -510,12 +529,34 @@ export function conjugatePassivePresentMood(verb: Verb, mood: Mood): Record<Pron
         '3fp': agreementMorpheme(YEH, DAMMA),
       },
       (prefix, pronounId) => {
+        const toWord = (stem: readonly Morpheme[]): Word =>
+          pronounId === '1s' &&
+          stem.at(0)?.at(0)?.isHamza &&
+          ([4, 8].includes(verb.form) || stem.at(1)?.equals([SUKOON]))
+            ? new Word([prefix, radicalMorpheme(WAW), ...stem.slice(stem.at(1)?.equals([SUKOON]) ? 2 : 1)])
+            : new Word([prefix, ...stem])
+
+        const seatings: readonly HamzaSeating[] = isMasculinePlural(pronounId)
+          ? [seatHamzasBeforeLongU]
+          : mood === 'jussive' && ['1s', '2ms', '3ms', '3fs', '1p'].includes(pronounId)
+            ? [seatHamzasOnAlif]
+            : []
+        const respell = (words: readonly Word[]): readonly Word[] =>
+          words.flatMap((word) => [word, ...seatings.flatMap((seating) => word.respell(seating) ?? [])])
+
         const stem = derivePassivePresentStem(verb, pronounId, mood)
+        const final = stem.at(-1)
 
-        if (pronounId === '1s' && [4, 8].includes(verb.form) && stem.at(0)?.at(0)?.isHamza)
-          return new Word([prefix, radicalMorpheme(WAW), ...stem.slice(stem.at(1)?.equals([SUKOON]) ? 2 : 1)])
+        // A jussive that keeps a fatḥa on a sound final radical is the contracted doubled form (يُمَدَّ);
+        // it also takes kasra (يُمَدِّ) and the written-out feminine plural stem without its ending (يُمْدَدْ).
+        if (mood !== 'jussive' || verb.rootTokens.at(-1)?.isWeak || !final?.equals([FATHA]))
+          return respell([toWord(stem)])
 
-        return new Word([prefix, ...stem])
+        return respell([
+          toWord(stem),
+          toWord(stem.with(-1, final.with(-1, KASRA))),
+          toWord([...derivePassivePresentStem(verb, '3fp', mood).slice(0, -1), agreementMorpheme(SUKOON)]),
+        ])
       },
     ),
   )

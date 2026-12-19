@@ -98,8 +98,7 @@ for (const verb of verbsToTest as DisplayVerb[]) {
       const musarrifForms = conjugate(verb, tense)
 
       for (const pronounId of PRONOUN_IDS) {
-        const musarrifForm = musarrifForms[pronounId]
-        if (!musarrifForm) continue
+        const forms = musarrifForms[pronounId].map(String)
         const tag = buildTag(tense, pronounId)
         if (!tag) continue
         const elixir = elixirForms.get(tag)
@@ -108,8 +107,8 @@ for (const verb of verbsToTest as DisplayVerb[]) {
           continue
         }
 
-        const musarrif = musarrifForm.toString()
-        const result = compareForm(musarrif, elixir)
+        const musarrif = forms.join(' / ')
+        const result = compareForm(forms, elixir)
 
         if (result === 'skip') {
           skipped++
@@ -152,4 +151,4 @@ row('  absent', notFound)
 row('  other-lexeme', differing)
 row('  errors', errors)
 row('cells', `${cells} (matched ${matched}, differing ${mismatches.length}, skipped ${skipped})`)
-row('agreement', `${agreement.toFixed(1)}%`)
+row('agreement', `${agreement.toFixed(2)}%`)

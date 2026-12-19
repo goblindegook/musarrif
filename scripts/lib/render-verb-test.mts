@@ -1,5 +1,5 @@
 import { PRONOUN_IDS } from '../../src/paradigms/pronouns.ts'
-import type { GenerationTool, ParsedParadigms, PronounId, VerbParadigm } from './paradigms.mts'
+import type { GenerationTool, MatcherOptions, ParsedParadigms, PronounId, VerbParadigm } from './paradigms.mts'
 
 const SOURCE_LABEL: Record<GenerationTool, string> = {
   wiktionary: 'Wiktionary',
@@ -27,20 +27,24 @@ function toStringLiteral(value: string): string {
 function formatObject(values: Partial<Record<PronounId, string[]>>): string {
   const lines = PRONOUN_IDS.filter((pronoun) => values[pronoun]?.length).map((pronoun) => {
     const options = values[pronoun] as string[]
-    const rendered =
-      options.length > 1 ? `expect.toBeOneOf([${options.map((value) => `'${value}'`).join(', ')}])` : `'${options[0]}'`
-    return `      '${pronoun}': ${rendered},`
+    return `      '${pronoun}': [${options.map(toStringLiteral).join(', ')}],`
   })
   return ['{', ...lines, '    }'].join('\n')
+}
+
+function formatMatcherOptions(options: MatcherOptions = {}): string {
+  const entries = Object.entries(options).map(([key, value]) => `${key}: ${value}`)
+  return entries.length > 0 ? `, { ${entries.join(', ')} }` : ''
 }
 
 function renderParadigmBody(
   slug: string,
   paradigm: VerbParadigm,
   values: Partial<Record<PronounId, string[]>>,
+  options: string,
 ): string {
   const count = Object.keys(values).length
-  const matcher = count === PRONOUN_IDS.length ? 'toEqualT' : 'toMatchObjectT'
+  const matcher = count === PRONOUN_IDS.length ? 'toMatchT' : 'toMatchObjectT'
 
   const CONJUGATOR: Record<VerbParadigm, string> = {
     'active past': 'conjugatePast(verb)',
@@ -55,7 +59,7 @@ function renderParadigmBody(
   }
 
   const conjugationCall = CONJUGATOR[paradigm].replace('verb', () => `getVerbById(${toStringLiteral(slug)})!`)
-  return `  test('${paradigm}', () => {\n    expect(${conjugationCall}).${matcher}(${formatObject(values)})\n  })`
+  return `  test('${paradigm}', () => {\n    expect(${conjugationCall}).${matcher}(${formatObject(values)}${options})\n  })`
 }
 
 export function renderVerbTestFile(slug: string, parsed: ParsedParadigms, source: GenerationTool): string {
@@ -82,30 +86,31 @@ export function renderVerbTestFile(slug: string, parsed: ParsedParadigms, source
     .filter(Boolean)
     .join('\n')
 
+  const options = formatMatcherOptions(parsed.matcherOptions)
   const tests: string[] = []
 
   for (const paradigm of PARADIGM_ORDER) {
     const values = parsed.paradigms[paradigm]
     if (!values || Object.keys(values).length === 0) continue
-    tests.push(renderParadigmBody(slug, paradigm, values))
+    tests.push(renderParadigmBody(slug, paradigm, values, options))
   }
 
   if (parsed.nominals.activeParticiple) {
     tests.push(
-      `  test('active participle', () => {\n    expect(deriveActiveParticiple(getVerbById(${toStringLiteral(slug)})!)).toEqualT('${parsed.nominals.activeParticiple}')\n  })`,
+      `  test('active participle', () => {\n    expect(deriveActiveParticiple(getVerbById(${toStringLiteral(slug)})!)).toMatchT('${parsed.nominals.activeParticiple}'${options})\n  })`,
     )
   }
 
   if (parsed.nominals.passiveParticiple) {
     tests.push(
-      `  test('passive participle', () => {\n    expect(derivePassiveParticiple(getVerbById(${toStringLiteral(slug)})!)).toEqualT('${parsed.nominals.passiveParticiple}')\n  })`,
+      `  test('passive participle', () => {\n    expect(derivePassiveParticiple(getVerbById(${toStringLiteral(slug)})!)).toMatchT('${parsed.nominals.passiveParticiple}'${options})\n  })`,
     )
   }
 
   if (parsed.nominals.masdar?.length) {
     const masdarList = parsed.nominals.masdar.map((value) => `'${value}'`).join(', ')
     tests.push(
-      `  test('masdar', () => {\n    expect(new Set(deriveMasdar(getVerbById(${toStringLiteral(slug)})!))).toEqualT(new Set([${masdarList}]))\n  })`,
+      `  test('masdar', () => {\n    expect(new Set(deriveMasdar(getVerbById(${toStringLiteral(slug)})!))).toMatchT(new Set([${masdarList}])${options})\n  })`,
     )
   }
 

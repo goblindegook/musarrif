@@ -28,7 +28,7 @@ export const verbTenseExercise = defineExercise(
       tense,
       constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
     )
-    const spokenWord = String(conjugate(verb, tense)[pronoun])
+    const spokenWord = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
     const [word, options] = buildOptions(verb, tense, pronoun, profile)
     const answer = options.indexOf(tense)
@@ -55,7 +55,7 @@ function buildOptions(
   pronoun: PronounId,
   profile: DimensionProfile,
 ): [string, readonly VerbTense[]] {
-  const word = exerciseDiacritics(String(conjugate(verb, tense)[pronoun]))
+  const word = exerciseDiacritics(String(conjugate(verb, tense)[pronoun][0] ?? ''))
 
   const readTenses = readingsOf(word)
     .filter((reading) => reading.pronoun != null)

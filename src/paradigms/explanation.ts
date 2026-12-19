@@ -316,8 +316,8 @@ function formICitation(verb: Verb): FormICitation {
 
   return {
     vowels: verb.vowels,
-    pastForm: String(conjugate(verb, 'active.past')['3ms']),
-    presentForm: String(conjugate(verb, 'active.present.indicative')['3ms']),
+    pastForm: String(conjugate(verb, 'active.past')['3ms'][0]),
+    presentForm: String(conjugate(verb, 'active.present.indicative')['3ms'][0]),
   }
 }
 
@@ -325,7 +325,10 @@ export function resolveVerbExplanationLayers(verb: Verb, tense: VerbTense, prono
   const frozen = isLaysa(verb.root)
 
   return {
-    ...baseLayers(verb, getAvailableParadigms(verb).includes(tense) ? String(conjugate(verb, tense)[pronoun]) : ''),
+    ...baseLayers(
+      verb,
+      getAvailableParadigms(verb).includes(tense) ? String(conjugate(verb, tense)[pronoun][0] ?? '') : '',
+    ),
     ...(frozen ? NO_FORM_I_CITATION : formICitation(verb)),
     category: 'verb',
     tense,
@@ -488,7 +491,7 @@ function resolveAssimilated(verb: Verb, tense: VerbTense): TenseRootInteraction 
 }
 
 function resolveHamzated(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseRootInteraction {
-  const word = conjugate(verb, tense)[pronoun]
+  const word = conjugate(verb, tense)[pronoun][0]
   if (word.includes(ALIF_MADDA)) return 'hamza-madda'
   // كُلْ, خُذْ and مُرْ shed the hamza entirely, leaving no seat to describe.
   return word.some((token) => token.isHamza) ? 'hamza-seat' : 'hamza-elides'

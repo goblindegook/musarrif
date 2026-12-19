@@ -16,7 +16,7 @@ describe('passive present subjunctive', () => {
         ),
         fc.constantFrom(...PRONOUN_IDS.filter((pronounId) => pronounId !== '3ms')),
         (verb, pronounId) => {
-          expect(conjugatePassivePresentMood(verb, 'subjunctive')[pronounId]).toEqualT('')
+          expect(conjugatePassivePresentMood(verb, 'subjunctive')[pronounId]).toMatchT([])
         },
       ),
     )

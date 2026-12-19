@@ -15,7 +15,7 @@ export function passivePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronou
       {
         type: 'tense',
         tense: `passive.present.${mood}` as const,
-        morphemes: allForms[pronounId].morphemes,
+        morphemes: allForms[pronounId][0]?.morphemes ?? [],
       },
     ]
   }
@@ -29,7 +29,7 @@ export function passivePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronou
     {
       type: 'tense',
       tense: 'passive.present.indicative',
-      morphemes: indicativeForms['3ms'].morphemes,
+      morphemes: indicativeForms['3ms'][0]?.morphemes ?? [],
     },
   ]
 
@@ -40,7 +40,7 @@ export function passivePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronou
     {
       type: 'pronoun',
       pronounId,
-      morphemes: indicativeForms[pronounId].morphemes,
+      morphemes: indicativeForms[pronounId][0]?.morphemes ?? [],
     },
   ]
 }

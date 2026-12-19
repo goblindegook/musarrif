@@ -69,7 +69,7 @@ export function ExerciseAnswerArea({ exercise, forceReveal = false, onAnswer, pr
     if (effectiveMode !== 'speech') return
     if (speechState !== 'result' || speechResult !== 'idle') return
     if (!transcript) return
-    if (normalizedCompare(transcript, exercise.options[exercise.answer])) {
+    if (isSpokenAnswer(exercise, transcript)) {
       setSpeechResult('correct')
       onAnswer(exercise.answer, 'correct')
     } else {
@@ -130,8 +130,11 @@ export function ExerciseAnswerArea({ exercise, forceReveal = false, onAnswer, pr
             e.preventDefault()
             if (!isAnswered && hasTypedAnswer) {
               const presented = exercise.options[exercise.answer]
-              const solution = /\p{Mn}/u.test(typedValue) ? (exercise.answerText ?? presented) : presented
-              const result = diffAnswer(typedValue, solution)
+              const solutions = /\p{Mn}/u.test(typedValue) ? (exercise.answerText ?? [presented]) : [presented]
+              // Any correct form is accepted; a wrong answer is shown against the canonical one.
+              const result =
+                solutions.map((solution) => diffAnswer(typedValue, solution)).find((d) => d.outcome === 'correct') ??
+                diffAnswer(typedValue, solutions[0])
               setDiff(result)
               setTypedResult(result.outcome)
               onAnswer(exercise.answer, result.outcome)
@@ -188,11 +191,9 @@ export function ExerciseAnswerArea({ exercise, forceReveal = false, onAnswer, pr
               {speechState === 'listening' && (
                 <SpeechField value={t('exercise.toggle.listening')} readOnly tabIndex={-1} aria-live="assertive" />
               )}
-              {speechState === 'result' &&
-                speechResult === 'idle' &&
-                !normalizedCompare(transcript, exercise.options[exercise.answer]) && (
-                  <SpeechField value={transcript} readOnly tabIndex={-1} data-state="error" dir="rtl" lang="ar" />
-                )}
+              {speechState === 'result' && speechResult === 'idle' && !isSpokenAnswer(exercise, transcript) && (
+                <SpeechField value={transcript} readOnly tabIndex={-1} data-state="error" dir="rtl" lang="ar" />
+              )}
               {speechState === 'error' && (
                 <SpeechField
                   value={
@@ -267,6 +268,12 @@ export function ExerciseAnswerArea({ exercise, forceReveal = false, onAnswer, pr
         </ShortcutButton>
       )}
     </Wrapper>
+  )
+}
+
+function isSpokenAnswer(exercise: Exercise, transcript: string): boolean {
+  return [exercise.options[exercise.answer], ...(exercise.answerText ?? [])].some((answer) =>
+    normalizedCompare(transcript, answer),
   )
 }
 

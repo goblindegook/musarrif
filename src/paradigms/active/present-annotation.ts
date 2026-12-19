@@ -10,14 +10,14 @@ import { conjugatePresentMood } from './present'
 export function activePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronounId: PronounId): DerivationSteps {
   if (mood !== 'indicative') {
     const indicativeAnnotation = activePresentMoodDerivationSteps(verb, 'indicative', pronounId)
-    const moodConjugation = conjugatePresentMood(verb, mood)[pronounId]
+    const moodConjugation = conjugatePresentMood(verb, mood)[pronounId][0]
 
     return [
       ...indicativeAnnotation,
       {
         type: 'tense',
         tense: `active.present.${mood}` as const,
-        morphemes: moodConjugation.morphemes,
+        morphemes: moodConjugation?.morphemes ?? [],
       },
     ]
   }
@@ -33,7 +33,9 @@ export function activePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronoun
     {
       type: 'tense',
       tense: 'active.present.indicative',
-      morphemes: dropped ? [elidedMorpheme(...dropped), ...indicative['3ms'].morphemes] : indicative['3ms'].morphemes,
+      morphemes: dropped
+        ? [elidedMorpheme(...dropped), ...(indicative['3ms'][0]?.morphemes ?? [])]
+        : (indicative['3ms'][0]?.morphemes ?? []),
     },
   ]
 
@@ -44,7 +46,7 @@ export function activePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronoun
     {
       type: 'pronoun',
       pronounId,
-      morphemes: indicative[pronounId].morphemes,
+      morphemes: indicative[pronounId][0]?.morphemes ?? [],
     },
   ]
 }

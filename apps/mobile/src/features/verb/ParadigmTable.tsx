@@ -34,13 +34,17 @@ export function ParadigmTable({
   const theme = useThemeTokens()
   const { t } = getCopy(language)
   const forms = conjugate(verb, tense)
-  const shown = PRONOUN_IDS.filter((pronoun) => String(forms[pronoun] ?? '').length > 0)
+  const shown = PRONOUN_IDS.filter((pronoun) => forms[pronoun].length > 0)
 
   return (
     <View accessibilityLabel={t('verb.table')} accessibilityRole="list">
       {shown.map((pronoun, index) => {
-        const arabic = String(forms[pronoun] ?? '')
+        const [canonical, ...others] = forms[pronoun]
+        const arabic = String(canonical)
         const displayed = applyDiacriticsPreference(arabic, diacriticsPreference)
+        const otherForms = [
+          ...new Set(others.map((word) => applyDiacriticsPreference(String(word), diacriticsPreference))),
+        ].filter((form) => form !== displayed)
         const highlighted = pronoun === highlightedPronoun
         return (
           <Pressable
@@ -78,12 +82,16 @@ export function ParadigmTable({
                 {localizedPronoun(t, pronoun, true)}
               </Text>
             </View>
-            <ArabicText
-              locale="ar"
-              style={{ fontSize: 32, flex: 1, ...(highlighted ? { color: theme.accent } : null) }}
-            >
-              {displayed}
-            </ArabicText>
+            <View style={{ flex: 1 }}>
+              <ArabicText locale="ar" style={{ fontSize: 32, ...(highlighted ? { color: theme.accent } : null) }}>
+                {displayed}
+              </ArabicText>
+              {otherForms.length > 0 && (
+                <ArabicText locale="ar" style={{ fontSize: 17, color: theme.inkMuted }}>
+                  {otherForms.join('، ')}
+                </ArabicText>
+              )}
+            </View>
           </Pressable>
         )
       })}

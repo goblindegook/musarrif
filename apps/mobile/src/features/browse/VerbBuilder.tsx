@@ -151,7 +151,7 @@ export function VerbBuilder({ diacriticsPreference = 'all', language = 'en', onS
     const sample = getVerb('فعل', 1, candidate)
     return {
       candidate,
-      text: `${String(conjugate(sample, 'active.past')['3ms'])} / ${String(conjugate(sample, 'active.present.indicative')['3ms'])}`,
+      text: `${String(conjugate(sample, 'active.past')['3ms'][0])} / ${String(conjugate(sample, 'active.present.indicative')['3ms'][0])}`,
     }
   })
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getVerbById } from '../../../../src/paradigms/verbs'
 import { I18nProvider } from '../hooks/useI18n'
@@ -120,5 +120,19 @@ describe('mood tab keyboard navigation', () => {
     const { onMoodChange } = renderTable({ tense: 'present', mood: 'indicative' })
     fireEvent.keyDown(screen.getByText('Indicative', { selector: 'button' }), { key: 'ArrowLeft' })
     expect(onMoodChange).toHaveBeenCalledWith('jussive')
+  })
+})
+
+describe('other forms of a cell', () => {
+  const jussivePanel = () => within(document.getElementById('conjugation-panel-active.present.jussive')!)
+
+  it('lists the other forms after the canonical form', () => {
+    renderTable({ verb: getVerbById('mdd-1')!, tense: 'present', mood: 'jussive' })
+    expect(jussivePanel().getByText('، يَمُدِّ، يَمْدُدْ')).toBeInTheDocument()
+  })
+
+  it('leaves out forms that read the same as the canonical form without diacritics', () => {
+    renderTable({ verb: getVerbById('mdd-1')!, tense: 'present', mood: 'jussive', diacriticsPreference: 'none' })
+    expect(jussivePanel().getByText('، يمدد')).toBeInTheDocument()
   })
 })

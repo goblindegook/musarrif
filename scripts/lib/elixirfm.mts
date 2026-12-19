@@ -227,9 +227,10 @@ export function isSameLexeme(citation: string, lemma: string): boolean {
   return withoutCaseVowel(citation) === withoutCaseVowel(lemma)
 }
 
-export function compareForm(musarrif: string, elixir: string | undefined): 'match' | 'mismatch' | 'skip' {
-  if (!musarrif || !elixir) return 'skip'
-  return normalizeArabic(musarrif) === normalizeArabic(elixir) ? 'match' : 'mismatch'
+// A cell agrees when ElixirFM writes any of its forms (D8).
+export function compareForm(musarrif: readonly string[], elixir: string | undefined): 'match' | 'mismatch' | 'skip' {
+  if (musarrif.length === 0 || !elixir) return 'skip'
+  return musarrif.some((form) => normalizeArabic(form) === normalizeArabic(elixir)) ? 'match' : 'mismatch'
 }
 
 async function resolve(
@@ -277,7 +278,7 @@ function stemVowelOf(form: string): string | undefined {
 export function isSameVowelPattern(verb: DisplayVerb, elixirForms: Map<string, string>): boolean {
   if (!isTriliteralFormIDisplayVerb(verb)) return true
   return (['active.past', 'active.present.indicative'] as const).every((tense) => {
-    const musarrif = conjugate(verb, tense)['1s']?.toString()
+    const musarrif = conjugate(verb, tense)['1s'][0]?.toString()
     const elixir = elixirForms.get(toTag(tense.replaceAll('.', ' ') as VerbParadigm, '1s') as string)
     return !musarrif || !elixir || stemVowelOf(musarrif) === stemVowelOf(elixir)
   })
@@ -343,7 +344,8 @@ function buildParsedParadigms(rawForms: Map<string, string>, nominals: NominalSe
     if (cell) addConjugation(paradigms, cell.paradigm, cell.pronounId, value)
   }
 
-  return { nominals, paradigms }
+  // ElixirFM writes no sukūn.
+  return { nominals, paradigms, matcherOptions: { ignoreSukuns: true } }
 }
 
 export interface LexiconEntry {

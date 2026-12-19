@@ -24,7 +24,7 @@ export const verbParticipleExercise = defineExercise(
       spokenWord: verb.lemma,
       options,
       answer: options.indexOf(answer),
-      answerText: kind === 'active' ? active : passive,
+      answerText: [kind === 'active' ? active : passive],
       card: { root: verb.root, form: verb.form },
       explanation: resolveNominalExplanationLayers(
         verb,

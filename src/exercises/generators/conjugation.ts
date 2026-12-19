@@ -46,7 +46,7 @@ function easyCandidates(
         const table = conjugate(v, t)
         return distractorPronouns(t, { ...profile, tenses: tensesLevel, pronouns: pronounsLevel })
           .filter((p) => p !== targetPronoun)
-          .map((p) => String(table[p]))
+          .map((p) => String(table[p][0] ?? ''))
       }),
   )
 }
@@ -65,18 +65,18 @@ function mediumCandidates(
         const table = conjugate(verb, t)
         return distractorPronouns(t, profile)
           .filter((p) => p !== targetPronoun)
-          .map((p) => String(table[p]))
+          .map((p) => String(table[p][0] ?? ''))
       }),
     ...siblings.flatMap((sibling) => {
       const table = conjugate(sibling, targetTense)
       return distractorPronouns(targetTense, profile)
         .filter((p) => p !== targetPronoun)
-        .map((p) => String(table[p]))
+        .map((p) => String(table[p][0] ?? ''))
     }),
     ...siblings.flatMap((sibling) =>
       tensePool(profile.tenses)
         .filter((t) => t !== targetTense)
-        .map((t) => String(conjugate(sibling, t)[targetPronoun])),
+        .map((t) => String(conjugate(sibling, t)[targetPronoun][0] ?? '')),
     ),
   ]
 }
@@ -91,11 +91,11 @@ function hardCandidates(
   return [
     ...distractorPronouns(targetTense, profile)
       .filter((p) => p !== targetPronoun)
-      .map((p) => String(table[p])),
+      .map((p) => String(table[p][0] ?? '')),
     ...tensePool(profile.tenses)
       .filter((t) => t !== targetTense)
-      .map((t) => String(conjugate(verb, t)[targetPronoun])),
-    ...buildSiblings(verb).map((sibling) => String(conjugate(sibling, targetTense)[targetPronoun])),
+      .map((t) => String(conjugate(verb, t)[targetPronoun][0] ?? '')),
+    ...buildSiblings(verb).map((sibling) => String(conjugate(sibling, targetTense)[targetPronoun][0] ?? '')),
   ]
 }
 
@@ -111,8 +111,8 @@ export const conjugationExercise = defineExercise(
       tense,
       constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
     )
-    const answerText = String(conjugate(verb, tense)[pronoun])
-    const answer = exerciseDiacritics(answerText)
+    const answerText = conjugate(verb, tense)[pronoun].map(String)
+    const answer = exerciseDiacritics(answerText[0] ?? '')
 
     const raw =
       profile.pronouns >= 2 && profile.tenses >= 2

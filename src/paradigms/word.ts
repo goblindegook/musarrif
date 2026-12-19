@@ -1,4 +1,4 @@
-import { seatHamzas } from './hamza'
+import { type HamzaSeating, seatHamzas } from './hamza'
 import { ALIF, ALIF_HAMZA, ALIF_MADDA, DAMMA, FATHA, KASRA, SHADDA, SUKOON, type Token } from './tokens'
 
 export type MorphemeRole = 'radical' | 'measure' | 'agreement' | 'particle' | 'elided'
@@ -62,8 +62,14 @@ export class Morpheme {
 export class Word {
   readonly morphemes: readonly Morpheme[]
 
-  constructor(raw: readonly Morpheme[]) {
-    this.morphemes = maddaPass(hamzaPass(shaddaPass(raw)))
+  constructor(raw: readonly Morpheme[], seat: HamzaSeating = seatHamzas) {
+    this.morphemes = maddaPass(hamzaPass(shaddaPass(raw), seat))
+  }
+
+  // This word with another hamza seating, or undefined when that seating spells it the same.
+  respell(seat: HamzaSeating): Word | undefined {
+    const respelled = new Word(this.morphemes, seat)
+    return String(respelled) === String(this) ? undefined : respelled
   }
 
   toString(): string {
@@ -93,8 +99,8 @@ function stringify(tokens: readonly unknown[]): string {
   return tokens.map(String).join('').normalize('NFC')
 }
 
-function hamzaPass(morphemes: readonly Morpheme[]): readonly Morpheme[] {
-  const seatedTokens = seatHamzas(morphemes.filter((m) => m.role !== 'elided').flatMap((m) => m.tokens))
+function hamzaPass(morphemes: readonly Morpheme[], seat: HamzaSeating): readonly Morpheme[] {
+  const seatedTokens = seat(morphemes.filter((m) => m.role !== 'elided').flatMap((m) => m.tokens))
   let offset = 0
   return morphemes.map((m) => {
     if (m.role === 'elided') return m

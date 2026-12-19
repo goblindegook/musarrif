@@ -167,7 +167,7 @@ function buildDisplayVerb<T extends Verb>(verb: T, synthetic?: true): VerbBase<T
     ...verb,
     id: isFormIVerbInput(verb) ? formIVerbId(rootId, verb.vowels) : `${rootId}-${verb.form}`,
     get lemma() {
-      lemma ??= String(conjugatePast(verb)['3ms'])
+      lemma ??= String(conjugatePast(verb)['3ms'][0])
       return lemma
     },
     rootId,

@@ -10,7 +10,7 @@ export function passiveFutureDerivationSteps(verb: Verb, pronounId: PronounId): 
     {
       type: 'tense',
       tense: 'passive.future',
-      morphemes: conjugatePassiveFuture(verb)[pronounId].morphemes,
+      morphemes: conjugatePassiveFuture(verb)[pronounId][0]?.morphemes ?? [],
     },
   ]
 }

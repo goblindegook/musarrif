@@ -1,4 +1,5 @@
 import { mapRecord } from '../../primitives/objects'
+import { seatHamzasBeforeLongU } from '../hamza'
 import type { PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import {
@@ -39,7 +40,7 @@ function endsInStrongRadical(last?: Morpheme): boolean {
   return last?.role === 'radical' && last.some((t) => !t.isWeak)
 }
 
-function toConjugation({ stem, suffix = [], suffix3sd = [] }: PassivePastParams): Record<PronounId, Word> {
+function toConjugation({ stem, suffix = [], suffix3sd = [] }: PassivePastParams): Record<PronounId, readonly Word[]> {
   const consonantStem = [...stem, ...suffix]
   const vowelStem = [...stem, ...suffix3sd]
   const agreement = endsInStrongRadical(consonantStem.at(-1)) ? [SUKOON] : []
@@ -60,7 +61,11 @@ function toConjugation({ stem, suffix = [], suffix3sd = [] }: PassivePastParams)
       '3mp': [...deriveMasculinePluralStem(vowelStem), agreementMorpheme(WAW, ALIF)],
       '3fp': [...consonantStem, agreementMorpheme(...agreement, NOON, FATHA)],
     },
-    (morphemes) => new Word(morphemes),
+    (morphemes, pronounId) => {
+      const word = new Word(morphemes)
+      const respelled = pronounId === '3mp' ? word.respell(seatHamzasBeforeLongU) : undefined
+      return respelled ? [word, respelled] : [word]
+    },
   )
 }
 
@@ -231,6 +236,18 @@ function derivePassivePastFormVI(verb: NonFormIVerb): PassivePastParams {
 
 function derivePassivePastFormVII(verb: NonFormIVerb): PassivePastParams {
   const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+
+  if (c2.equals(c3))
+    return {
+      stem: [
+        measureMorpheme(ALIF, DAMMA, NOON, SUKOON),
+        radicalMorpheme(c1),
+        measureMorpheme(DAMMA),
+        radicalMorpheme(c2),
+      ],
+      suffix: [measureMorpheme(KASRA), radicalMorpheme(c3)],
+      suffix3sd: [measureMorpheme(SUKOON), radicalMorpheme(c3), measureMorpheme(FATHA)],
+    }
 
   if (c2.isWeak && !c3.isWeak)
     return {
@@ -493,6 +510,6 @@ function derivePassivePastForms(verb: Verb): PassivePastParams {
   }
 }
 
-export function conjugatePassivePast(verb: Verb): Record<PronounId, Word> {
+export function conjugatePassivePast(verb: Verb): Record<PronounId, readonly Word[]> {
   return constrainPassiveConjugation(verb, toConjugation(derivePassivePastForms(verb)))
 }

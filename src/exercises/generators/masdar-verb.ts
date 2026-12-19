@@ -28,7 +28,7 @@ export const masdarVerbExercise = defineExercise(
       spokenWord: String(masdar),
       options,
       answer,
-      answerText: String(verb.lemma),
+      answerText: [String(verb.lemma)],
       card: { root: verb.root, form: verb.form },
       explanation,
       inputModes: ['multiple-choice', 'keyboard', 'speech'],
