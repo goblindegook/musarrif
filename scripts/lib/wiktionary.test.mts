@@ -518,6 +518,51 @@ ${formIVCaption}
     expect(parsed.paradigms['active present indicative']?.['3ms']).toEqual([present])
   })
 
+  test.each([
+    { vowels: 'i-a', past: 'أَهِلَ', present: 'يَأْهَلُ' },
+    { vowels: 'a-a', past: 'أَهَلَ', present: 'يَأْهَلُ' },
+  ] as const)('reads $vowels from a caption listing several perfect vowels', async ({ vowels, past, present }) => {
+    const html = `
+<div class="mw-heading mw-heading2"><h2 id="Arabic">Arabic</h2></div>
+<div class="mw-heading mw-heading5"><h5 id="Conjugation">Conjugation</h5></div>
+<div class="inflection-table-wrapper" data-toggle-category="conjugation">
+<table class="inflection-table">
+<caption class="inflection-table-title">Conjugation of <i class="Arab mention" lang="ar"><strong>أَهِلَ</strong></i>, <i class="Arab mention" lang="ar"><strong>أَهَلَ</strong></i> (I, sound, i/a ~ a, full passive)</caption>
+<tbody>
+<tr><th colspan="12" class="outer">active voice</th></tr>
+<tr>
+<th rowspan="2">past (perfect) indicative</th>
+<th class="secondary">m</th>
+<td rowspan="2"><span class="Arab">أَهِلْتُ</span>, <span class="Arab">أَهَلْتُ</span></td>
+<td><span class="Arab">أَهِلْتَ</span>, <span class="Arab">أَهَلْتَ</span></td>
+<td><span class="Arab">أَهِلَ</span>, <span class="Arab">أَهَلَ</span></td>
+</tr>
+<tr>
+<th rowspan="2">non-past (imperfect) indicative</th>
+<th class="secondary">m</th>
+<td rowspan="2"><span class="Arab">آهَلُ</span></td>
+<td><span class="Arab">تَأْهَلُ</span></td>
+<td><span class="Arab">يَأْهَلُ</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+`
+
+    server.use(
+      http.get('https://en.wiktionary.org/wiki/:title', () => {
+        return new HttpResponse(html, {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+          status: 200,
+        })
+      }),
+    )
+
+    const parsed = await fetchParadigms(getVerb('ءهل', 1, vowels))
+    expect(parsed.paradigms['active past']?.['3ms']).toEqual([past])
+    expect(parsed.paradigms['active present indicative']?.['3ms']).toEqual([present])
+  })
+
   test('captures multiple alternative forms in a single cell as an array', async () => {
     const html = `
 <div class="mw-heading mw-heading2"><h2 id="Arabic">Arabic</h2></div>

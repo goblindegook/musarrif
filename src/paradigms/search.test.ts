@@ -152,7 +152,7 @@ describe('search', () => {
   })
 
   test.each([
-    ['يعير', ['Ewr-4', 'Eyr-2', 'Eyr-1']],
+    ['يعير', ['Ewr-4', 'Eyr-1', 'Eyr-2']],
     ['يَعِيرُ', ['Eyr-1']],
     ['يُعِيرُ', ['Ewr-4']],
   ])('narrows the verbs of "%s" by the diacritics typed', (query, expectedIds) => {

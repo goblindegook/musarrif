@@ -133,7 +133,8 @@ function addConjugationCell(bucket: Partial<Record<PronounId, string[]>>, values
 
 function extractParadigms(
   table: HTMLTableElement,
-  variant: Variant,
+  pastVariant: Variant,
+  presentVariant: Variant,
 ): Partial<Record<VerbParadigm, Partial<Record<PronounId, string[]>>>> {
   const paradigms: Partial<Record<VerbParadigm, Partial<Record<PronounId, string[]>>>> = {}
   let voice: 'active' | 'passive' | undefined
@@ -157,10 +158,15 @@ function extractParadigms(
     const bucket = paradigms[paradigm] ?? {}
     paradigms[paradigm] = bucket
 
-    // Only the active non-past and the imperative carry the imperfect vowel.
-    const varies = paradigm.startsWith('active present') || paradigm === 'active imperative'
+    // Only the active past carries the perfect vowel, and only the active non-past and the imperative the imperfect one.
+    const variant =
+      paradigm === 'active past'
+        ? pastVariant
+        : paradigm.startsWith('active present') || paradigm === 'active imperative'
+          ? presentVariant
+          : undefined
     const read = (cell: Element) =>
-      varies ? pickVariant(extractArabicStrings(cell), variant) : extractArabicStrings(cell)
+      variant ? pickVariant(extractArabicStrings(cell), variant) : extractArabicStrings(cell)
     const masculineCells = Array.from(row.querySelectorAll('td')).map(read)
     addConjugationCell(bucket, masculineCells[0] ?? [], '1s')
     addConjugationCell(bucket, masculineCells[1] ?? [], '2ms')
@@ -207,16 +213,16 @@ function readCaptionForm(table: HTMLTableElement): string | undefined {
 }
 
 interface CaptionVowels {
-  past: string
+  pasts: string[]
   presents: string[]
 }
 
 // "a ~ u/i" is one table for several imperfect vowels: each non-past cell then lists one form per
-// vowel, in caption order (أَكْفُرُ, أَكْفِرُ).
+// vowel, in caption order (أَكْفُرُ, أَكْفِرُ). "i/a ~ a" does the same for the perfect (أَهِلَ, أَهَلَ).
 function readCaptionVowels(table: HTMLTableElement): CaptionVowels | undefined {
   const caption = normalizeWhitespace(table.querySelector('caption')?.textContent ?? '')
-  const match = caption.match(/\b([aiu]) ~ ([aiu](?:\/[aiu])*)\b/)
-  return match ? { past: match[1], presents: match[2].split('/') } : undefined
+  const match = caption.match(/\b([aiu](?:\/[aiu])*) ~ ([aiu](?:\/[aiu])*)\b/)
+  return match ? { pasts: match[1].split('/'), presents: match[2].split('/') } : undefined
 }
 
 interface Variant {
@@ -324,16 +330,14 @@ function parseConjugationTable(
     ? lemmaMatches.filter((table) => readCaptionForm(table) === expectedForm)
     : lemmaMatches
   const [past, present] = vowels?.split('-') ?? []
-  const presentIndex = (table: HTMLTableElement) => {
-    const caption = readCaptionVowels(table)
-    return caption && caption.past === past ? caption.presents.indexOf(present) : -1
-  }
-  // A table naming the vowel first beats one that lists it as a variant.
+  const pastIndex = (table: HTMLTableElement) => readCaptionVowels(table)?.pasts.indexOf(past) ?? -1
+  const presentIndex = (table: HTMLTableElement) => readCaptionVowels(table)?.presents.indexOf(present) ?? -1
+  // A table naming the vowels first beats one that lists them as variants.
   const vowelMatches =
     vowels && formMatches.some((table) => readCaptionVowels(table))
       ? formMatches
-          .filter((table) => presentIndex(table) >= 0)
-          .toSorted((left, right) => presentIndex(left) - presentIndex(right))
+          .filter((table) => pastIndex(table) >= 0 && presentIndex(table) >= 0)
+          .toSorted((left, right) => pastIndex(left) + presentIndex(left) - (pastIndex(right) + presentIndex(right)))
       : formMatches
   const matchingTable = vowelMatches[0]
   const table = matchingTable ?? tablesToSearch[0]
@@ -345,10 +349,11 @@ function parseConjugationTable(
   }
 
   return {
-    paradigms: extractParadigms(table, {
-      index: presentIndex(table),
-      count: readCaptionVowels(table)?.presents.length ?? 1,
-    }),
+    paradigms: extractParadigms(
+      table,
+      { index: pastIndex(table), count: readCaptionVowels(table)?.pasts.length ?? 1 },
+      { index: presentIndex(table), count: readCaptionVowels(table)?.presents.length ?? 1 },
+    ),
     nominals: extractNominals(table),
     prepositions: readPrepositions(table, arabicSection),
   }

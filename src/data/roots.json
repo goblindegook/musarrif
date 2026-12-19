@@ -1780,6 +1780,21 @@
   },
   {
     "root": "'hl",
+    "form": 1,
+    "vowels": "a-u",
+    "masdars": ["fu3ool"],
+    "passive": "none"
+  },
+  {
+    "root": "'hl",
+    "form": 1,
+    "vowels": "i-a",
+    "masdars": ["fa3al"],
+    "lexicalActiveParticiple": ">ahil",
+    "prepositions": ["bi"]
+  },
+  {
+    "root": "'hl",
     "form": 2
   },
   {
@@ -14863,6 +14878,12 @@
     "root": "hms",
     "form": 6,
     "passive": "none"
+  },
+  {
+    "root": "hn'",
+    "form": 1,
+    "vowels": "a-a",
+    "masdars": ["fa3l", "fi3l", "fa3aal"]
   },
   {
     "root": "hn'",
@@ -31050,6 +31071,13 @@
     "form": 1,
     "vowels": "i-a",
     "masdars": ["fu3l", "fa3l", "fu3ool", "fu3oola"]
+  },
+  {
+    "root": "ybs",
+    "form": 1,
+    "vowels": "i-i",
+    "masdars": ["fu3l", "fa3l", "fu3oola", "fu3ool"],
+    "passive": "impersonal"
   },
   {
     "root": "ybs",
