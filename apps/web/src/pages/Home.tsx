@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import * as v from 'valibot'
 import { localizedRootShape, localizedSortOrder } from '../../../../src/localization'
 import type { Reading } from '../../../../src/paradigms/analyser'
-import { analyzeRoot, type RootShape } from '../../../../src/paradigms/roots'
+import type { RootShape } from '../../../../src/paradigms/roots'
 import {
   type DisplayVerb,
   FORMS,
@@ -138,8 +138,7 @@ function matchesVerbFilters(
   if (group === 'kana' && !KWN_SISTERS_IDS.has(verb.id)) return false
   if (group === 'zanna' && !ZNN_SISTERS_IDS.has(verb.id)) return false
   if (root.length === 0) return true
-  const { type } = analyzeRoot(verb.rootTokens)
-  return root.every((shape) => type.includes(shape))
+  return root.every((shape) => verb.rootAnalysis.type.includes(shape))
 }
 
 function filterVerbs({ filters, sort }: Query, favouriteVerbIds: ReadonlySet<string>): DisplayVerb[] {

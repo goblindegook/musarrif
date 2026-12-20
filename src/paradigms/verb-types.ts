@@ -1,4 +1,5 @@
 import type { FormIPattern } from './form-i-vowels'
+import type { RootAnalysis } from './roots'
 import type { Token } from './tokens'
 
 export const FORMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
@@ -79,6 +80,7 @@ export type Preposition =
 interface VerbProps<Root extends TriliteralRoot | QuadriliteralRoot, Tokens extends RootTokens, Form extends number> {
   root: Root
   rootTokens: Tokens
+  rootAnalysis: RootAnalysis
   form: Form
   passive?: Passive
   hamzaElision?: boolean

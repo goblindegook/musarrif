@@ -13,11 +13,20 @@ import {
   ZNN_SISTERS_IDS,
 } from './verbs'
 
+test('forms of the same root share its tokens and structural analysis', () => {
+  const first = getVerb('زوج', 2)
+  const eighth = getVerb('زوج', 8)
+  expect(eighth.rootAnalysis.type).toContain('hollow')
+  expect(eighth.rootAnalysis).toBe(first.rootAnalysis)
+  expect(eighth.rootTokens).toBe(first.rootTokens)
+})
+
 describe('getVerbById', () => {
   test('returns corpus verbs without marking them synthetic', () => {
     expect(getVerbById('ktb-1')).toEqual({
       root: 'كتب',
       rootTokens: tokenize('كتب'),
+      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       form: 1,
       vowels: 'a-u',
       retainsInitialWaw: undefined,
@@ -42,6 +51,7 @@ describe('getVerbById', () => {
       root: 'ضفز',
       rootId: 'Dfz',
       rootTokens: tokenize('ضفز'),
+      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       passive: undefined,
       synthetic: true,
       valency: undefined,
@@ -57,6 +67,7 @@ describe('getVerbById', () => {
       root: 'ضفز',
       rootId: 'Dfz',
       rootTokens: tokenize('ضفز'),
+      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       synthetic: true,
     })
   })
@@ -76,6 +87,7 @@ describe('getVerbById', () => {
       root: 'ضفز',
       rootId: 'Dfz',
       rootTokens: tokenize('ضفز'),
+      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       synthetic: true,
     })
   })
@@ -447,6 +459,7 @@ describe('Form I roots with more than one vowel pattern', () => {
       root: 'ضفز',
       rootId: 'Dfz',
       rootTokens: tokenize('ضفز'),
+      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       vowels: 'a-a',
       synthetic: true,
     })

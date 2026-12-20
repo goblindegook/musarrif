@@ -1,9 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
-import type { Token } from '../../../../src/paradigms/tokens'
-import { tokenize } from '../../../../src/paradigms/tokens'
-import { toTriliteralRoot } from '../../../../src/paradigms/verbs'
+import { getVerb } from '../../../../src/paradigms/verbs'
 import { renderWithProviders } from '../test/fixtures'
 import { ConjugateBox } from './ConjugateBox'
 
@@ -149,20 +147,7 @@ describe('ConjugateBox', () => {
   })
 
   test('pre-populates letters and form from selectedVerb', () => {
-    renderWithProviders(
-      <ConjugateBox
-        onSelect={noop}
-        selectedVerb={{
-          id: 'ktb-2',
-          root: toTriliteralRoot('كتب'),
-          rootTokens: tokenize('كتب') as [Token, Token, Token],
-          form: 2,
-          lemma: 'كَتَّبَ',
-          rootId: 'ktb',
-          valency: [],
-        }}
-      />,
-    )
+    renderWithProviders(<ConjugateBox onSelect={noop} selectedVerb={getVerb('كتب', 2)} />)
 
     expect(screen.getByLabelText('Initial root', { selector: 'input' })).toHaveValue('ك')
     expect(screen.getByLabelText('Medial root', { selector: 'input' })).toHaveValue('ت')

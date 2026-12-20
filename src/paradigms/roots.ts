@@ -5,10 +5,10 @@ export type RootAnalysisType = readonly RootShape[]
 export type WeakLetter = 'waw' | 'yaa'
 
 export interface RootAnalysis {
-  type: RootAnalysisType
-  weakLetter?: WeakLetter
-  weakPositions: number[]
-  hamzaPositions: number[]
+  readonly type: RootAnalysisType
+  readonly weakLetter?: WeakLetter
+  readonly weakPositions: readonly number[]
+  readonly hamzaPositions: readonly number[]
 }
 
 export function analyzeRoot(root: readonly Token[]): RootAnalysis {

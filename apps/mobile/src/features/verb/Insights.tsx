@@ -21,10 +21,9 @@ import {
 import { deriveMasdar } from '../../../../../src/paradigms/nominal/masdar'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../../../src/paradigms/nominal/participle'
 import type { PronounId } from '../../../../../src/paradigms/pronouns'
-import { analyzeRoot } from '../../../../../src/paradigms/roots'
 import type { VerbTense } from '../../../../../src/paradigms/tense'
 import type { DiacriticsPreference } from '../../../../../src/paradigms/tokens'
-import { applyDiacriticsPreference, tokenize } from '../../../../../src/paradigms/tokens'
+import { applyDiacriticsPreference } from '../../../../../src/paradigms/tokens'
 import type { DisplayVerb } from '../../../../../src/paradigms/verb-types'
 import {
   findVerbsByRoot,
@@ -246,7 +245,6 @@ export function Insights({
         : nominal === 'passiveParticiple'
           ? [derivePassiveParticiple(verb)]
           : []
-  const rootAnalysis = subject === 'root' ? analyzeRoot(tokenize(verb.root)) : undefined
   const rootGloss = subject === 'root' ? gloss(verb.rootId) : undefined
   const relatedVerbs = subject === 'root' ? findVerbsByRoot(verb.root).toSorted((a, b) => a.form - b.form) : []
   const formLayers = subject === 'form' ? resolveVerbExplanationLayers(verb, 'active.past', '3ms') : undefined
@@ -311,7 +309,7 @@ export function Insights({
     <>
       {wordSection}
 
-      {subject === 'root' && rootAnalysis && (
+      {subject === 'root' && (
         <>
           <Section>
             <View style={{ alignItems: 'center', gap: 12 }}>
@@ -330,10 +328,10 @@ export function Insights({
                     >
                       {letter}
                     </ArabicText>
-                    {rootAnalysis.weakPositions.includes(index) && (
+                    {verb.rootAnalysis.weakPositions.includes(index) && (
                       <Text style={{ color: theme.accent, fontSize: 11 }}>{t('rootInfo.annotation.weak')}</Text>
                     )}
-                    {rootAnalysis.hamzaPositions.includes(index) && (
+                    {verb.rootAnalysis.hamzaPositions.includes(index) && (
                       <Text style={{ color: theme.accent, fontSize: 11 }}>{t('rootInfo.annotation.hamzated')}</Text>
                     )}
                   </View>
@@ -343,9 +341,9 @@ export function Insights({
           </Section>
           <Section>
             <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
-              {formattedInline(localizedRootDescription(t, rootAnalysis), diacriticsPreference)}
+              {formattedInline(localizedRootDescription(t, verb.rootAnalysis), diacriticsPreference)}
             </Text>
-            {rootAnalysis.type.includes('biliteral') && (
+            {verb.rootAnalysis.type.includes('biliteral') && (
               <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
                 {t('rootInfo.biliteral.description')}
               </Text>

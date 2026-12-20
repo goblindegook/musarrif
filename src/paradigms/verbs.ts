@@ -1,9 +1,11 @@
 import { transliterate, transliterateReverse } from '@pacote/buckwalter'
+import { memoize } from '@pacote/memoize'
 import rawVerbs from '../data/roots.json'
 import verbFrequency from '../data/verb-frequency.json'
 import { clamp, parseInteger, toRoman } from '../primitives/numbers'
 import { conjugatePast } from './active/past'
 import type { FormIPattern } from './form-i-vowels'
+import { analyzeRoot } from './roots'
 import { ALL_TENSES, type VerbParadigm } from './tense'
 import { tokenize } from './tokens'
 import type {
@@ -100,6 +102,15 @@ function tokenizeRoot(root: string): RootTokens {
   throw new Error(`Unsupported root length ${rootTokens.length} for ${root}`)
 }
 
+const rootData = memoize(
+  (root: string) => root,
+  (root: string) => {
+    const rootTokens = tokenizeRoot(root)
+    return { rootTokens, rootAnalysis: analyzeRoot(rootTokens) }
+  },
+  { capacity: 10000 },
+)
+
 function isTriliteralRoot(root: string): root is TriliteralRoot {
   return root.length === 3
 }
@@ -168,7 +179,7 @@ function buildDisplayVerb<T extends Verb>(verb: T, synthetic?: true): VerbBase<T
 
 function parseRawVerb(raw: RawVerb): DisplayVerb {
   const root = transliterateReverse(raw.root)
-  const rootTokens = tokenizeRoot(root)
+  const { rootTokens, rootAnalysis } = rootData(root)
 
   if (rootTokens.length === 4) {
     if (!QUADRILITERAL_FORMS.includes(raw.form as QuadriliteralForm))
@@ -178,6 +189,7 @@ function parseRawVerb(raw: RawVerb): DisplayVerb {
       ...raw,
       root: toQuadriliteralRoot(root),
       rootTokens,
+      rootAnalysis,
       form: raw.form as QuadriliteralForm,
       valency: raw.valency ?? [],
     })
@@ -188,6 +200,7 @@ function parseRawVerb(raw: RawVerb): DisplayVerb {
       ...raw,
       root: toTriliteralRoot(root),
       rootTokens,
+      rootAnalysis,
       form: 1,
       vowels: raw.vowels ?? 'a-a',
       valency: raw.valency ?? [],
@@ -198,6 +211,7 @@ function parseRawVerb(raw: RawVerb): DisplayVerb {
     ...raw,
     root: toTriliteralRoot(root),
     rootTokens,
+    rootAnalysis,
     form: raw.form as Exclude<TriliteralForm, 1>,
     valency: raw.valency ?? [],
   })
@@ -231,7 +245,7 @@ export function getVerbById(id: string): DisplayVerb | undefined {
   const [rootId, formText, ...patternParts] = id.split('-')
   const root = transliterateReverse(rootId.length < 3 ? 'Srf' : rootId)
   try {
-    tokenizeRoot(root)
+    rootData(root)
   } catch {
     return undefined
   }
@@ -279,13 +293,14 @@ function synthesizeVerb<Root extends string, Form extends AllowedFormForRoot<Roo
   form: Form,
   vowels?: FormIPattern,
 ): DisplayVerb {
-  const rootTokens = tokenizeRoot(root)
+  const { rootTokens, rootAnalysis } = rootData(root)
 
   if (rootTokens.length === 4) {
     return buildDisplayVerb(
       {
         root: toQuadriliteralRoot(root),
         rootTokens,
+        rootAnalysis,
         form: clamp(form, 1, 4) as QuadriliteralForm,
       },
       true,
@@ -296,8 +311,8 @@ function synthesizeVerb<Root extends string, Form extends AllowedFormForRoot<Roo
   const passive = [7, 9].includes(form) ? 'impersonal' : undefined
   return buildDisplayVerb(
     form === 1
-      ? { root: toTriliteralRoot(root), rootTokens, form, vowels: vowels ?? 'a-a', passive }
-      : { root: toTriliteralRoot(root), rootTokens, form, passive },
+      ? { root: toTriliteralRoot(root), rootTokens, rootAnalysis, form, vowels: vowels ?? 'a-a', passive }
+      : { root: toTriliteralRoot(root), rootTokens, rootAnalysis, form, passive },
     true,
   )
 }

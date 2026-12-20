@@ -3,15 +3,8 @@ import { derivationSteps } from './annotation'
 import { conjugate } from './conjugation'
 import { type FormIPattern, isFormIPresentVowel } from './form-i-vowels'
 import { deriveMasdar } from './nominal/masdar'
-import { isDual, isFemininePlural, type PronounId } from './pronouns'
-import {
-  analyzeRoot,
-  type RootAnalysis,
-  type RootAnalysisType,
-  type RootShape,
-  rootShapes,
-  type WeakLetter,
-} from './roots'
+import { isDual, isFemininePlural, isMasculinePlural, type PronounId } from './pronouns'
+import { type RootAnalysis, type RootAnalysisType, type RootShape, rootShapes, type WeakLetter } from './roots'
 import type { VerbTense } from './tense'
 import {
   ALIF,
@@ -174,14 +167,16 @@ export type Paragraphs = readonly Paragraph[]
 // The past-tense pronouns whose ending starts with a vowel, so nothing forces the stem to break up.
 const VOWEL_SUFFIX_PAST_PRONOUNS: readonly PronounId[] = ['3ms', '3fs', '3md', '3fd', '3mp']
 
-// The present-tense pronouns whose ending starts with a vowel, which protects the stem from apocope.
-const VOWEL_SUFFIX_PRESENT_PRONOUNS: readonly PronounId[] = ['2fs', '2d', '2mp', '3md', '3fd', '3mp']
+function hasVowelInitialPresentEnding(pronoun: PronounId): boolean {
+  return pronoun === '2fs' || isDual(pronoun) || isMasculinePlural(pronoun)
+}
+
+function isBarePresent(pronoun: PronounId): boolean {
+  return !hasVowelInitialPresentEnding(pronoun) && !isFemininePlural(pronoun)
+}
 
 // The pronouns whose personal ending begins with nūn: ـْنَ for the feminine plural, ـْنَا for 1p.
 const NUN_INITIAL_ENDING_PRONOUNS: readonly PronounId[] = ['1p', '2fp', '3fp']
-
-// The present-tense pronouns that carry no personal ending at all, leaving the stem's final vowel bare.
-const BARE_PRESENT_PRONOUNS: readonly PronounId[] = ['1s', '1p', '2ms', '3ms', '3fs']
 
 // The moods that drop the stem's final vowel when no vowel-initial ending follows.
 const APOCOPATING_TENSES: readonly VerbTense[] = [
@@ -201,7 +196,6 @@ const DOUBLED_NEUTRAL_FORMS: readonly TriliteralForm[] = [2, 5]
 // Forms IV and X always give ī (يُقِيمُ, يَسْتَقِيمُ) and Forms VII and VIII always give ā
 // (يَنْقَامُ, يَخْتَارُ), waw or yaa alike.
 const HOLLOW_PRESENT_II_FORMS: readonly TriliteralForm[] = [4, 10]
-const HOLLOW_PRESENT_AA_FORMS: readonly TriliteralForm[] = [7, 8]
 
 // deriveParticiple: Forms IV and X spell the weak middle radical ي in the active participle and ا
 // in the passive one (مُقِيم / مُقَام); Forms VII and VIII always spell it ا regardless of voice
@@ -281,7 +275,7 @@ export function toFormDescriptor(
 // عَوِزَ and خَوِرَ carry a wāw that never turns into a long vowel, so the hollow shape they have on
 // paper is not one any cell shows.
 function liveRootAnalysis(verb: Verb): RootAnalysis {
-  const analysis = analyzeRoot(verb.rootTokens)
+  const analysis = verb.rootAnalysis
   if (contractsHollow(verb)) return analysis
   return { ...analysis, type: rootShapes(analysis.type.filter((shape) => shape !== 'hollow')) }
 }
@@ -293,7 +287,7 @@ function contractsHollow(verb: Verb): boolean {
   return verb.form !== 8 || !c2.equals(WAW) || !resolveFormVIIIInfixConsonant(c1).equals(DAL)
 }
 
-function baseLayers(verb: Verb, arabic: string | readonly string[]): BaseExplanationLayers {
+function baseLayers(verb: Verb, arabic: string | readonly string[]) {
   const { type: rootType, weakLetter } = liveRootAnalysis(verb)
 
   return {
@@ -323,16 +317,15 @@ function formICitation(verb: Verb): FormICitation {
 
 export function resolveVerbExplanationLayers(verb: Verb, tense: VerbTense, pronoun: PronounId): VerbExplanationLayers {
   const frozen = isLaysa(verb.root)
+  const word = getAvailableParadigms(verb).includes(tense) ? conjugate(verb, tense)[pronoun][0] : undefined
+  const base = baseLayers(verb, String(word ?? ''))
 
   return {
-    ...baseLayers(
-      verb,
-      getAvailableParadigms(verb).includes(tense) ? String(conjugate(verb, tense)[pronoun][0] ?? '') : '',
-    ),
+    ...base,
     ...(frozen ? NO_FORM_I_CITATION : formICitation(verb)),
     category: 'verb',
     tense,
-    tenseRoot: frozen ? undefined : toTenseRoot(verb, tense, pronoun),
+    tenseRoot: frozen ? undefined : toTenseRoot(verb, base.rootType, tense, pronoun, word),
     pronoun,
     ...extractAffixes(derivationSteps(verb, tense, pronoun).at(-1)?.morphemes),
   }
@@ -344,23 +337,19 @@ export function resolveNominalExplanationLayers<T extends NominalKind>(
   arabic: string | Word | readonly string[],
 ): NominalExplanationLayers<T> {
   const arabicText: string | readonly string[] = arabic instanceof Word ? String(arabic) : arabic
+  const layers = baseLayers(verb, arabicText)
   const base = {
-    ...baseLayers(verb, arabicText),
+    ...layers,
     ...formICitation(verb),
     category: 'nominal' as const,
     nominal,
-    nominalRoot: toNominalRoot(verb, nominal, arabicText),
+    nominalRoot: toNominalRoot(verb, layers.rootType, nominal, arabicText),
   }
 
   if (nominal === 'activeParticiple')
     return { ...base, activeParticipleKind: resolveActiveParticipleKind(verb) } as NominalExplanationLayers<T>
 
-  if (nominal === 'masdar')
-    return {
-      ...base,
-      isMasdarMimi: isMimiMasdarSelection(verb, arabicText),
-      masdarPattern: resolveMasdarPattern(verb, arabicText),
-    } as NominalExplanationLayers<T>
+  if (nominal === 'masdar') return { ...base, ...resolveMasdarPattern(verb, arabicText) } as NominalExplanationLayers<T>
 
   return base as NominalExplanationLayers<T>
 }
@@ -411,40 +400,35 @@ function toFormRoot(verb: Verb): FormRootInteraction | undefined {
 // (لفيف مقرون) conjugates defective throughout: its middle weak letter stays a plain consonant
 // (نَوَى، يَنْوِي), so the final radical is what drives every tense change. A lexically uncontracted
 // hollow verb (عَوِزَ، يَعْوَزُ) keeps its middle consonant in every cell, so no cell has one either.
-function toTenseRoot(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseRootInteraction | undefined {
-  const { type: rootType } = analyzeRoot(verb.rootTokens)
-
+function toTenseRoot(
+  verb: Verb,
+  rootType: RootAnalysisType,
+  tense: VerbTense,
+  pronoun: PronounId,
+  word: Word | undefined,
+): TenseRootInteraction | undefined {
   if (rootType.includes('defective')) return resolveDefective(verb, tense, pronoun)
-  if (rootType.includes('hollow') && !HOLLOW_NEUTRAL_FORMS.includes(verb.form) && contractsHollow(verb))
+  if (rootType.includes('hollow') && !HOLLOW_NEUTRAL_FORMS.includes(verb.form))
     return resolveHollow(verb, tense, pronoun)
   if (rootType.includes('doubled')) return resolveGeminate(verb, tense, pronoun)
   if (rootType.includes('assimilated')) return resolveAssimilated(verb, tense)
-  if (rootType.includes('hamzated')) return resolveHamzated(verb, tense, pronoun)
+  if (rootType.includes('hamzated') && word) return resolveHamzated(word)
 }
 
-function resolveDefective(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseRootInteraction | undefined {
-  switch (tense) {
-    case 'active.past':
-      if (pronoun === '3ms') return 'final-isolated'
-      if (['3fs', '3fd'].includes(pronoun)) return 'final-elides'
-      return 'final-resurfaces'
-    case 'active.present.indicative':
-    case 'active.future':
-      return BARE_PRESENT_PRONOUNS.includes(pronoun) ? barePresentEnding(verb) : 'final-surfaces-consonant'
-    case 'active.present.subjunctive':
-      // The subjunctive's own fatḥa sits on the final radical, so it is a consonant even when bare.
-      return 'final-surfaces-consonant'
-    case 'active.present.jussive':
-    case 'active.imperative':
-    case 'passive.present.jussive':
-      return BARE_PRESENT_PRONOUNS.includes(pronoun) ? 'final-drops' : 'final-surfaces-consonant'
-    case 'passive.past':
-      return pronoun === '3mp' ? 'final-passive-uu' : 'final-passive-ya'
-    case 'passive.present.indicative':
-    case 'passive.present.subjunctive':
-    case 'passive.future':
-      return BARE_PRESENT_PRONOUNS.includes(pronoun) ? 'final-passive-aa' : 'final-surfaces-consonant'
+function resolveDefective(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseRootInteraction {
+  if (tense === 'active.past') {
+    if (pronoun === '3ms') return 'final-isolated'
+    if (pronoun === '3fs' || pronoun === '3fd') return 'final-elides'
+    return 'final-resurfaces'
   }
+  if (tense === 'passive.past') return pronoun === '3mp' ? 'final-passive-uu' : 'final-passive-ya'
+
+  if (!isBarePresent(pronoun)) return 'final-surfaces-consonant'
+  if (APOCOPATING_TENSES.includes(tense)) return 'final-drops'
+  if (tense.startsWith('passive')) return 'final-passive-aa'
+  // The subjunctive's fatḥa makes the final radical a consonant even when bare.
+  if (tense === 'active.present.subjunctive') return 'final-surfaces-consonant'
+  return barePresentEnding(verb)
 }
 
 function barePresentEnding(verb: Verb): TenseRootInteraction {
@@ -464,11 +448,10 @@ function resolveHollow(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseR
     return isPassive ? 'middle-passive-ii' : 'middle-lengthens-aa'
   }
 
-  if (!VOWEL_SUFFIX_PRESENT_PRONOUNS.includes(pronoun) && APOCOPATING_TENSES.includes(tense)) return 'middle-shortens'
+  if (!hasVowelInitialPresentEnding(pronoun) && APOCOPATING_TENSES.includes(tense)) return 'middle-shortens'
   if (isFemininePlural(pronoun)) return 'middle-shortens-consonant'
   if (isPassive) return 'middle-passive-aa'
   if (HOLLOW_PRESENT_II_FORMS.includes(verb.form)) return 'middle-lengthens-ii-derived'
-  if (HOLLOW_PRESENT_AA_FORMS.includes(verb.form)) return 'middle-lengthens-aa-present'
   if (isTriliteralFormIVerb(verb)) return FORM_I_PRESENT_LENGTHENING[verb.vowels[2] as FormIVowel]
   return 'middle-lengthens-aa-present'
 }
@@ -477,7 +460,7 @@ function resolveGeminate(verb: Verb, tense: VerbTense, pronoun: PronounId): Tens
   if (DOUBLED_NEUTRAL_FORMS.includes(verb.form)) return undefined
   // Only the bare jussive and imperative admit both an expanded and a contracted form; a personal
   // ending settles the question on its own, exactly as it does in the indicative.
-  if (BARE_PRESENT_PRONOUNS.includes(pronoun) && APOCOPATING_TENSES.includes(tense)) return 'geminate-jussive'
+  if (isBarePresent(pronoun) && APOCOPATING_TENSES.includes(tense)) return 'geminate-jussive'
 
   const contracts = tense.endsWith('past') ? VOWEL_SUFFIX_PAST_PRONOUNS.includes(pronoun) : !isFemininePlural(pronoun)
   return contracts ? 'geminate-contracts' : 'geminate-separates'
@@ -490,8 +473,7 @@ function resolveAssimilated(verb: Verb, tense: VerbTense): TenseRootInteraction 
   return isFormIPresentVowel(verb, DAMMA) ? 'initial-retained' : 'initial-retained-lexical'
 }
 
-function resolveHamzated(verb: Verb, tense: VerbTense, pronoun: PronounId): TenseRootInteraction {
-  const word = conjugate(verb, tense)[pronoun][0]
+function resolveHamzated(word: Word): TenseRootInteraction {
   if (word.includes(ALIF_MADDA)) return 'hamza-madda'
   // كُلْ, خُذْ and مُرْ shed the hamza entirely, leaving no seat to describe.
   return word.some((token) => token.isHamza) ? 'hamza-seat' : 'hamza-elides'
@@ -503,11 +485,10 @@ function resolveHamzated(verb: Verb, tense: VerbTense, pronoun: PronounId): Tens
 // apply to it. Only the two participles carry a per-cell fact worth naming.
 function toNominalRoot(
   verb: Verb,
+  rootType: RootAnalysisType,
   nominal: NominalKind,
   arabic: string | readonly string[],
 ): NominalRootInteraction | undefined {
-  const { type: rootType } = liveRootAnalysis(verb)
-
   if (nominal !== 'masdar') {
     if (rootType.includes('defective')) return toDefectiveNominalRoot(verb, nominal)
     if (rootType.includes('hollow')) return toHollowNominalRoot(verb, nominal)
@@ -530,7 +511,6 @@ function toNominalRoot(
 // groups below.
 function toHollowNominalRoot(verb: Verb, nominal: NominalKind): NominalRootInteraction | undefined {
   if (verb.form === 1) return nominal === 'activeParticiple' ? 'hollow-hamza' : 'hollow-long-vowel'
-  if (HOLLOW_NEUTRAL_FORMS.includes(verb.form)) return undefined
   if (HOLLOW_PARTICIPLE_ALIF_FORMS.includes(verb.form)) return 'hollow-always-alif'
   if (HOLLOW_PARTICIPLE_VOICE_FORMS.includes(verb.form)) return 'hollow-voice-selects'
   return undefined
@@ -561,13 +541,17 @@ function isMimiMasdarSelection(verb: Verb, arabic: string | readonly string[]): 
   )
 }
 
-function resolveMasdarPattern(verb: Verb, arabic: string | readonly string[]): string | undefined {
-  if (isTriliteralFormIVerb(verb))
-    return isMimiMasdarSelection(verb, arabic) ? resolveMimiPatternLabel(verb, toArabicText(arabic)) : undefined
+function resolveMasdarPattern(verb: Verb, arabic: string | readonly string[]) {
+  if (isTriliteralFormIVerb(verb)) {
+    const isMasdarMimi = isMimiMasdarSelection(verb, arabic)
+    return {
+      isMasdarMimi,
+      masdarPattern: isMasdarMimi ? resolveMimiPatternLabel(verb, toArabicText(arabic)) : undefined,
+    }
+  }
 
-  return isQuadriliteralVerb(verb)
-    ? (QUADRILITERAL_MASDAR_PATTERNS[verb.form] ?? '')
-    : (NON_FORM_I_MASDAR_PATTERNS[verb.form] ?? '')
+  const patterns = isQuadriliteralVerb(verb) ? QUADRILITERAL_MASDAR_PATTERNS : NON_FORM_I_MASDAR_PATTERNS
+  return { isMasdarMimi: false, masdarPattern: patterns[verb.form] ?? '' }
 }
 
 function resolveMimiPatternLabel(verb: Verb, arabic: string): string {

@@ -1,5 +1,4 @@
 import type { RootShape } from '../../../../../src/paradigms/roots'
-import { analyzeRoot } from '../../../../../src/paradigms/roots'
 import type { DisplayVerb } from '../../../../../src/paradigms/verb-types'
 import { FORMS, QUADRILITERAL_FORMS } from '../../../../../src/paradigms/verb-types'
 import { frequencyRank, KWN_SISTERS_IDS, verbs, ZNN_SISTERS_IDS } from '../../../../../src/paradigms/verbs'
@@ -49,10 +48,7 @@ export function filterVerbs(filters: FilterState, favouriteVerbIDs: ReadonlySet<
     list = list.filter((verb) => verb.form === targetForm && (verb.root.length === 4) === isQuadriliteral)
   }
   if (filters.rootShapes.length > 0) {
-    list = list.filter((verb) => {
-      const shapes = analyzeRoot(verb.rootTokens).type
-      return filters.rootShapes.every((shape) => shapes.includes(shape))
-    })
+    list = list.filter((verb) => filters.rootShapes.every((shape) => verb.rootAnalysis.type.includes(shape)))
   }
   if (filters.group === 'favourites') list = list.filter((verb) => favouriteVerbIDs.has(verb.id))
   if (filters.group === 'kana') list = list.filter((verb) => KWN_SISTERS_IDS.has(verb.id))
