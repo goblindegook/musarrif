@@ -75,7 +75,9 @@ describe('browse flow', () => {
     await fireEvent.press(screen.getByTestId('pattern-a-i'))
     await fireEvent.press(screen.getByTestId('build-submit'))
 
-    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ root: 'ثني', form: 1, vowels: 'a-i' }))
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ root: expect.objectContaining({ text: 'ثني' }), form: 1, vowels: 'a-i' }),
+    )
   })
 
   test('names the verb on the build button once the root is complete', async () => {
