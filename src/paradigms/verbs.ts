@@ -99,9 +99,8 @@ type VerbRoot = Root<TriliteralRootTokens> | Root<QuadriliteralRootTokens>
 const rootData = memoize(
   (text: string) => text,
   (text: string): VerbRoot => {
+    if (text.length !== 3 && text.length !== 4) throw new Error(`Unsupported root length ${text.length} for ${text}`)
     const tokens = tokenize(text)
-    if (tokens.length !== text.length || (tokens.length !== 3 && tokens.length !== 4))
-      throw new Error(`Unsupported root length ${tokens.length} for ${text}`)
     return { text, tokens, ...analyzeRoot(tokens) } as VerbRoot
   },
   { capacity: 10000 },
