@@ -105,6 +105,14 @@ export type FormIVerb = TriliteralFormIVerb
 export type NonFormIVerb = TriliteralNonFormIVerb
 export type Verb = TriliteralVerb | QuadriliteralVerb
 
+export function isQuadriliteralVerb(verb: Verb): verb is QuadriliteralVerb {
+  return verb.rootTokens.length === 4
+}
+
+export function isTriliteralFormIVerb(verb: Verb): verb is TriliteralFormIVerb {
+  return verb.form === 1 && verb.rootTokens.length === 3
+}
+
 export type VerbBase<T extends Verb> = T & {
   id: string
   lemma: string

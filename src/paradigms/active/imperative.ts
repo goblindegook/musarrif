@@ -127,19 +127,14 @@ export function conjugateImperative(verb: Verb): Record<PronounId, readonly Word
               return [...prefix, agreementMorpheme(KASRA, YEH, NOON, FATHA)]
             }
             if (c1.isWeak && !c2.equals(c3)) {
-              const prefix = [
+              // The jussive groups the first two radicals together. Restore the sukūn between them.
+              return [
                 measureMorpheme(HAMZA, FATHA),
                 radicalMorpheme(c1),
                 measureMorpheme(SUKOON),
                 radicalMorpheme(c2),
-                measureMorpheme(KASRA),
-                radicalMorpheme(c3),
+                ...stem.slice(1),
               ]
-              if (pronounId === '2ms') return [...prefix, agreementMorpheme(SUKOON)]
-              if (pronounId === '2fs') return [...prefix, agreementMorpheme(KASRA, YEH)]
-              if (pronounId === '2d') return [...prefix, agreementMorpheme(FATHA, ALIF)]
-              if (pronounId === '2mp') return [...prefix, agreementMorpheme(DAMMA, WAW, ALIF)]
-              return [...prefix, agreementMorpheme(SUKOON, NOON, FATHA)]
             }
             return [measureMorpheme(HAMZA, FATHA), ...stem]
           }

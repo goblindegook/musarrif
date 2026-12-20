@@ -22,16 +22,15 @@ import {
   WAW,
   YEH,
 } from '../tokens.ts'
-import type { FormIVerb, NonFormIVerb, QuadriliteralVerb, Verb } from '../verb-types'
+import {
+  type FormIVerb,
+  isQuadriliteralVerb,
+  isTriliteralFormIVerb,
+  type NonFormIVerb,
+  type QuadriliteralVerb,
+  type Verb,
+} from '../verb-types'
 import { agreementMorpheme, type Morpheme, measureMorpheme, radicalMorpheme, Word } from '../word.ts'
-
-function isQuadriliteralVerb(verb: Verb): verb is QuadriliteralVerb {
-  return verb.rootTokens.length === 4
-}
-
-function isFormIVerb(verb: Verb): verb is FormIVerb {
-  return verb.form === 1 && verb.rootTokens.length === 3
-}
 
 type PastBaseForms = [vowelStem: readonly Morpheme[], consonantStem?: readonly Morpheme[]]
 
@@ -443,7 +442,8 @@ function elideHollowRadicalBeforeConsonantSuffix(verb: Verb, morphemes: readonly
   const index = findHollowRadicalIndex(morphemes)
   if (index === -1 || !morphemes[index + 2]?.startsWith([SUKOON])) return morphemes
 
-  const vowel = morphemes[index].equals([YEH]) || (isFormIVerb(verb) && isFormIPastVowel(verb, KASRA)) ? KASRA : DAMMA
+  const vowel =
+    morphemes[index].equals([YEH]) || (isTriliteralFormIVerb(verb) && isFormIPastVowel(verb, KASRA)) ? KASRA : DAMMA
   return [...morphemes.slice(0, index - 1), measureMorpheme(vowel), ...morphemes.slice(index + 1)]
 }
 

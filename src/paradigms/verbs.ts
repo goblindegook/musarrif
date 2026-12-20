@@ -16,7 +16,6 @@ import type {
   QuadriliteralForm,
   QuadriliteralRoot,
   QuadriliteralRootTokens,
-  QuadriliteralVerb,
   RootKind,
   RootTokens,
   TriliteralDisplayVerb,
@@ -28,7 +27,7 @@ import type {
   Verb,
   VerbBase,
 } from './verb-types'
-import { FORMS, QUADRILITERAL_FORMS } from './verb-types'
+import { FORMS, isTriliteralFormIVerb, QUADRILITERAL_FORMS } from './verb-types'
 
 export type {
   AllowedFormForRoot,
@@ -45,7 +44,7 @@ export type {
   Valency,
   Verb,
 } from './verb-types'
-export { FORMS, MASDAR_PATTERNS, QUADRILITERAL_FORMS } from './verb-types'
+export { FORMS, isQuadriliteralVerb, isTriliteralFormIVerb, MASDAR_PATTERNS, QUADRILITERAL_FORMS } from './verb-types'
 
 export const KWN_SISTERS_IDS = new Set([
   'brH-1',
@@ -117,14 +116,6 @@ export function toTriliteralRoot(root: string): TriliteralRoot {
 function toQuadriliteralRoot(root: string): QuadriliteralRoot {
   if (!isQuadriliteralRoot(root)) throw new Error(`Expected quadriliteral root, received ${root}`)
   return root
-}
-
-export function isQuadriliteralVerb(verb: Verb): verb is QuadriliteralVerb {
-  return verb.rootTokens.length === 4
-}
-
-export function isTriliteralFormIVerb(verb: Verb): verb is TriliteralFormIVerb {
-  return verb.form === 1 && verb.rootTokens.length === 3
 }
 
 export function isTriliteralFormIDisplayVerb(verb: DisplayVerb): verb is TriliteralDisplayVerb<1> {

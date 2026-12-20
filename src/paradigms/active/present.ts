@@ -167,26 +167,13 @@ function conjugateNonIndicative(
   return mapRecord(indicatives, (indicative, pronoun) => {
     switch (pronoun) {
       case '2fs':
-        return [
-          [
-            ...indicative.slice(0, -1),
-            agreementMorpheme(YEH, indicative.at(-2)?.endsWith([FATHA]) ? SUKOON : null),
-            elidedMorpheme(NOON, FATHA),
-          ],
-        ]
       case '2d':
       case '3md':
       case '3fd':
         return [dropTrailingNoon(indicative)]
       case '2mp':
       case '3mp':
-        return [
-          [
-            ...indicative.slice(0, -1),
-            agreementMorpheme(WAW, indicative.at(-1)?.startsWith([WAW, SUKOON]) ? SUKOON : null, ALIF),
-            elidedMorpheme(NOON, FATHA),
-          ],
-        ]
+        return [dropTrailingNoon(indicative, ALIF)]
       case '2fp':
       case '3fp':
         return [indicative]
@@ -242,15 +229,9 @@ function jussiveForms(
   return [[...stem, final.slice(0, -1), elidedMorpheme(final.tokens.at(-1))]]
 }
 
-function dropTrailingNoon(stem: readonly Morpheme[]): readonly Morpheme[] {
-  const last = stem.at(-1)
-  const tokens = last?.tokens ?? []
-  const noonIndex = tokens.findLastIndex((t) => t.equals(NOON))
-  return [
-    ...stem.slice(0, -1),
-    agreementMorpheme(...tokens.slice(0, noonIndex)),
-    elidedMorpheme(...tokens.slice(noonIndex)),
-  ]
+function dropTrailingNoon(stem: readonly Morpheme[], token?: Token): readonly Morpheme[] {
+  const ending = stem[stem.length - 1].tokens
+  return [...stem.slice(0, -1), agreementMorpheme(...ending.slice(0, -2), token), elidedMorpheme(...ending.slice(-2))]
 }
 
 export function conjugatePresentMood(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
