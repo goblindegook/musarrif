@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
 import * as Clipboard from 'expo-clipboard'
+import { StyleSheet } from 'react-native'
 import { getVerbById } from '../../../../../src/paradigms/verbs'
 import * as EditMenu from '../../../modules/musarrif-apple-services/src/EditMenu'
 import { arabicSpeechOutput } from '../../speech-synthesis/arabic-speech'
@@ -146,6 +147,37 @@ describe('verb detail', () => {
 
     await rerender(<VerbDetail verb={getVerbById('sfr-1')!} {...english} />)
     expect(screen.queryByTestId('verb-valency')).toBeNull()
+  })
+
+  test('highlights and speaks all forms of the selected jussive even with hidden diacritics', async () => {
+    await render(
+      <VerbDetail
+        verb={getVerbById('mdd-1')!}
+        {...english}
+        initialTense="active.present.jussive"
+        highlightedPronoun="3ms"
+        diacriticsPreference="none"
+      />,
+    )
+    const row = screen.getByRole('button', { selected: true, name: /يمد، يمدد/ })
+    expect(screen.getByText('يمدد')).toHaveStyle({
+      color: StyleSheet.flatten(screen.getByText('يمد').props.style).color,
+    })
+    const longPress = () =>
+      act(async () => await fireEvent(row, 'longPress', { nativeEvent: { pageX: 120, pageY: 300 } }))
+    const menu = jest.mocked(EditMenu.presentEditMenu)
+    menu.mockResolvedValueOnce(0)
+    await longPress()
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('يمد، يمد، يمدد')
+    menu.mockResolvedValueOnce(1)
+    await longPress()
+    expect(EditMenu.lookUp).toHaveBeenCalledWith('يمد، يمد، يمدد')
+    menu.mockResolvedValueOnce(2)
+    await longPress()
+    expect(EditMenu.translate).toHaveBeenCalledWith('يمد، يمد، يمدد')
+    menu.mockResolvedValueOnce(3)
+    await longPress()
+    expect(arabicSpeechOutput.speakArabic).toHaveBeenCalledWith('يَمُدَّ، يَمُدِّ، يَمْدُدْ', { rate: 0.7 })
   })
 
   test('long-pressing a conjugation shows the system edit menu to copy or speak it', async () => {

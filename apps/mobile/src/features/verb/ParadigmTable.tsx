@@ -39,16 +39,15 @@ export function ParadigmTable({
   return (
     <View accessibilityLabel={t('verb.table')} accessibilityRole="list">
       {shown.map((pronoun, index) => {
-        const [canonical, ...others] = forms[pronoun]
-        const arabic = String(canonical)
-        const displayed = applyDiacriticsPreference(arabic, diacriticsPreference)
-        const otherForms = [
-          ...new Set(others.map((word) => applyDiacriticsPreference(String(word), diacriticsPreference))),
-        ].filter((form) => form !== displayed)
+        const variants = forms[pronoun]
+        const arabic = variants.join('، ')
+        const [displayed, ...otherForms] = [
+          ...new Set(variants.map((form) => applyDiacriticsPreference(form, diacriticsPreference))),
+        ]
         const highlighted = pronoun === highlightedPronoun
         return (
           <Pressable
-            accessibilityLabel={`${localizedPronoun(t, pronoun)}: ${displayed}`}
+            accessibilityLabel={`${localizedPronoun(t, pronoun)}: ${[displayed, ...otherForms].join('، ')}`}
             accessibilityRole="button"
             accessibilityState={{ selected: highlighted }}
             key={pronoun}
@@ -87,7 +86,7 @@ export function ParadigmTable({
                 {displayed}
               </ArabicText>
               {otherForms.length > 0 && (
-                <ArabicText locale="ar" style={{ fontSize: 17, color: theme.inkMuted }}>
+                <ArabicText locale="ar" style={{ fontSize: 17, color: highlighted ? theme.accent : theme.inkMuted }}>
                   {otherForms.join('، ')}
                 </ArabicText>
               )}

@@ -192,14 +192,14 @@ export function VerbDetail({
     .join(' · ')
 
   const showFormActions = async (arabic: string, point: { x: number; y: number }) => {
-    const text = applyDiacriticsPreference(arabic, diacriticsPreference)
     const choice = await presentEditMenu(point, [t.copy, t.lookUp, t.translate, t.speak])
+    const text = applyDiacriticsPreference(arabic, diacriticsPreference)
     if (choice === 0) await Clipboard.setStringAsync(text)
     if (choice === 1) await lookUp(text)
     if (choice === 2) await translateText(text)
     if (choice === 3) {
       await arabicSpeechOutput
-        .speakArabic(text, { ...(speechVoice ? { voiceIdentifier: speechVoice } : {}), rate: 0.7 })
+        .speakArabic(arabic, { ...(speechVoice ? { voiceIdentifier: speechVoice } : {}), rate: 0.7 })
         .catch(() => {})
     }
   }
@@ -393,7 +393,7 @@ export function VerbDetail({
               // The pronoun belongs to the reading's tense, so it stops marking a row once another tense is shown.
               highlightedPronoun={selected === initialTense ? highlightedPronoun : undefined}
               diacriticsPreference={diacriticsPreference}
-              onActions={(arabic, point) => void showFormActions(arabic, point)}
+              onActions={showFormActions}
               onExplain={(pronoun, arabic) => showInsight({ verbTense: selected, pronoun, arabic })}
             />
           </View>

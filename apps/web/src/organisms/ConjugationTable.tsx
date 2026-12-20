@@ -218,9 +218,9 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
       </thead>
       <TableBody>
         {PRONOUN_IDS.map((pronoun) => {
-          const [conjugation, ...others] = conjugations[pronoun]
+          const variants = conjugations[pronoun]
 
-          if (conjugation == null)
+          if (variants.length === 0)
             return (
               <BlankRow key={pronoun}>
                 <PronounCell scope="row" />
@@ -231,11 +231,11 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
               </BlankRow>
             )
 
-          const displayText = applyDiacriticsPreference(String(conjugation), diacriticsPreference)
-          const otherForms = [
-            ...new Set(others.map((word) => applyDiacriticsPreference(String(word), diacriticsPreference))),
-          ].filter((form) => form !== displayText)
-
+          const arabic = variants.join('، ')
+          const [canonical, ...otherForms] = [
+            ...new Set(variants.map((form) => applyDiacriticsPreference(form, diacriticsPreference))),
+          ]
+          const displayText = applyDiacriticsPreference(arabic, diacriticsPreference)
           return (
             <Row key={pronoun} marked={pronoun === highlightedPronoun}>
               <PronounCell scope="row" id={pronoun === highlightedPronoun ? pronoun : undefined}>
@@ -247,25 +247,18 @@ function ParadigmTable({ verb, verbTense, diacriticsPreference, interactive, hig
                 </PronounDescription>
               </PronounCell>
               <VerbCell dir="rtl" lang="ar">
-                {displayText}
-                {otherForms.length > 0 && <OtherForms>{`، ${otherForms.join('، ')}`}</OtherForms>}
+                {canonical}
+                {otherForms.length > 0 && (
+                  <OtherForms marked={pronoun === highlightedPronoun}>{`، ${otherForms.join('، ')}`}</OtherForms>
+                )}
               </VerbCell>
 
               <ActionCell>
                 {interactive && (
                   <ActionButtons>
                     <CopyButton text={displayText} ariaLabel={t('aria.copy', { text: displayText })} />
-                    <SpeechButton
-                      text={String(conjugation)}
-                      lang="ar"
-                      ariaLabel={t('aria.speak', { text: String(conjugation) })}
-                    />
-                    <ConjugationInsights
-                      verb={verb}
-                      verbTense={verbTense}
-                      pronoun={pronoun}
-                      arabic={String(conjugation)}
-                    />
+                    <SpeechButton text={arabic} lang="ar" ariaLabel={t('aria.speak', { text: arabic })} />
+                    <ConjugationInsights verb={verb} verbTense={verbTense} pronoun={pronoun} arabic={arabic} />
                   </ActionButtons>
                 )}
               </ActionCell>
@@ -477,9 +470,9 @@ const PronounDescription = styled('small')<{ marked?: boolean }>`
   }
 `
 
-const OtherForms = styled('span')`
+const OtherForms = styled('span')<{ marked: boolean }>`
   font-weight: 400;
-  color: var(--color-text-secondary);
+  color: ${({ marked }) => (marked ? 'inherit' : 'var(--color-text-secondary)')};
 `
 
 const VerbCell = styled('td')`

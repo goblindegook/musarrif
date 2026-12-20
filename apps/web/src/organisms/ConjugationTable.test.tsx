@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/pre
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getVerbById } from '../../../../src/paradigms/verbs'
 import { I18nProvider } from '../hooks/useI18n'
+import { mockSpeechSynthesis } from '../test/fixtures'
 import { ConjugationTable, type ConjugationTableProps } from './ConjugationTable'
 
 function renderTable(overrides: Partial<ConjugationTableProps>) {
@@ -23,6 +24,7 @@ function renderTable(overrides: Partial<ConjugationTableProps>) {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   cleanup()
   localStorage.clear()
 })
@@ -132,7 +134,9 @@ describe('other forms of a cell', () => {
   })
 
   it('leaves out forms that read the same as the canonical form without diacritics', () => {
+    mockSpeechSynthesis()
     renderTable({ verb: getVerbById('mdd-1')!, tense: 'present', mood: 'jussive', diacriticsPreference: 'none' })
-    expect(jussivePanel().getByText('، يمدد')).toBeInTheDocument()
+    fireEvent.click(jussivePanel().getByLabelText(/Play pronunciation for يَمُدَّ، يَمُدِّ، يَمْدُدْ/))
+    expect(window.SpeechSynthesisUtterance).toHaveBeenCalledWith('يَمُدَّ، يَمُدِّ، يَمْدُدْ')
   })
 })
