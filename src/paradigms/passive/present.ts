@@ -1,5 +1,4 @@
 import { mapRecord } from '../../primitives/objects'
-import { type HamzaSeating, seatHamzasBeforeLongU, seatHamzasOnAlif } from '../hamza'
 import type { PronounId } from '../pronouns'
 import { isDual, isFemininePlural, isMasculinePlural } from '../pronouns'
 import { derivedRadicals } from '../roots'
@@ -536,27 +535,19 @@ export function conjugatePassivePresentMood(verb: Verb, mood: Mood): Record<Pron
             ? new Word([prefix, radicalMorpheme(WAW), ...stem.slice(stem.at(1)?.equals([SUKOON]) ? 2 : 1)])
             : new Word([prefix, ...stem])
 
-        const seatings: readonly HamzaSeating[] = isMasculinePlural(pronounId)
-          ? [seatHamzasBeforeLongU]
-          : mood === 'jussive' && ['1s', '2ms', '3ms', '3fs', '1p'].includes(pronounId)
-            ? [seatHamzasOnAlif]
-            : []
-        const respell = (words: readonly Word[]): readonly Word[] =>
-          words.flatMap((word) => [word, ...seatings.flatMap((seating) => word.respell(seating) ?? [])])
-
         const stem = derivePassivePresentStem(verb, pronounId, mood)
         const final = stem.at(-1)
 
         // A jussive that keeps a fatḥa on a sound final radical is the contracted doubled form (يُمَدَّ);
         // it also takes kasra (يُمَدِّ) and the written-out feminine plural stem without its ending (يُمْدَدْ).
         if (mood !== 'jussive' || verb.rootTokens.at(-1)?.isWeak || !final?.equals([FATHA]))
-          return respell([toWord(stem)])
+          return toWord(stem).spellings()
 
-        return respell([
+        return [
           toWord(stem),
           toWord(stem.with(-1, final.with(-1, KASRA))),
           toWord([...derivePassivePresentStem(verb, '3fp', mood).slice(0, -1), agreementMorpheme(SUKOON)]),
-        ])
+        ].flatMap((word) => word.spellings())
       },
     ),
   )

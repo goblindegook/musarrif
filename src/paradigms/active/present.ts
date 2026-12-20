@@ -1,13 +1,6 @@
 import { mapRecord } from '../../primitives/objects'
 import { formIPresentVowel, isFormIPresentVowel } from '../form-i-vowels'
-import {
-  type HamzaSeating,
-  seatHamzasBeforeLongU,
-  seatHamzasBelowAlif,
-  seatHamzasOnAlif,
-  seatHamzasOnLine,
-} from '../hamza'
-import { isMasculinePlural, type PronounId } from '../pronouns'
+import type { PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import type { Mood } from '../tense'
 import {
@@ -261,25 +254,13 @@ function dropTrailingNoon(stem: readonly Morpheme[]): readonly Morpheme[] {
 }
 
 export function conjugatePresentMood(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
-  return mapRecord(derivePresentMoodWords(verb, mood), (words, pronounId) =>
-    words.flatMap((word) => [
-      word,
-      ...hamzaSeatings(mood, pronounId).flatMap((seating) => word.respell(seating) ?? []),
-    ]),
-  )
+  return mapRecord(derivePresentMoodWords(verb, mood), (words) => words.flatMap((word) => word.spellings()))
 }
 
 // Without the other hamza seats: the imperative takes these and respells its own cells.
 export function derivePresentMoodWords(verb: Verb, mood: Mood): Record<PronounId, readonly Word[]> {
   if (mood === 'indicative') return mapRecord(conjugateIndicative(verb), (m) => [new Word(m)])
   return mapRecord(conjugateNonIndicative(verb, mood), (forms) => forms.map((m) => new Word(m)))
-}
-
-function hamzaSeatings(mood: Mood, pronounId: PronounId): readonly HamzaSeating[] {
-  if (isMasculinePlural(pronounId)) return [seatHamzasBeforeLongU]
-  if (mood === 'jussive' && ['1s', '2ms', '3ms', '3fs', '1p'].includes(pronounId))
-    return [seatHamzasOnAlif, seatHamzasBelowAlif, seatHamzasOnLine]
-  return []
 }
 
 function deriveFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {

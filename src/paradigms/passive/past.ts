@@ -1,5 +1,4 @@
 import { mapRecord } from '../../primitives/objects'
-import { seatHamzasBeforeLongU } from '../hamza'
 import type { PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import {
@@ -61,11 +60,7 @@ function toConjugation({ stem, suffix = [], suffix3sd = [] }: PassivePastParams)
       '3mp': [...deriveMasculinePluralStem(vowelStem), agreementMorpheme(WAW, ALIF)],
       '3fp': [...consonantStem, agreementMorpheme(...agreement, NOON, FATHA)],
     },
-    (morphemes, pronounId) => {
-      const word = new Word(morphemes)
-      const respelled = pronounId === '3mp' ? word.respell(seatHamzasBeforeLongU) : undefined
-      return respelled ? [word, respelled] : [word]
-    },
+    (morphemes) => new Word(morphemes).spellings(),
   )
 }
 

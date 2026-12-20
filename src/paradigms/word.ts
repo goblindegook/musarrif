@@ -1,4 +1,4 @@
-import { type HamzaSeating, seatHamzas } from './hamza'
+import { hamzaSeats, seatHamzas } from './hamza'
 import { ALIF, ALIF_HAMZA, ALIF_MADDA, DAMMA, FATHA, KASRA, SHADDA, SUKOON, type Token } from './tokens'
 
 export type MorphemeRole = 'radical' | 'measure' | 'agreement' | 'particle' | 'elided'
@@ -62,14 +62,21 @@ export class Morpheme {
 export class Word {
   readonly morphemes: readonly Morpheme[]
 
-  constructor(raw: readonly Morpheme[], seat: HamzaSeating = seatHamzas) {
+  constructor(raw: readonly Morpheme[], seat: typeof seatHamzas = seatHamzas) {
     this.morphemes = maddaPass(hamzaPass(shaddaPass(raw), seat))
   }
 
-  // This word with another hamza seating, or undefined when that seating spells it the same.
-  respell(seat: HamzaSeating): Word | undefined {
-    const respelled = new Word(this.morphemes, seat)
-    return String(respelled) === String(this) ? undefined : respelled
+  spellings(): readonly Word[] {
+    if (!this.some((token) => token.isHamza)) return [this]
+    const tokens = visibleTokens(this.morphemes)
+    const words: Word[] = [this]
+    tokens.forEach((token, index) => {
+      if (!token.isHamza) return
+      for (const seat of hamzaSeats(tokens, index).slice(1)) {
+        words.push(new Word(this.morphemes, (word) => word.with(index, seat)))
+      }
+    })
+    return words
   }
 
   toString(): string {
@@ -99,8 +106,12 @@ function stringify(tokens: readonly unknown[]): string {
   return tokens.map(String).join('').normalize('NFC')
 }
 
-function hamzaPass(morphemes: readonly Morpheme[], seat: HamzaSeating): readonly Morpheme[] {
-  const seatedTokens = seat(morphemes.filter((m) => m.role !== 'elided').flatMap((m) => m.tokens))
+function visibleTokens(morphemes: readonly Morpheme[]): readonly Token[] {
+  return morphemes.filter((m) => m.role !== 'elided').flatMap((m) => m.tokens)
+}
+
+function hamzaPass(morphemes: readonly Morpheme[], seat: typeof seatHamzas): readonly Morpheme[] {
+  const seatedTokens = seat(visibleTokens(morphemes))
   let offset = 0
   return morphemes.map((m) => {
     if (m.role === 'elided') return m

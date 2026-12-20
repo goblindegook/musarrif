@@ -1,12 +1,5 @@
 import { mapRecord } from '../../primitives/objects'
 import { formIPresentVowel, isFormIPresentVowel } from '../form-i-vowels'
-import {
-  type HamzaSeating,
-  seatHamzasBeforeLongU,
-  seatHamzasBelowAlif,
-  seatHamzasOnAlif,
-  seatHamzasOnLine,
-} from '../hamza'
 import type { PronounId } from '../pronouns'
 import {
   ALIF,
@@ -30,7 +23,7 @@ import { derivePresentMoodWords } from './present'
 export function conjugateImperative(verb: Verb): Record<PronounId, readonly Word[]> {
   const [c1, c2, c3] = verb.rootTokens
 
-  const imperatives = mapRecord(derivePresentMoodWords(verb, 'jussive'), (jussives, pronounId) =>
+  return mapRecord(derivePresentMoodWords(verb, 'jussive'), (jussives, pronounId) =>
     jussives
       .map((jussive): readonly Morpheme[] => {
         if (!pronounId.startsWith('2')) return []
@@ -172,16 +165,6 @@ export function conjugateImperative(verb: Verb): Record<PronounId, readonly Word
         return stem
       })
       .filter((morphemes) => morphemes.length > 0)
-      .map((morphemes) => new Word(morphemes)),
+      .flatMap((morphemes) => new Word(morphemes).spellings()),
   )
-
-  return mapRecord(imperatives, (words, pronounId) =>
-    words.flatMap((word) => [word, ...hamzaSeatings(pronounId).flatMap((seating) => word.respell(seating) ?? [])]),
-  )
-}
-
-function hamzaSeatings(pronounId: PronounId): readonly HamzaSeating[] {
-  if (pronounId === '2mp') return [seatHamzasBeforeLongU]
-  if (pronounId === '2ms') return [seatHamzasOnAlif, seatHamzasBelowAlif, seatHamzasOnLine]
-  return []
 }
