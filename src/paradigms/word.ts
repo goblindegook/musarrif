@@ -111,15 +111,9 @@ function visibleTokens(morphemes: readonly Morpheme[]): readonly Token[] {
 }
 
 function hamzaPass(morphemes: readonly Morpheme[], seat: typeof seatHamzas): readonly Morpheme[] {
-  const seatedTokens = seat(visibleTokens(morphemes))
-  let offset = 0
-  return morphemes.map((m) => {
-    if (m.role === 'elided') return m
-    const count = m.tokens.length
-    const slice = seatedTokens.slice(offset, offset + count)
-    offset += count
-    return new Morpheme(slice, m.role)
-  })
+  const seated = seat(visibleTokens(morphemes))
+  let index = 0
+  return morphemes.map((m) => (m.role === 'elided' ? m : new Morpheme([seated[index++]], m.role)))
 }
 
 function maddaPass(morphemes: readonly Morpheme[]): readonly Morpheme[] {
