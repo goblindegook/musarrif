@@ -1,6 +1,6 @@
 import { mapRecord } from '../../primitives/objects'
 import { formIPresentVowel, isFormIPresentVowel } from '../form-i-vowels'
-import type { PronounId } from '../pronouns'
+import { isDual, isFemininePlural, isMasculinePlural, type PronounId } from '../pronouns'
 import { derivedRadicals } from '../roots'
 import type { Mood } from '../tense'
 import {
@@ -163,29 +163,12 @@ function conjugateNonIndicative(
   verb: Verb,
   mood: Exclude<Mood, 'indicative'>,
 ): Record<PronounId, readonly (readonly Morpheme[])[]> {
-  const indicatives = conjugateIndicative(verb)
-  return mapRecord(indicatives, (indicative, pronoun) => {
-    switch (pronoun) {
-      case '2fs':
-      case '2d':
-      case '3md':
-      case '3fd':
-        return [dropTrailingNoon(indicative)]
-      case '2mp':
-      case '3mp':
-        return [dropTrailingNoon(indicative, ALIF)]
-      case '2fp':
-      case '3fp':
-        return [indicative]
-      case '1s':
-      case '2ms':
-      case '3ms':
-      case '3fs':
-      case '1p':
-        return mood === 'subjunctive'
-          ? [subjunctiveStem(indicative)]
-          : jussiveForms(indicative, verb, indicatives['3fp'])
-    }
+  return mapRecord(conjugateIndicative(verb), (indicative, pronoun) => {
+    if (isFemininePlural(pronoun)) return [indicative]
+    if (isMasculinePlural(pronoun)) return [dropTrailingNoon(indicative, ALIF)]
+    if (pronoun === '2fs' || isDual(pronoun)) return [dropTrailingNoon(indicative)]
+
+    return mood === 'subjunctive' ? [subjunctiveStem(indicative)] : jussiveForms(indicative, verb)
   })
 }
 
@@ -196,11 +179,7 @@ const subjunctiveStem = (stem: readonly Morpheme[]): readonly Morpheme[] => {
   return [...stem, agreementMorpheme(FATHA)]
 }
 
-function jussiveForms(
-  indicative: readonly Morpheme[],
-  verb: Verb,
-  femininePlural: readonly Morpheme[],
-): readonly (readonly Morpheme[])[] {
+function jussiveForms(indicative: readonly Morpheme[], verb: Verb): readonly (readonly Morpheme[])[] {
   const final = indicative.at(-1)
   if (!final) return [indicative]
 
@@ -222,7 +201,7 @@ function jussiveForms(
     return [
       [...stem, final.with(-1, FATHA)],
       [...stem, final.with(-1, KASRA)],
-      [indicative[0], ...femininePlural.slice(1, -1)],
+      [indicative[0], ...deriveFemininePluralStem(stem.slice(1), verb)],
     ]
   }
 
