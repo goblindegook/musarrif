@@ -41,7 +41,7 @@ export const verbTenseExercise = defineExercise(
       spokenWord,
       options,
       answer,
-      card: { root: verb.root, form: verb.form, tense, pronoun },
+      card: { root: verb.root.text, form: verb.form, tense, pronoun },
       explanation,
       inputModes: ['multiple-choice'],
     }

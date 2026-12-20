@@ -43,7 +43,7 @@ describe('masdarRootExercise', () => {
     forAnyRandomness(() => {
       const { options, answer } = masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const correctRoot = options[answer].split(' ').join('')
-      expect(verbs.map((verb) => verb.root)).toContain(correctRoot)
+      expect(verbs.map((verb) => verb.root.text)).toContain(correctRoot)
     })
   })
 
@@ -51,7 +51,7 @@ describe('masdarRootExercise', () => {
     forAnyRandomness(() => {
       const exercise = masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const selectedRoot = exercise.options[exercise.answer].split(' ').join('')
-      const matchingVerbs = verbs.filter((verb) => verb.root === selectedRoot)
+      const matchingVerbs = verbs.filter((verb) => verb.root.text === selectedRoot)
 
       expect(matchingVerbs.flatMap((verb) => deriveMasdar(verb).map(dimensions.exerciseDiacritics))).toContain(
         exercise.word,

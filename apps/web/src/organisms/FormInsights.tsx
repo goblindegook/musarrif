@@ -18,7 +18,7 @@ import { useI18n } from '../hooks/useI18n'
 import { VerbPill } from '../molecules/VerbPill'
 
 const getVowelPattern = (verb: DisplayVerb): string => {
-  const templateRoot = verb.root.length > 3 ? 'فعلل' : 'فعل'
+  const templateRoot = verb.root.tokens.length > 3 ? 'فعلل' : 'فعل'
   const synthetic = isTriliteralFormIDisplayVerb(verb)
     ? getVerb(templateRoot, 1, verb.vowels)
     : getVerb(templateRoot, verb.form)
@@ -42,10 +42,12 @@ export const FormInsights = ({ verb }: { verb: DisplayVerb }) => {
   }, [verb, t])
 
   const formInsightExamples = useMemo<DisplayVerb[]>(() => {
-    const pool = verbs.filter((example) => example.form === verb.form && example.root.length === verb.root.length)
+    const pool = verbs.filter(
+      (example) => example.form === verb.form && example.root.tokens.length === verb.root.tokens.length,
+    )
     const shuffled = pool.sort(() => Math.random() - 0.5)
     return shuffled.slice(0, 5)
-  }, [verb.form, verb.root.length])
+  }, [verb.form, verb.root.tokens.length])
 
   return (
     <>
@@ -60,7 +62,7 @@ export const FormInsights = ({ verb }: { verb: DisplayVerb }) => {
           text={applyDiacriticsPreference(formExplanationParagraph, diacriticsPreference)}
         />
       )}
-      {verb.root.length === 3 && (
+      {verb.root.tokens.length === 3 && (
         <Text dir={dir} lang={lang}>
           {localizedFormRelationship(t, verb.form)}
         </Text>

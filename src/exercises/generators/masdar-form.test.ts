@@ -83,7 +83,7 @@ describe('masdarFormExercise', () => {
     forAnyRandomness(() => {
       const exercise = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       const selectedForm = exercise.options[exercise.answer]
-      const matchingVerbs = verbs.filter((verb) => formatFormLabel(verb.form, verb.root) === selectedForm)
+      const matchingVerbs = verbs.filter((verb) => formatFormLabel(verb.form, verb.root.text) === selectedForm)
 
       expect(
         matchingVerbs.some(

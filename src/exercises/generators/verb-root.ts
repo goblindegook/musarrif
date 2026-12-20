@@ -27,15 +27,15 @@ export const verbRootExercise = defineExercise(
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
 
     const word = exerciseDiacritics(conjugatedVerb)
-    const options = buildOptions(verb.root, word)
+    const options = buildOptions(verb.root.text, word)
 
     return {
       dimensions: ['forms', 'rootTypes'],
       word,
       spokenWord: conjugatedVerb,
       options: options.map((option) => Array.from(option).join(' ')),
-      answer: options.indexOf(verb.root),
-      card: { root: verb.root, form: verb.form, tense, pronoun },
+      answer: options.indexOf(verb.root.text),
+      card: { root: verb.root.text, form: verb.form, tense, pronoun },
       explanation,
       inputModes: ['multiple-choice'],
     }
@@ -53,7 +53,7 @@ function buildOptions(answer: string, word: string): readonly string[] {
 
   const verbRoots = readingsOf(word)
     .filter((reading) => reading.pronoun != null)
-    .map((reading) => normalizeHamza(reading.verb.root))
+    .map((reading) => normalizeHamza(reading.verb.root.text))
 
   return randomizeOptions(answer, generators, (candidate) => verbRoots.includes(candidate), [normalizeHamza])
 }

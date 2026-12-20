@@ -27,7 +27,7 @@ const FORM_I_PATTERN_OPTIONS = FORM_I_PATTERNS.map((pattern) => [
 export function ConjugateBox({ onSelect, selectedVerb }: ConjugateBoxProps) {
   const { t, diacriticsPreference, dir } = useI18n()
 
-  const initialLetters = selectedVerb ? Array.from(selectedVerb.root) : [undefined, undefined, undefined]
+  const initialLetters = selectedVerb ? Array.from(selectedVerb.root.text) : [undefined, undefined, undefined]
 
   const [c1, setC1] = useState<string | undefined>(initialLetters[0])
   const [c2, setC2] = useState<string | undefined>(initialLetters[1])

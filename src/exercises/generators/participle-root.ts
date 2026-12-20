@@ -30,8 +30,8 @@ export const participleRootExercise = defineExercise(
       word: exerciseDiacritics(participle),
       spokenWord: participle,
       options: options.map((option) => Array.from(option).join(' ')),
-      answer: options.indexOf(verb.root),
-      card: { root: verb.root, form: verb.form },
+      answer: options.indexOf(verb.root.text),
+      card: { root: verb.root.text, form: verb.form },
       explanation: resolveNominalExplanationLayers(
         verb,
         kind === 'active' ? 'activeParticiple' : 'passiveParticiple',
@@ -45,15 +45,17 @@ export const participleRootExercise = defineExercise(
 
 function buildOptions(verb: Verb, word: string, kind: Participle): readonly string[] {
   const generators = [
-    singleLetterWordDistractor(verb.root),
-    wordSliceDistractor(word, verb.root.length),
-    mixedWordDistractor(word, verb.root.length),
-    verb.rootTokens.some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root) : null,
+    singleLetterWordDistractor(verb.root.text),
+    wordSliceDistractor(word, verb.root.tokens.length),
+    mixedWordDistractor(word, verb.root.tokens.length),
+    verb.root.tokens.some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root.text) : null,
   ].filter((generator) => generator != null)
 
   const participleRoots = readingsOf(word)
     .filter((reading) => reading.paradigm === `${kind}.participle`)
-    .map((reading) => normalizeHamza(reading.verb.root))
+    .map((reading) => normalizeHamza(reading.verb.root.text))
 
-  return randomizeOptions(verb.root, generators, (candidate) => participleRoots.includes(candidate), [normalizeHamza])
+  return randomizeOptions(verb.root.text, generators, (candidate) => participleRoots.includes(candidate), [
+    normalizeHamza,
+  ])
 }

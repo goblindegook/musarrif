@@ -20,7 +20,7 @@ interface NominalInsightsProps {
 
 export function NominalInsights({ verb, nominal, arabic }: NominalInsightsProps) {
   const { t } = useI18n()
-  const formLabel = formatFormLabel(verb.form, verb.root)
+  const formLabel = formatFormLabel(verb.form, verb.root.text)
   const masdarValues = Array.isArray(arabic) ? arabic : [arabic]
   const lexicalMasdarStartIndex = masdarValues.length - (nominal === 'masdar' ? (verb.lexicalMasdars?.length ?? 0) : 0)
 
@@ -50,7 +50,7 @@ export function NominalInsights({ verb, nominal, arabic }: NominalInsightsProps)
       <VerbContextSection>
         <Detail label={t('meta.root')} valueDir="rtl" valueLang="ar">
           <RootLetters dir="rtl" lang="ar">
-            {Array.from(verb.root).map((letter, i) => (
+            {Array.from(verb.root.text).map((letter, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: list is static and never reordered, so position is its only identity
               <span key={i}>{letter}</span>
             ))}

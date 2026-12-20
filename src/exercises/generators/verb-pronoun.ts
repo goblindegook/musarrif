@@ -38,7 +38,7 @@ export const verbPronounExercise = defineExercise(
       spokenWord: conjugatedVerb,
       options: options.map((p) => ARABIC_PRONOUNS[p]),
       answer,
-      card: { root: verb.root, form: verb.form, tense, pronoun },
+      card: { root: verb.root.text, form: verb.form, tense, pronoun },
       dimensions: ['pronouns', 'forms', 'rootTypes'],
       explanation,
       inputModes: ['multiple-choice'],

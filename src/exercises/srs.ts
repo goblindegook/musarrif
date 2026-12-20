@@ -217,8 +217,8 @@ export const cardSpace = memoize(
     const unique = new Map<string, SrsCardIdentity>()
 
     for (const verb of verbs) {
-      if (verb.root.length !== 3) continue
-      const rootType = getSrsRootType(verb.root)
+      if (verb.root.tokens.length !== 3) continue
+      const rootType = getSrsRootType(verb.root.text)
       if (!allForms.has(verb.form) || !allRootTypes.has(rootType)) continue
       const paradigms = new Set(getAvailableParadigms(verb))
       const availableVerbTenses = allTenses.filter((tense) => paradigms.has(tense))

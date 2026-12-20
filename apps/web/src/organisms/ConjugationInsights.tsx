@@ -27,7 +27,7 @@ function stepLabel(step: DerivationStep, verb: DisplayVerb, t: Translate): strin
     case 'root':
       return t('meta.root')
     case 'form':
-      return t('meta.form.withNumber', { form: formatFormLabel(step.form, verb.root) })
+      return t('meta.form.withNumber', { form: formatFormLabel(step.form, verb.root.text) })
     case 'pronoun':
       return localizedPronoun(t, step.pronounId)
     case 'tense':

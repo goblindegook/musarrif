@@ -42,7 +42,7 @@ describe('rootExercise', () => {
     forAnyRandomness(() => {
       const { options, answer } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const correctRoot = options[answer].split(' ').join('')
-      expect(verbs.map((verb) => verb.root)).toContain(correctRoot)
+      expect(verbs.map((verb) => verb.root.text)).toContain(correctRoot)
     })
   })
 

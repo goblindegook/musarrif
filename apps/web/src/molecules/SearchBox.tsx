@@ -93,7 +93,7 @@ export function Search({ id, onSelect, selectedVerb }: SearchProps) {
   const renderRow = (row: Row, index: number) => {
     const isHighlighted = index === highligtedIndex
     const verb = row.kind === 'reading' ? row.reading.verb : row.verb
-    const formLabel = formatFormLabel(verb.form, verb.root)
+    const formLabel = formatFormLabel(verb.form, verb.root.text)
     const reading = row.kind === 'reading' ? row.reading : undefined
     const tenseLabel = reading && localizedParadigm(t, reading.paradigm)
     const pronounLabel = reading?.pronoun && localizedPronoun(t, reading.pronoun, true)

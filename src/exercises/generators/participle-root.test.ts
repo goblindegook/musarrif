@@ -52,7 +52,7 @@ describe('participleRootExercise', () => {
     forAnyRandomness(() => {
       const { options, answer } = participleRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const correctRoot = options[answer].split(' ').join('')
-      expect(verbs.map((verb) => verb.root)).toContain(correctRoot)
+      expect(verbs.map((verb) => verb.root.text)).toContain(correctRoot)
     })
   })
 
@@ -61,7 +61,7 @@ describe('participleRootExercise', () => {
       const easyProfile: DimensionProfile = INITIAL_DIMENSION_PROFILE
       const exercise = participleRootExercise.generate(easyProfile)
       const selectedRoot = exercise.options[exercise.answer].split(' ').join('')
-      const matchingVerbs = verbs.filter((verb) => verb.root === selectedRoot)
+      const matchingVerbs = verbs.filter((verb) => verb.root.text === selectedRoot)
       const matchesActive = matchingVerbs.some(
         (verb) => exerciseDiacritics(deriveActiveParticiple(verb)) === exercise.word,
       )

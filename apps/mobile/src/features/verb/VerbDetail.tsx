@@ -226,7 +226,7 @@ export function VerbDetail({
   const groupVerbs = group
     ? verbs.filter((item) => (group === 'kwn' ? KWN_SISTERS_IDS : ZNN_SISTERS_IDS).has(item.id))
     : []
-  const relatedForms = findVerbsByRoot(verb.root)
+  const relatedForms = findVerbsByRoot(verb.root.text)
     .filter((item) => item.id !== verb.id)
     .toSorted((a, b) => a.form - b.form)
   const masdarValues = deriveMasdar(verb).map(String)
@@ -287,11 +287,11 @@ export function VerbDetail({
           <DetailItem
             accessibilityLabel={t.rootInsights}
             label={t.root}
-            onPress={() => showInsight({ subject: 'root', arabic: verb.root })}
+            onPress={() => showInsight({ subject: 'root', arabic: verb.root.text })}
             rtl={direction === 'rtl'}
           >
             <ArabicText locale="ar" style={{ fontSize: VALUE_SIZE }}>
-              {Array.from(applyDiacriticsPreference(verb.root, diacriticsPreference)).join(' ')}
+              {Array.from(applyDiacriticsPreference(verb.root.text, diacriticsPreference)).join(' ')}
             </ArabicText>
           </DetailItem>
           <DetailItem
@@ -300,7 +300,7 @@ export function VerbDetail({
             onPress={() => showInsight({ subject: 'form', arabic: verb.lemma })}
             rtl={direction === 'rtl'}
           >
-            <Text style={{ color: theme.ink, fontSize: VALUE_SIZE }}>{formatFormLabel(verb.form, verb.root)}</Text>
+            <Text style={{ color: theme.ink, fontSize: VALUE_SIZE }}>{formatFormLabel(verb.form, verb.root.text)}</Text>
             {isTriliteralFormIDisplayVerb(verb) ? (
               <ArabicText
                 style={{

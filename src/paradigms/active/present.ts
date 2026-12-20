@@ -37,7 +37,7 @@ function deriveFeminineSingularStem(stem: readonly Morpheme[], verb: Verb): read
 
   if (isQuadriliteralVerb(verb)) return [...stem, kasra]
 
-  const [c1, _c2, c3] = verb.form === 1 ? verb.rootTokens : derivedRadicals(verb.rootTokens)
+  const [c1, _c2, c3] = verb.form === 1 ? verb.root.tokens : derivedRadicals(verb.root.tokens)
 
   // Form I defective shapes collide structurally with each other. Every other case is handled generically — see contractActivePresentDefectiveRoot.
   if (verb.form === 1) {
@@ -52,7 +52,7 @@ function deriveFeminineSingularStem(stem: readonly Morpheme[], verb: Verb): read
 }
 
 function deriveMasculinePluralStem(stem: readonly Morpheme[], verb: Verb): readonly Morpheme[] {
-  const [, , c3] = verb.rootTokens
+  const [, , c3] = verb.root.tokens
 
   // Form V: a defective root's masculine plural here takes no agreement vowel at all and only
   // the weak radical itself is dropped (the preceding vowel measure survives):
@@ -62,7 +62,7 @@ function deriveMasculinePluralStem(stem: readonly Morpheme[], verb: Verb): reado
 }
 
 function deriveFemininePluralStem(stem: readonly Morpheme[], verb: Verb): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const suffix = agreementMorpheme(SUKOON)
 
   switch (verb.form) {
@@ -104,7 +104,7 @@ function hasFathaDefectiveEnding(morphemes: readonly Morpheme[]): boolean {
 }
 
 function conjugateIndicative(verb: Verb): Record<PronounId, readonly Morpheme[]> {
-  const [c1, , c3] = verb.rootTokens
+  const [c1, , c3] = verb.root.tokens
   const stem = derivePresentStem(verb)
   const vowel = presentPrefixVowel(verb)
   const suffix = isQuadriliteralVerb(verb) || !c3.isWeak ? [agreementMorpheme(DAMMA)] : []
@@ -183,7 +183,7 @@ function jussiveForms(indicative: readonly Morpheme[], verb: Verb): readonly (re
   const final = indicative.at(-1)
   if (!final) return [indicative]
 
-  const [, c2, c3] = verb.rootTokens
+  const [, c2, c3] = verb.root.tokens
   const geminateJussiveFatha = verb.form === 9 || (c2.equals(c3) && [1, 3, 4, 6, 7, 8, 10].includes(verb.form))
   const stem = indicative.slice(0, -1)
   const finalToken = final.at(-1)
@@ -224,7 +224,7 @@ export function derivePresentMoodWords(verb: Verb, mood: Mood): Record<PronounId
 }
 
 function deriveFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return [
     radicalMorpheme(c1),
@@ -238,7 +238,7 @@ function deriveFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveFormIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return [
     measureMorpheme(TEH, FATHA),
@@ -253,7 +253,7 @@ function deriveFormIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveFormIIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return [
     radicalMorpheme(c1),
@@ -267,7 +267,7 @@ function deriveFormIIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveFormIVq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return [
     radicalMorpheme(c1),
@@ -287,13 +287,13 @@ function deriveFormIVq(verb: QuadriliteralVerb): readonly Morpheme[] {
 // to the drop.
 export function dropsInitialWaw(verb: Verb): boolean {
   if (!isTriliteralFormIVerb(verb)) return false
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   if (!c1.equals(WAW) || c2.equals(c3) || verb.retainsInitialWaw) return false
   return c3.isWeak || !formIPresentVowel(verb).equals(DAMMA)
 }
 
 function deriveFormI(verb: FormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const presentVowel = formIPresentVowel(verb)
 
   if (c2.equals(c3))
@@ -351,7 +351,7 @@ function deriveFormI(verb: FormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   return [
     radicalMorpheme(c1),
@@ -365,7 +365,7 @@ function deriveFormII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormIII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [radicalMorpheme(c1), measureMorpheme(FATHA, ALIF), radicalMorpheme(c2)]
 
   if (c2.equals(c3)) return [...prefix, measureMorpheme(SUKOON), radicalMorpheme(c3)]
@@ -374,7 +374,7 @@ function deriveFormIII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormIV(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [radicalMorpheme(c1.equals(YEH) ? WAW : c1)]
 
   if (verb.hamzaElision) return [...prefix, measureMorpheme(KASRA), radicalMorpheme(c3)]
@@ -394,7 +394,7 @@ function deriveFormIV(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormV(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [
     measureMorpheme(TEH, FATHA),
     radicalMorpheme(c1),
@@ -409,7 +409,7 @@ function deriveFormV(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormVI(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(TEH, FATHA), radicalMorpheme(c1), measureMorpheme(FATHA, ALIF)]
 
   if (c3.isWeak)
@@ -426,7 +426,7 @@ function deriveFormVI(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormVII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(NOON, SUKOON), radicalMorpheme(c1), measureMorpheme(FATHA)]
 
   if (c2.equals(c3)) return [...prefix, radicalMorpheme(c2), measureMorpheme(SHADDA)]
@@ -437,7 +437,7 @@ function deriveFormVII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormVIII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const assimilatedC1 = c1.isHamza || c1.isWeak ? TEH : c1
   const infix = resolveFormVIIIInfixConsonant(c1)
 
@@ -463,7 +463,7 @@ function deriveFormVIII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormIX(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   return [
     radicalMorpheme(c1),
@@ -477,7 +477,7 @@ function deriveFormIX(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveFormX(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(SEEN, SUKOON, TEH, FATHA), radicalMorpheme(c1)]
 
   if (c2.equals(c3) && c2.isWeak)

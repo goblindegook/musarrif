@@ -25,9 +25,9 @@ function distractorPronouns(tense: VerbTense, profile: DimensionProfile): readon
 }
 
 function buildSiblings(verb: DisplayVerb): DisplayVerb[] {
-  return formsForRoot(verb.root)
+  return formsForRoot(verb.root.text)
     .filter((f) => f !== verb.form)
-    .map((form) => (form === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, form)))
+    .map((form) => (form === 1 ? getVerb(verb.root.text, 1, 'a-a') : getVerb(verb.root.text, form)))
 }
 
 function easyCandidates(
@@ -141,7 +141,7 @@ export const conjugationExercise = defineExercise(
       options,
       answer: options.indexOf(answer),
       answerText,
-      card: { root: verb.root, form: verb.form, tense, pronoun },
+      card: { root: verb.root.text, form: verb.form, tense, pronoun },
       explanation: resolveVerbExplanationLayers(verb, tense, pronoun),
       inputModes: ['multiple-choice', 'keyboard', 'speech'],
     }

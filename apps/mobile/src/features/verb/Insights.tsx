@@ -77,7 +77,7 @@ function keyed<T>(values: readonly T[], identify: (value: T) => string): { value
 
 function labelForStep(step: DerivationStep, verb: DisplayVerb, t: Translate): string {
   if (step.type === 'root') return t('meta.root')
-  if (step.type === 'form') return t('meta.form.withNumber', { form: formatFormLabel(step.form, verb.root) })
+  if (step.type === 'form') return t('meta.form.withNumber', { form: formatFormLabel(step.form, verb.root.text) })
   if (step.type === 'pronoun') return localizedPronoun(t, step.pronounId)
   return localizedParadigm(t, step.tense)
 }
@@ -207,7 +207,7 @@ export function ExplanationParagraphs({
 }
 
 function formPattern(verb: DisplayVerb): string {
-  const templateRoot = verb.root.length > 3 ? 'فعلل' : 'فعل'
+  const templateRoot = verb.root.tokens.length > 3 ? 'فعلل' : 'فعل'
   const template = isTriliteralFormIDisplayVerb(verb)
     ? getVerb(templateRoot, 1, verb.vowels)
     : getVerb(templateRoot, verb.form)
@@ -246,7 +246,7 @@ export function Insights({
           ? [derivePassiveParticiple(verb)]
           : []
   const rootGloss = subject === 'root' ? gloss(verb.rootId) : undefined
-  const relatedVerbs = subject === 'root' ? findVerbsByRoot(verb.root).toSorted((a, b) => a.form - b.form) : []
+  const relatedVerbs = subject === 'root' ? findVerbsByRoot(verb.root.text).toSorted((a, b) => a.form - b.form) : []
   const formLayers = subject === 'form' ? resolveVerbExplanationLayers(verb, 'active.past', '3ms') : undefined
   const formParagraphs = formLayers
     ? localizedExplanation(t, {
@@ -319,7 +319,7 @@ export function Insights({
                 </Text>
               )}
               <View style={{ flexDirection: 'row-reverse', justifyContent: 'center', gap: 18 }}>
-                {keyed(Array.from(verb.root), (letter) => letter).map(({ value: letter, key }, index) => (
+                {keyed(Array.from(verb.root.text), (letter) => letter).map(({ value: letter, key }, index) => (
                   <View key={key} style={{ alignItems: 'center', minWidth: 44 }}>
                     <ArabicText
                       locale="ar"
@@ -328,10 +328,10 @@ export function Insights({
                     >
                       {letter}
                     </ArabicText>
-                    {verb.rootAnalysis.weakPositions.includes(index) && (
+                    {verb.root.weakPositions.includes(index) && (
                       <Text style={{ color: theme.accent, fontSize: 11 }}>{t('rootInfo.annotation.weak')}</Text>
                     )}
-                    {verb.rootAnalysis.hamzaPositions.includes(index) && (
+                    {verb.root.hamzaPositions.includes(index) && (
                       <Text style={{ color: theme.accent, fontSize: 11 }}>{t('rootInfo.annotation.hamzated')}</Text>
                     )}
                   </View>
@@ -341,9 +341,9 @@ export function Insights({
           </Section>
           <Section>
             <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
-              {formattedInline(localizedRootDescription(t, verb.rootAnalysis), diacriticsPreference)}
+              {formattedInline(localizedRootDescription(t, verb.root), diacriticsPreference)}
             </Text>
-            {verb.rootAnalysis.type.includes('biliteral') && (
+            {verb.root.type.includes('biliteral') && (
               <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
                 {t('rootInfo.biliteral.description')}
               </Text>
@@ -385,7 +385,7 @@ export function Insights({
               theme={theme}
               diacriticsPreference={diacriticsPreference}
             />
-            {verb.root.length === 3 && (
+            {verb.root.tokens.length === 3 && (
               <Text selectable style={{ color: theme.ink, fontSize: 16, lineHeight: 28 }}>
                 {localizedFormRelationship(t, verb.form)}
               </Text>

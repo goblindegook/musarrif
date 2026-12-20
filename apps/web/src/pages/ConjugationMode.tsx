@@ -96,7 +96,10 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
 
   useDocumentTitle(documentTitle)
 
-  const selectedVerbFormLabel = useMemo(() => formatFormLabel(selectedVerb.form, selectedVerb.root), [selectedVerb])
+  const selectedVerbFormLabel = useMemo(
+    () => formatFormLabel(selectedVerb.form, selectedVerb.root.text),
+    [selectedVerb],
+  )
 
   const handleSelect = useCallback(
     (verb: DisplayVerb, reading?: Reading) => {
@@ -113,8 +116,8 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
   }, [selectedVerb])
 
   const derivedForms = useMemo(
-    () => findVerbsByRoot(selectedVerb.root).toSorted((a, b) => a.form - b.form),
-    [selectedVerb.root],
+    () => findVerbsByRoot(selectedVerb.root.text).toSorted((a, b) => a.form - b.form),
+    [selectedVerb.root.text],
   )
 
   const sisters = useMemo(() => {
@@ -230,13 +233,13 @@ export function ConjugationMode({ verbId, voice = 'active', tense = 'past', mood
               label={t('meta.root')}
               labelLang={lang}
               labelDir={dir}
-              speechText={spell(selectedVerb.root).join(' ،')}
+              speechText={spell(selectedVerb.root.text).join(' ،')}
               onInsightsClick={() => setOpenModal('root')}
               insightsLabel={t('rootInfo.open')}
               insightsOpen={openModal === 'root'}
             >
               <RootMetaValue dir="rtl" lang="ar">
-                {Array.from(selectedVerb.root).map((letter, index) => (
+                {Array.from(selectedVerb.root.text).map((letter, index) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: list is static and never reordered, so position is its only identity
                   <span key={index}>{letter}</span>
                 ))}

@@ -67,7 +67,7 @@ function nominalsOf(verb: DisplayVerb): Array<{ kind: Kind; form: string; lexica
 }
 
 const lookup = await loadHansWehr()
-const byRoot = Map.groupBy(rootFilter ? verbs.filter((v) => v.rootId === rootFilter) : verbs, (verb) => verb.root)
+const byRoot = Map.groupBy(rootFilter ? verbs.filter((v) => v.rootId === rootFilter) : verbs, (verb) => verb.root.text)
 
 for (const [root, rootVerbs] of byRoot) {
   const { forms, nouns: allNouns } = lookup(root)

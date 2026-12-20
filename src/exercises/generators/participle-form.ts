@@ -17,9 +17,9 @@ export const participleFormExercise = defineExercise(
     const participle = kind === 'active' ? active : passive
     const word = exerciseDiacritics(participle)
 
-    const eligibleForms = formsForRoot(verb.root).filter((form) => {
+    const eligibleForms = formsForRoot(verb.root.text).filter((form) => {
       if (form === verb.form) return false
-      const alternative = getVerb(verb.root, form)
+      const alternative = getVerb(verb.root.text, form)
       const available = getAvailableParadigms(alternative)
       return kind === 'active'
         ? available.includes('active.participle') && exerciseDiacritics(deriveActiveParticiple(alternative)) !== word
@@ -34,9 +34,9 @@ export const participleFormExercise = defineExercise(
       participle: kind,
       word,
       spokenWord: participle,
-      options: options.map((form) => formatFormLabel(form, verb.root)),
+      options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer: options.indexOf(verb.form),
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation: resolveNominalExplanationLayers(
         verb,
         kind === 'active' ? 'activeParticiple' : 'passiveParticiple',

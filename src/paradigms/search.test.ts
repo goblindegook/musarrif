@@ -8,24 +8,24 @@ describe('search', () => {
   test('matches a verb when only an inflected form is provided', () => {
     const matches = search('يكتبون')
 
-    expect(matches.find((verb) => verb.root === 'كتب')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'كتب')).toBeDefined()
   })
 
   test('combines matches from multiple root candidates in the same input', () => {
     const matches = search('يكتبون قرأ')
 
-    expect(matches.find((verb) => verb.root === 'كتب')).toBeDefined()
-    expect(matches.find((verb) => verb.root === 'قرء')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'كتب')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'قرء')).toBeDefined()
   })
 
   test('returns all derived forms for a matched root', () => {
-    const forms = search('ءمن').filter((verb) => verb.root === 'ءمن')
+    const forms = search('ءمن').filter((verb) => verb.root.text === 'ءمن')
 
     expect(forms.length).toBeGreaterThan(1)
   })
 
   test('returns all derived forms for a matched root with regular hamza', () => {
-    const forms = search('ءمن').filter((verb) => verb.root === 'ءمن')
+    const forms = search('ءمن').filter((verb) => verb.root.text === 'ءمن')
 
     expect(forms.length).toBeGreaterThan(1)
   })
@@ -33,7 +33,7 @@ describe('search', () => {
   test('suggests matches when only part of the root is typed', () => {
     const matches = search('كت')
 
-    expect(matches.find((verb) => verb.root === 'كتب')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'كتب')).toBeDefined()
   })
 
   test('falls back to lemma-prefix matching for suggestions', () => {
@@ -45,7 +45,7 @@ describe('search', () => {
   test('keeps exact-root matches ahead of more distant roots', () => {
     expect(
       search('امن ب')
-        .map((verb) => verb.root)
+        .map((verb) => verb.root.text)
         .slice(0, 3),
     ).toEqual(['ءمن', 'ءمن', 'ءمن'])
   })
@@ -58,7 +58,7 @@ describe('search', () => {
   ])('matches verbs by Buckwalter input "%s"', (query, expectedRoot) => {
     const matches = search(query, { gloss: () => '', language: 'test' })
 
-    expect(matches.find((verb) => verb.root === expectedRoot)).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === expectedRoot)).toBeDefined()
   })
 
   test.each([
@@ -71,7 +71,7 @@ describe('search', () => {
   ])('matches root and lemma case-insensitively for "%s"', (query, expectedRoot) => {
     const matches = search(query, { gloss: () => '', language: 'casefold' })
 
-    expect(matches.find((verb) => verb.root === expectedRoot)).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === expectedRoot)).toBeDefined()
   })
 
   test.each([
@@ -82,13 +82,13 @@ describe('search', () => {
   ])('matches verbs by romanised digraph input "%s"', (query, expectedRoot) => {
     const matches = search(query, { gloss: () => '', language: 'digraph' })
 
-    expect(matches.find((verb) => verb.root === expectedRoot)).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === expectedRoot)).toBeDefined()
   })
 
   test('matches a root-triplet romanised digraph without vowels between consonants', () => {
     const matches = search('khrj', { gloss: () => '', language: 'digraph' })
 
-    expect(matches.find((verb) => verb.root === 'خرج')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'خرج')).toBeDefined()
   })
 
   test('matches verbs by translated text', () => {
@@ -168,6 +168,6 @@ describe('search', () => {
   })
 
   test('finds verbs with restricted paradigms from their forms', () => {
-    expect(search('لَسْتُ').map((verb) => verb.root)).toContain('ليس')
+    expect(search('لَسْتُ').map((verb) => verb.root.text)).toContain('ليس')
   })
 })

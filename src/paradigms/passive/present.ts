@@ -44,7 +44,7 @@ function regularSuffix(mood: Mood, pronounId: PronounId): readonly Morpheme[] {
 }
 
 function buildC1SegmentFormI(verb: FormIVerb, pronounId: PronounId): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   if (c2.equals(c3)) {
     if (!isFemininePlural(pronounId)) return [radicalMorpheme(c1), measureMorpheme(FATHA)]
@@ -63,7 +63,7 @@ function buildC1SegmentFormI(verb: FormIVerb, pronounId: PronounId): readonly Mo
 }
 
 function buildC2SegmentFormI(verb: FormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [, c2, c3] = verb.rootTokens
+  const [, c2, c3] = verb.root.tokens
 
   if (verb.hamzaElision) return []
 
@@ -80,13 +80,13 @@ function buildC2SegmentFormI(verb: FormIVerb, pronounId: PronounId, mood: Mood):
 }
 
 function buildC3SegmentFormI(verb: FormIVerb, pronounId: PronounId): readonly Morpheme[] {
-  const [, c2, c3] = verb.rootTokens
+  const [, c2, c3] = verb.root.tokens
   if (c3.isWeak || (c2.equals(c3) && !isFemininePlural(pronounId))) return []
   return [radicalMorpheme(c3)]
 }
 
 function buildSuffixFormI(verb: FormIVerb, mood: Mood, pronounId: PronounId): readonly Morpheme[] {
-  const [, c2, c3] = verb.rootTokens
+  const [, c2, c3] = verb.root.tokens
   if (c2.equals(c3)) return geminateSuffix(mood, pronounId)
   if (c3.isWeak) return [measureMorpheme(FATHA), ...defectiveSuffix(mood, pronounId)]
   return regularSuffix(mood, pronounId)
@@ -102,7 +102,7 @@ function derivePassivePresentStemFormI(verb: FormIVerb, pronounId: PronounId, mo
 }
 
 function derivePassivePresentStemFormII(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   return [
     radicalMorpheme(c1),
@@ -115,7 +115,7 @@ function derivePassivePresentStemFormII(verb: NonFormIVerb, pronounId: PronounId
 }
 
 function derivePassivePresentStemFormIII(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const prefix = [radicalMorpheme(c1), measureMorpheme(FATHA, ALIF), radicalMorpheme(c2)]
 
   if (c2.equals(c3)) {
@@ -128,7 +128,7 @@ function derivePassivePresentStemFormIII(verb: NonFormIVerb, pronounId: PronounI
 }
 
 function derivePassivePresentStemFormIV(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const moodSuffix = regularSuffix(mood, pronounId)
   const initial = c1.equals(YEH) ? WAW : c1
 
@@ -170,7 +170,7 @@ function derivePassivePresentStemFormIV(verb: NonFormIVerb, pronounId: PronounId
 }
 
 function derivePassivePresentStemFormV(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   return [
     measureMorpheme(TEH, FATHA),
@@ -183,7 +183,7 @@ function derivePassivePresentStemFormV(verb: NonFormIVerb, pronounId: PronounId,
 }
 
 function derivePassivePresentStemFormVI(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const prefix = [measureMorpheme(TEH, FATHA), radicalMorpheme(c1), measureMorpheme(FATHA, ALIF), radicalMorpheme(c2)]
 
   if (!c3.isWeak && c2.equals(c3)) {
@@ -197,7 +197,7 @@ function derivePassivePresentStemFormVI(verb: NonFormIVerb, pronounId: PronounId
 }
 
 function derivePassivePresentStemFormVII(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const prefix = [measureMorpheme(NOON, SUKOON), radicalMorpheme(c1), measureMorpheme(FATHA)]
 
   if (c2.equals(c3)) {
@@ -227,7 +227,7 @@ function derivePassivePresentStemFormVII(verb: NonFormIVerb, pronounId: PronounI
 }
 
 function derivePassivePresentStemFormVIII(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const infix = resolveFormVIIIInfixConsonant(c1)
   const moodSuffix = regularSuffix(mood, pronounId)
 
@@ -276,7 +276,7 @@ function derivePassivePresentStemFormVIII(verb: NonFormIVerb, pronounId: Pronoun
 }
 
 function derivePassivePresentStemFormIX(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   return [
     radicalMorpheme(c1),
@@ -291,7 +291,7 @@ function derivePassivePresentStemFormIX(verb: NonFormIVerb, pronounId: PronounId
 }
 
 function derivePassivePresentStemFormX(verb: NonFormIVerb, pronounId: PronounId, mood: Mood): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(SEEN, SUKOON, TEH, FATHA), radicalMorpheme(c1)]
   const moodSuffix = regularSuffix(mood, pronounId)
 
@@ -333,7 +333,7 @@ function derivePassivePresentStemFormIq(
   pronounId: PronounId,
   mood: Mood,
 ): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     radicalMorpheme(c1),
     measureMorpheme(FATHA),
@@ -351,7 +351,7 @@ function derivePassivePresentStemFormIIq(
   pronounId: PronounId,
   mood: Mood,
 ): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     measureMorpheme(TEH, FATHA),
     radicalMorpheme(c1),
@@ -370,7 +370,7 @@ function derivePassivePresentStemFormIIIq(
   pronounId: PronounId,
   mood: Mood,
 ): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     radicalMorpheme(c1),
     measureMorpheme(SUKOON),
@@ -388,7 +388,7 @@ function derivePassivePresentStemFormIVq(
   pronounId: PronounId,
   mood: Mood,
 ): readonly Morpheme[] {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   const geminate = isFemininePlural(pronounId)
     ? [measureMorpheme(SUKOON), radicalMorpheme(c4), measureMorpheme(FATHA), radicalMorpheme(c4)]
     : [measureMorpheme(FATHA), radicalMorpheme(c4), measureMorpheme(SHADDA)]
@@ -488,7 +488,7 @@ function stemVariants(verb: Verb, pronounId: PronounId, mood: Mood): readonly (r
 
   // A jussive that keeps a fatḥa on a sound final radical is the contracted doubled form (يُمَدَّ).
   // It also takes kasra (يُمَدِّ) and the feminine plural stem without its ending (يُمْدَدْ).
-  if (mood !== 'jussive' || verb.rootTokens.at(-1)?.isWeak || !final?.equals([FATHA])) return [stem]
+  if (mood !== 'jussive' || verb.root.tokens.at(-1)?.isWeak || !final?.equals([FATHA])) return [stem]
 
   return [
     stem,

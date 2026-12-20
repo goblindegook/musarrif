@@ -26,7 +26,7 @@ export const verbMasdarExercise = defineExercise(
       options,
       answer: answerIndex,
       answerText: [masdar],
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation,
       inputModes: verb.form !== 1 ? ['multiple-choice', 'keyboard', 'speech'] : ['multiple-choice'],
     }
@@ -38,7 +38,7 @@ function buildOptions(verb: DisplayVerb, answer: string, stopList: readonly stri
   const generators = [
     formDistractor(verb),
     rootDistractor(verb),
-    Array.from(verb.rootTokens).some((t) => t.isWeak) ? weakRootDistractor(verb) : null,
+    Array.from(verb.root.tokens).some((t) => t.isWeak) ? weakRootDistractor(verb) : null,
     singleLetterWordDistractor(answer),
   ].filter((g) => g != null)
 
@@ -47,13 +47,13 @@ function buildOptions(verb: DisplayVerb, answer: string, stopList: readonly stri
 
 function formDistractor(verb: DisplayVerb): () => string {
   return () => {
-    const candidate = randomGeneratedVerb(verb.root)
+    const candidate = randomGeneratedVerb(verb.root.text)
     return exerciseDiacritics(String(random(deriveMasdar(candidate))))
   }
 }
 
 function rootDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root)
+  const rootGenerator = singleLetterWordDistractor(verb.root.text)
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
@@ -62,7 +62,7 @@ function rootDistractor(verb: DisplayVerb): () => string {
 }
 
 function weakRootDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = weakAlternativeRootDistractor(verb.root)
+  const rootGenerator = weakAlternativeRootDistractor(verb.root.text)
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)

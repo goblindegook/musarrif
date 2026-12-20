@@ -60,7 +60,7 @@ function formFilterLabel(option: string): string {
 
 function matchesFormFilter(verb: DisplayVerb, option: string): boolean {
   const quad = option.endsWith('q')
-  return verb.root.length === (quad ? 4 : 3) && verb.form === Number(quad ? option.slice(0, -1) : option)
+  return verb.root.tokens.length === (quad ? 4 : 3) && verb.form === Number(quad ? option.slice(0, -1) : option)
 }
 
 const Query = v.object({
@@ -138,7 +138,7 @@ function matchesVerbFilters(
   if (group === 'kana' && !KWN_SISTERS_IDS.has(verb.id)) return false
   if (group === 'zanna' && !ZNN_SISTERS_IDS.has(verb.id)) return false
   if (root.length === 0) return true
-  return root.every((shape) => verb.rootAnalysis.type.includes(shape))
+  return root.every((shape) => verb.root.type.includes(shape))
 }
 
 function filterVerbs({ filters, sort }: Query, favouriteVerbIds: ReadonlySet<string>): DisplayVerb[] {

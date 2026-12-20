@@ -211,17 +211,17 @@ function randomVerbFromPool(
 ): DisplayVerb {
   const triliterals = verbs.filter(
     (verb) =>
-      verb.root.length === 3 &&
+      verb.root.tokens.length === 3 &&
       (excludedVerbIds == null || !excludedVerbIds.has(verb.id)) &&
       (constraints?.tense == null || getAvailableParadigms(verb).includes(constraints.tense)),
   )
   const availableForms = formPool(profile.forms)
   const availableRootTypes = rootTypesPool(profile.rootTypes)
   let pool = triliterals.filter(
-    ({ root, form }) => availableForms.includes(form) && availableRootTypes.includes(getSrsRootType(root)),
+    ({ root, form }) => availableForms.includes(form) && availableRootTypes.includes(getSrsRootType(root.text)),
   )
   if (constraints?.form) pool = pool.filter((v) => v.form === constraints.form)
-  if (constraints?.rootType) pool = pool.filter((v) => getSrsRootType(v.root) === constraints.rootType)
+  if (constraints?.rootType) pool = pool.filter((v) => getSrsRootType(v.root.text) === constraints.rootType)
   return random(pool.length > 0 ? pool : triliterals)
 }
 

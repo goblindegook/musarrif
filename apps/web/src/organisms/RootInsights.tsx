@@ -1,8 +1,7 @@
 import { styled } from 'goober'
 import { useMemo } from 'preact/hooks'
 import { localizedRootDescription } from '../../../../src/localization.explanation.ts'
-import { analyzeRoot } from '../../../../src/paradigms/roots.ts'
-import { tokenize } from '../../../../src/paradigms/tokens.ts'
+import type { Root } from '../../../../src/paradigms/verb-types'
 import { findVerbsByRoot } from '../../../../src/paradigms/verbs.ts'
 import { FormattedText } from '../atoms/FormattedText.tsx'
 import { Heading } from '../atoms/Heading.tsx'
@@ -11,11 +10,10 @@ import { Text } from '../atoms/Text.tsx'
 import { useI18n } from '../hooks/useI18n.tsx'
 import { VerbPill } from '../molecules/VerbPill'
 
-export const RootInsights = ({ root, rootId }: { root: string; rootId: string }) => {
+export const RootInsights = ({ root, rootId }: { root: Root; rootId: string }) => {
   const { t, gloss, dir, lang } = useI18n()
-  const rootAnalysis = analyzeRoot(tokenize(root))
   const rootGloss = gloss(rootId)
-  const derivedForms = useMemo(() => findVerbsByRoot(root).toSorted((a, b) => a.form - b.form), [root])
+  const derivedForms = useMemo(() => findVerbsByRoot(root.text).toSorted((a, b) => a.form - b.form), [root])
   return (
     <>
       <RootDisplay>
@@ -27,9 +25,9 @@ export const RootInsights = ({ root, rootId }: { root: string; rootId: string })
           </Text>
         )}
         <RootLetters dir="rtl" lang="ar">
-          {Array.from(root).map((letter, index) => {
-            const isWeak = rootAnalysis.weakPositions.includes(index)
-            const isHamza = rootAnalysis.hamzaPositions.includes(index)
+          {Array.from(root.text).map((letter, index) => {
+            const isWeak = root.weakPositions.includes(index)
+            const isHamza = root.hamzaPositions.includes(index)
             return (
               // biome-ignore lint/suspicious/noArrayIndexKey: list is static and never reordered, so position is its only identity
               <RootLetter key={index} weak={isWeak} hamza={isHamza}>
@@ -41,8 +39,8 @@ export const RootInsights = ({ root, rootId }: { root: string; rootId: string })
           })}
         </RootLetters>
       </RootDisplay>
-      <FormattedText dir={dir} lang={lang} text={localizedRootDescription(t, rootAnalysis)} />
-      {rootAnalysis.type.includes('biliteral') && (
+      <FormattedText dir={dir} lang={lang} text={localizedRootDescription(t, root)} />
+      {root.type.includes('biliteral') && (
         <Text dir={dir} lang={lang}>
           {t('rootInfo.biliteral.description')}
         </Text>

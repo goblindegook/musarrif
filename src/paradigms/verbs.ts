@@ -16,14 +16,13 @@ import type {
   Passive,
   Preposition,
   QuadriliteralForm,
-  QuadriliteralRoot,
   QuadriliteralRootTokens,
-  RootKind,
-  RootTokens,
+  Root,
+  RootLength,
+  RootText,
   TriliteralDisplayVerb,
   TriliteralForm,
   TriliteralFormIVerb,
-  TriliteralRoot,
   TriliteralRootTokens,
   Valency,
   Verb,
@@ -95,42 +94,29 @@ interface RawVerb {
   prepositions?: readonly Preposition[]
 }
 
-function tokenizeRoot(root: string): RootTokens {
-  const rootTokens = tokenize(root)
-  if (rootTokens.length === 3) return rootTokens as TriliteralRootTokens
-  if (rootTokens.length === 4) return rootTokens as QuadriliteralRootTokens
-  throw new Error(`Unsupported root length ${rootTokens.length} for ${root}`)
-}
+type VerbRoot = Root<TriliteralRootTokens> | Root<QuadriliteralRootTokens>
 
 const rootData = memoize(
-  (root: string) => root,
-  (root: string) => {
-    const rootTokens = tokenizeRoot(root)
-    return { rootTokens, rootAnalysis: analyzeRoot(rootTokens) }
+  (text: string) => text,
+  (text: string): VerbRoot => {
+    const tokens = tokenize(text)
+    if (tokens.length !== text.length || (tokens.length !== 3 && tokens.length !== 4))
+      throw new Error(`Unsupported root length ${tokens.length} for ${text}`)
+    return { text, tokens, ...analyzeRoot(tokens) } as VerbRoot
   },
   { capacity: 10000 },
 )
 
-function isTriliteralRoot(root: string): root is TriliteralRoot {
-  return root.length === 3
-}
-
-function isQuadriliteralRoot(root: string): root is QuadriliteralRoot {
+function isQuadriliteralRoot(root: string): root is RootText<4> {
   return root.length === 4
 }
 
-export function toTriliteralRoot(root: string): TriliteralRoot {
-  if (!isTriliteralRoot(root)) throw new Error(`Expected triliteral root, received ${root}`)
-  return root
-}
-
-function toQuadriliteralRoot(root: string): QuadriliteralRoot {
-  if (!isQuadriliteralRoot(root)) throw new Error(`Expected quadriliteral root, received ${root}`)
-  return root
+function hasFourRadicals(root: VerbRoot): root is Root<QuadriliteralRootTokens> {
+  return root.tokens.length === 4
 }
 
 export function isTriliteralFormIDisplayVerb(verb: DisplayVerb): verb is TriliteralDisplayVerb<1> {
-  return verb.form === 1 && verb.rootTokens.length === 3
+  return verb.form === 1 && verb.root.tokens.length === 3
 }
 
 function isFormIVerbInput(verb: Verb): verb is TriliteralFormIVerb {
@@ -163,7 +149,7 @@ function formIVerbId(rootId: string, vowels: FormIPattern): string {
 }
 
 function buildDisplayVerb<T extends Verb>(verb: T, synthetic?: true): VerbBase<T> {
-  const rootId = transliterate(verb.root)
+  const rootId = transliterate(verb.root.text)
   let lemma: string | undefined
   return {
     ...verb,
@@ -178,18 +164,15 @@ function buildDisplayVerb<T extends Verb>(verb: T, synthetic?: true): VerbBase<T
 }
 
 function parseRawVerb(raw: RawVerb): DisplayVerb {
-  const root = transliterateReverse(raw.root)
-  const { rootTokens, rootAnalysis } = rootData(root)
+  const root = rootData(transliterateReverse(raw.root))
 
-  if (rootTokens.length === 4) {
+  if (hasFourRadicals(root)) {
     if (!QUADRILITERAL_FORMS.includes(raw.form as QuadriliteralForm))
-      throw new Error(`Quadriliteral root ${root} cannot use Form ${raw.form}`)
+      throw new Error(`Quadriliteral root ${root.text} cannot use Form ${raw.form}`)
 
     return buildDisplayVerb({
       ...raw,
-      root: toQuadriliteralRoot(root),
-      rootTokens,
-      rootAnalysis,
+      root,
       form: raw.form as QuadriliteralForm,
       valency: raw.valency ?? [],
     })
@@ -198,9 +181,7 @@ function parseRawVerb(raw: RawVerb): DisplayVerb {
   if (raw.form === 1) {
     return buildDisplayVerb({
       ...raw,
-      root: toTriliteralRoot(root),
-      rootTokens,
-      rootAnalysis,
+      root,
       form: 1,
       vowels: raw.vowels ?? 'a-a',
       valency: raw.valency ?? [],
@@ -209,9 +190,7 @@ function parseRawVerb(raw: RawVerb): DisplayVerb {
 
   return buildDisplayVerb({
     ...raw,
-    root: toTriliteralRoot(root),
-    rootTokens,
-    rootAnalysis,
+    root,
     form: raw.form as Exclude<TriliteralForm, 1>,
     valency: raw.valency ?? [],
   })
@@ -234,11 +213,11 @@ export function frequencyRank(verb: DisplayVerb): number {
 }
 
 export function findVerbsByRoot(query: string): readonly DisplayVerb[] {
-  return verbs.filter((verb) => verb.root === query)
+  return verbs.filter((verb) => verb.root.text === query)
 }
 
 export function findVerbsByRootPrefix(prefix: string): readonly DisplayVerb[] {
-  return verbs.filter((verb) => verb.root.startsWith(prefix))
+  return verbs.filter((verb) => verb.root.text.startsWith(prefix))
 }
 
 export function getVerbById(id: string): DisplayVerb | undefined {
@@ -270,7 +249,7 @@ function findVerb<Root extends string, Form extends AllowedFormForRoot<Root>>(
       : pattern
 
   return verbs.find((entry) => {
-    if (String(entry.root) !== String(root) && entry.rootId !== root) return false
+    if (entry.root.text !== String(root) && entry.rootId !== root) return false
     if (entry.form !== form) return false
     return form !== 1 || formIPattern == null || (isTriliteralFormIDisplayVerb(entry) && entry.vowels === formIPattern)
   }) as DisplayVerbForRootAndForm<Root, Form> | undefined
@@ -279,7 +258,7 @@ function findVerb<Root extends string, Form extends AllowedFormForRoot<Root>>(
 export function getVerb<Root extends string, Form extends AllowedFormForRoot<Root>>(
   root: Root,
   form: Form,
-  vowels?: RootKind<Root> extends 'quadriliteral' ? never : FormIPattern,
+  vowels?: RootLength<Root> extends 4 ? never : FormIPattern,
 ): DisplayVerbForRootAndForm<Root, Form>
 export function getVerb(root: string, form: TriliteralForm, vowels?: FormIPattern): DisplayVerb {
   const existingVerb = findVerb(root, form, vowels)
@@ -289,18 +268,16 @@ export function getVerb(root: string, form: TriliteralForm, vowels?: FormIPatter
 }
 
 function synthesizeVerb<Root extends string, Form extends AllowedFormForRoot<Root>>(
-  root: Root,
+  text: Root,
   form: Form,
   vowels?: FormIPattern,
 ): DisplayVerb {
-  const { rootTokens, rootAnalysis } = rootData(root)
+  const root = rootData(text)
 
-  if (rootTokens.length === 4) {
+  if (hasFourRadicals(root)) {
     return buildDisplayVerb(
       {
-        root: toQuadriliteralRoot(root),
-        rootTokens,
-        rootAnalysis,
+        root,
         form: clamp(form, 1, 4) as QuadriliteralForm,
       },
       true,
@@ -309,19 +286,14 @@ function synthesizeVerb<Root extends string, Form extends AllowedFormForRoot<Roo
 
   // No attested Form VII or IX verb has a personal passive (VII is reflexive, IX intransitive).
   const passive = [7, 9].includes(form) ? 'impersonal' : undefined
-  return buildDisplayVerb(
-    form === 1
-      ? { root: toTriliteralRoot(root), rootTokens, rootAnalysis, form, vowels: vowels ?? 'a-a', passive }
-      : { root: toTriliteralRoot(root), rootTokens, rootAnalysis, form, passive },
-    true,
-  )
+  return buildDisplayVerb(form === 1 ? { root, form, vowels: vowels ?? 'a-a', passive } : { root, form, passive }, true)
 }
 
 const ALL_PARADIGMS: readonly VerbParadigm[] = [...ALL_TENSES, 'active.participle', 'passive.participle', 'masdar']
 
 export function getAvailableParadigms(verb: Verb): VerbParadigm[] {
-  if (isTriliteralFormIVerb(verb) && verb.root === 'ليس') return ['active.past']
-  if (isTriliteralFormIVerb(verb) && verb.root === 'زيل')
+  if (isTriliteralFormIVerb(verb) && verb.root.text === 'ليس') return ['active.past']
+  if (isTriliteralFormIVerb(verb) && verb.root.text === 'زيل')
     return [
       'active.past',
       'active.present.indicative',

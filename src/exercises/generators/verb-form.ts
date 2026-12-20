@@ -25,11 +25,14 @@ export const verbFormExercise = defineExercise(
       .filter((reading) => reading.pronoun != null)
       .map((reading) => reading.verb.form)
     // Built verbs outside the dataset are invisible to the analyser, so they are still conjugated and compared.
-    const eligibleForms = formsForRoot(verb.root).filter(
+    const eligibleForms = formsForRoot(verb.root.text).filter(
       (f) =>
         !readForms.includes(f) &&
         exerciseDiacritics(
-          String(conjugate(f === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, f), tense)[pronoun][0] ?? ''),
+          String(
+            conjugate(f === 1 ? getVerb(verb.root.text, 1, 'a-a') : getVerb(verb.root.text, f), tense)[pronoun][0] ??
+              '',
+          ),
         ) !== word,
     )
 
@@ -41,9 +44,9 @@ export const verbFormExercise = defineExercise(
       dimensions: ['forms', 'rootTypes'],
       word,
       spokenWord: conjugatedVerb,
-      options: options.map((form) => formatFormLabel(form, verb.root)),
+      options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer,
-      card: { root: verb.root, form: verb.form, tense, pronoun },
+      card: { root: verb.root.text, form: verb.form, tense, pronoun },
       explanation,
       inputModes: ['multiple-choice'],
     }

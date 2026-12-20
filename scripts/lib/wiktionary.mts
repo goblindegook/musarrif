@@ -365,7 +365,7 @@ export async function fetchParadigms(verb: DisplayVerb): Promise<ParsedParadigms
     return parseConjugationTable(
       await fetchHtml(applyDiacriticsPreference(verb.lemma, 'none')),
       verb.lemma,
-      verb.root,
+      verb.root.text,
       verb.form,
       vowels,
     )
@@ -373,7 +373,7 @@ export async function fetchParadigms(verb: DisplayVerb): Promise<ParsedParadigms
     // A wrongly derived lemma lands on another verb's page (خار for خَوِرَ); the bare radicals name
     // the page of a verb that keeps all three, and match its caption once diacritics are stripped.
     if (verb.form !== 1) throw error
-    return parseConjugationTable(await fetchHtml(verb.root), verb.root, verb.root, verb.form, vowels)
+    return parseConjugationTable(await fetchHtml(verb.root.text), verb.root.text, verb.root.text, verb.form, vowels)
   }
 }
 

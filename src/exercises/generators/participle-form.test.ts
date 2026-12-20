@@ -84,7 +84,7 @@ describe('participleFormExercise', () => {
       const easyProfile: DimensionProfile = INITIAL_DIMENSION_PROFILE
       const exercise = participleFormExercise.generate(easyProfile)
       const selectedForm = exercise.options[exercise.answer]
-      const selectedFormVerbs = verbs.filter((verb) => formatFormLabel(verb.form, verb.root) === selectedForm)
+      const selectedFormVerbs = verbs.filter((verb) => formatFormLabel(verb.form, verb.root.text) === selectedForm)
       const activeMatch = selectedFormVerbs.some(
         (verb) =>
           getAvailableParadigms(verb).includes('active.participle') &&

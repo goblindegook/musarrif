@@ -20,7 +20,7 @@ import { agreementMorpheme, type Morpheme, measureMorpheme, radicalMorpheme, Wor
 import { derivePresentMoodWords } from './present'
 
 export function conjugateImperative(verb: Verb): Record<PronounId, readonly Word[]> {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   return mapRecord(derivePresentMoodWords(verb, 'jussive'), (jussives, pronounId) => {
     if (!pronounId.startsWith('2')) return []

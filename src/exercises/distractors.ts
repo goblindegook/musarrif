@@ -18,7 +18,7 @@ type DistractorNormaliser = (distractor: string) => string
 
 const WEAK_LETTER_REPLACEMENTS = [WAW, YEH, ALIF, ALIF_MAQSURA]
 
-const RANDOM_LETTERS = [...Array.from(new Set(verbs.flatMap((verb) => verb.rootTokens))), WAW, YEH, ALIF, ALIF_MAQSURA]
+const RANDOM_LETTERS = [...Array.from(new Set(verbs.flatMap((verb) => verb.root.tokens))), WAW, YEH, ALIF, ALIF_MAQSURA]
 
 export function readingsOf(word: string): readonly Reading[] {
   return analyse(word).filter((reading) => exerciseDiacritics(reading.form) === word)

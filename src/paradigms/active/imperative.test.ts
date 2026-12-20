@@ -15,7 +15,7 @@ describe('imperative', () => {
   test('all conjugations begin with alif hamza or alif madda', () => {
     fc.assert(
       fc.property(
-        arbitraryVerb.filter(({ form, root }) => root.length === 3 && form === 4),
+        arbitraryVerb.filter(({ form, root }) => root.tokens.length === 3 && form === 4),
         arbitraryPronoun,
         (verb, pronounId) => {
           expect(['\u0622', '\u0623'].includes(String(conjugateImperative(verb)[pronounId][0])[0])).toMatchT(true)

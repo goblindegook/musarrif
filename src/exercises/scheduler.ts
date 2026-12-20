@@ -139,7 +139,7 @@ export function nextExercise(
     const { rootType, form, tense, pronoun, category } = parseCardKey(dueKey)
     const generator = weightedRandomSrs(generatorsFor(dueKey), exerciseWeight)
     const hasVerb = verbs.some(
-      (v) => (rootType == null || getSrsRootType(v.root) === rootType) && (form == null || v.form === form),
+      (v) => (rootType == null || getSrsRootType(v.root.text) === rootType) && (form == null || v.form === form),
     )
     if (hasVerb) return generator.generate(profile, { rootType, form, tense, pronoun, category })
   }

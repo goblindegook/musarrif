@@ -45,10 +45,10 @@ export function filterVerbs(filters: FilterState, favouriteVerbIDs: ReadonlySet<
   if (filters.form) {
     const isQuadriliteral = filters.form.endsWith('q')
     const targetForm = Number(isQuadriliteral ? filters.form.slice(0, -1) : filters.form)
-    list = list.filter((verb) => verb.form === targetForm && (verb.root.length === 4) === isQuadriliteral)
+    list = list.filter((verb) => verb.form === targetForm && (verb.root.tokens.length === 4) === isQuadriliteral)
   }
   if (filters.rootShapes.length > 0) {
-    list = list.filter((verb) => filters.rootShapes.every((shape) => verb.rootAnalysis.type.includes(shape)))
+    list = list.filter((verb) => filters.rootShapes.every((shape) => verb.root.type.includes(shape)))
   }
   if (filters.group === 'favourites') list = list.filter((verb) => favouriteVerbIDs.has(verb.id))
   if (filters.group === 'kana') list = list.filter((verb) => KWN_SISTERS_IDS.has(verb.id))

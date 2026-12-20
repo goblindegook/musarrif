@@ -65,7 +65,7 @@ function toConjugation({ stem, suffix = [], suffix3sd = [] }: PassivePastParams)
 }
 
 function derivePassivePastFormI(verb: FormIVerb): PassivePastParams {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   if (c3.isWeak)
     return {
@@ -106,7 +106,7 @@ function derivePassivePastFormI(verb: FormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormII(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   return {
     stem: [
@@ -122,7 +122,7 @@ function derivePassivePastFormII(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIII(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   if (c2.equals(c3))
     return {
@@ -144,7 +144,7 @@ function derivePassivePastFormIII(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIV(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(HAMZA, DAMMA), radicalMorpheme(c1.isHamza || c1.isWeak ? WAW : c1)]
 
   if (verb.hamzaElision)
@@ -207,7 +207,7 @@ function derivePassivePastFormV(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormVI(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   if (c2.equals(c3) && !c3.isWeak)
     return {
@@ -230,7 +230,7 @@ function derivePassivePastFormVI(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormVII(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   if (c2.equals(c3))
     return {
@@ -268,7 +268,7 @@ function derivePassivePastFormVII(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormVIII(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const infix = resolveFormVIIIInfixConsonant(c1)
 
   if (c2.equals(c3))
@@ -328,7 +328,7 @@ function derivePassivePastFormVIII(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIX(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   return {
     stem: [
@@ -343,7 +343,7 @@ function derivePassivePastFormIX(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormX(verb: NonFormIVerb): PassivePastParams {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = measureMorpheme(ALIF, DAMMA, SEEN, SUKOON, TEH, DAMMA)
 
   if (c2.equals(c3) && c2.isWeak)
@@ -393,7 +393,7 @@ function derivePassivePastFormX(verb: NonFormIVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIq(verb: QuadriliteralVerb): PassivePastParams {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return {
     stem: [
@@ -409,7 +409,7 @@ function derivePassivePastFormIq(verb: QuadriliteralVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIIq(verb: QuadriliteralVerb): PassivePastParams {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return {
     stem: [
@@ -427,7 +427,7 @@ function derivePassivePastFormIIq(verb: QuadriliteralVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIIIq(verb: QuadriliteralVerb): PassivePastParams {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return {
     stem: [
@@ -445,7 +445,7 @@ function derivePassivePastFormIIIq(verb: QuadriliteralVerb): PassivePastParams {
 }
 
 function derivePassivePastFormIVq(verb: QuadriliteralVerb): PassivePastParams {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
 
   return {
     stem: [

@@ -168,7 +168,7 @@ function rootsOwnedByOtherVerbs(verb: DisplayVerb): ReadonlySet<string> {
   return new Set(
     (verbs as readonly DisplayVerb[])
       .filter((other) => other.id !== verb.id && other.form === verb.form)
-      .map((other) => normalizeRoot(other.root)),
+      .map((other) => normalizeRoot(other.root.text)),
   )
 }
 
@@ -244,7 +244,7 @@ async function resolve(
 }
 
 export function toFormKey(verb: DisplayVerb): string {
-  return formatFormLabel(verb.form, verb.root).replace(/q$/, '')
+  return formatFormLabel(verb.form, verb.root.text).replace(/q$/, '')
 }
 
 // Short vowels and sukūn go, shadda stays: stripping it too would query أم for أَمَّ and resolve a
@@ -300,9 +300,9 @@ async function pickByPresentVowel(
 export async function resolveVerb(verb: DisplayVerb, rateMs = 0): Promise<ResolvedLexeme | undefined> {
   const formKey = toFormKey(verb)
   const owned = rootsOwnedByOtherVerbs(verb)
-  const vocalised = await resolve(verb.lemma, verb.root, owned, rateMs)
+  const vocalised = await resolve(verb.lemma, verb.root.text, owned, rateMs)
   const candidates =
-    vocalised.get(formKey) ?? (await resolve(unvocalise(verb.lemma), verb.root, owned, rateMs)).get(formKey)
+    vocalised.get(formKey) ?? (await resolve(unvocalise(verb.lemma), verb.root.text, owned, rateMs)).get(formKey)
   if (!candidates?.length) return undefined
   if (candidates.length === 1 || !isTriliteralFormIDisplayVerb(verb)) return candidates[0]
   return (await pickByPresentVowel(candidates, verb.vowels.split('-')[1], rateMs)) ?? candidates[0]

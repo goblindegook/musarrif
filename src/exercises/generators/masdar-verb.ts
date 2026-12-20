@@ -29,7 +29,7 @@ export const masdarVerbExercise = defineExercise(
       options,
       answer,
       answerText: [String(verb.lemma)],
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation,
       inputModes: ['multiple-choice', 'keyboard', 'speech'],
     }
@@ -43,7 +43,7 @@ function buildOptions(verb: DisplayVerb, word: string): readonly string[] {
   const generators = [
     sameRootDifferentFormDistractor(verb),
     singleLetterDistractor(verb),
-    verb.rootTokens.some((t) => t.isWeak) ? weakAlternativeDistractor(verb) : null,
+    verb.root.tokens.some((t) => t.isWeak) ? weakAlternativeDistractor(verb) : null,
     mediumDifferentFormSingleLetterDistractor(verb),
   ].filter((generator) => generator != null)
 
@@ -56,13 +56,13 @@ function buildOptions(verb: DisplayVerb, word: string): readonly string[] {
 
 function sameRootDifferentFormDistractor(verb: DisplayVerb): () => string {
   return () => {
-    const candidate = randomGeneratedVerb(verb.root)
+    const candidate = randomGeneratedVerb(verb.root.text)
     return exerciseDiacritics(candidate.lemma)
   }
 }
 
 function weakAlternativeDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = weakAlternativeRootDistractor(verb.root)
+  const rootGenerator = weakAlternativeRootDistractor(verb.root.text)
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
@@ -71,7 +71,7 @@ function weakAlternativeDistractor(verb: DisplayVerb): () => string {
 }
 
 function singleLetterDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root)
+  const rootGenerator = singleLetterWordDistractor(verb.root.text)
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
@@ -80,7 +80,7 @@ function singleLetterDistractor(verb: DisplayVerb): () => string {
 }
 
 function mediumDifferentFormSingleLetterDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root)
+  const rootGenerator = singleLetterWordDistractor(verb.root.text)
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator())

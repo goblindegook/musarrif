@@ -25,7 +25,7 @@ export const verbParticipleExercise = defineExercise(
       options,
       answer: options.indexOf(answer),
       answerText: [kind === 'active' ? active : passive],
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation: resolveNominalExplanationLayers(
         verb,
         kind === 'active' ? 'activeParticiple' : 'passiveParticiple',
@@ -41,7 +41,7 @@ function buildOptions(verb: DisplayVerb, answer: string, kind: Participle): read
   const generators = [
     formDistractor(verb, kind),
     rootDistractor(verb, kind),
-    verb.rootTokens.some((t) => t.isWeak) ? weakRootDistractor(verb, kind) : null,
+    verb.root.tokens.some((t) => t.isWeak) ? weakRootDistractor(verb, kind) : null,
     singleLetterWordDistractor(answer),
     oppositeParticipleDistractor(verb, kind),
   ].filter((generator) => generator != null)
@@ -51,14 +51,14 @@ function buildOptions(verb: DisplayVerb, answer: string, kind: Participle): read
 
 function formDistractor(verb: DisplayVerb, kind: Participle): () => string {
   return () => {
-    const alternative = randomGeneratedVerb(verb.root)
+    const alternative = randomGeneratedVerb(verb.root.text)
     const participle = kind === 'active' ? deriveActiveParticiple(alternative) : derivePassiveParticiple(alternative)
     return exerciseDiacritics(participle)
   }
 }
 
 function rootDistractor(verb: DisplayVerb, kind: Participle): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root)
+  const rootGenerator = singleLetterWordDistractor(verb.root.text)
 
   return () => {
     const alternative = randomGeneratedVerb(rootGenerator(), verb.form)
@@ -68,7 +68,7 @@ function rootDistractor(verb: DisplayVerb, kind: Participle): () => string {
 }
 
 function weakRootDistractor(verb: DisplayVerb, kind: Participle): () => string {
-  const rootGenerator = weakAlternativeRootDistractor(verb.root)
+  const rootGenerator = weakAlternativeRootDistractor(verb.root.text)
 
   return () => {
     const alternative = randomGeneratedVerb(rootGenerator(), verb.form)
@@ -78,7 +78,7 @@ function weakRootDistractor(verb: DisplayVerb, kind: Participle): () => string {
 }
 
 function oppositeParticipleDistractor(verb: DisplayVerb, kind: Participle): () => string {
-  const alternative = getVerb(verb.root, verb.form)
+  const alternative = getVerb(verb.root.text, verb.form)
   return () =>
     exerciseDiacritics(kind === 'active' ? derivePassiveParticiple(alternative) : deriveActiveParticiple(alternative))
 }

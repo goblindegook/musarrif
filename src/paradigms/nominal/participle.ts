@@ -29,7 +29,7 @@ export function deriveActiveParticiple(verb: Verb): Word {
     if (verb.lexicalActiveParticiple)
       return new Word([measureMorpheme(...tokenize(transliterateReverse(verb.lexicalActiveParticiple)))])
 
-    const [c1, c2, c3] = verb.rootTokens
+    const [c1, c2, c3] = verb.root.tokens
     const prefix = [radicalMorpheme(c1), measureMorpheme(FATHA, ALIF)]
 
     if (c2.equals(c3)) return new Word([...prefix, radicalMorpheme(c2), measureMorpheme(SUKOON), radicalMorpheme(c3)])
@@ -60,7 +60,7 @@ function deriveParticiple(verb: Verb, isActive: boolean): readonly Morpheme[] {
   const vowel = isActive ? KASRA : FATHA
 
   if (isQuadriliteralVerb(verb)) {
-    const q4 = verb.rootTokens[3]
+    const q4 = verb.root.tokens[3]
     switch (verb.form) {
       case 1:
       case 2:
@@ -77,7 +77,7 @@ function deriveParticiple(verb: Verb, isActive: boolean): readonly Morpheme[] {
     }
   }
 
-  const [c1, c2, c3] = verb.form === 1 ? verb.rootTokens : derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = verb.form === 1 ? verb.root.tokens : derivedRadicals(verb.root.tokens)
   const defectiveSuffix = isActive ? measureMorpheme(TANWEEN_KASRA) : measureMorpheme(TANWEEN_FATHA, ALIF_MAQSURA)
 
   switch (verb.form) {

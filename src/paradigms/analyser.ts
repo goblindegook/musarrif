@@ -49,7 +49,7 @@ function toLetters(text: string): Letter[] {
 const STRONG_ROOT_LETTERS = new Map(
   verbs.map((verb) => [
     verb,
-    verb.rootTokens
+    verb.root.tokens
       .filter((token, index, root) => !token.isWeak && !token.isHamza && !token.equals(root[index - 1]))
       .map(String),
   ]),

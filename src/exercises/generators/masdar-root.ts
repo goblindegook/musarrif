@@ -21,7 +21,7 @@ export const masdarRootExercise = defineExercise(
     const masdar = random(deriveMasdar(verb))
     const word = exerciseDiacritics(masdar)
     const options = buildOptions(verb, word)
-    const answer = options.indexOf(verb.root)
+    const answer = options.indexOf(verb.root.text)
     const explanation = resolveNominalExplanationLayers(verb, 'masdar', word)
 
     return {
@@ -30,7 +30,7 @@ export const masdarRootExercise = defineExercise(
       spokenWord: String(masdar),
       options: options.map((option) => Array.from(option).join(' ')),
       answer,
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation,
       inputModes: ['multiple-choice'],
     }
@@ -40,15 +40,15 @@ export const masdarRootExercise = defineExercise(
 
 function buildOptions(verb: Verb, word: string): readonly string[] {
   const generators = [
-    singleLetterWordDistractor(verb.root),
-    wordSliceDistractor(word, verb.root.length),
-    mixedWordDistractor(word, verb.root.length),
-    Array.from(verb.rootTokens).some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root) : null,
+    singleLetterWordDistractor(verb.root.text),
+    wordSliceDistractor(word, verb.root.tokens.length),
+    mixedWordDistractor(word, verb.root.tokens.length),
+    Array.from(verb.root.tokens).some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root.text) : null,
   ].filter((generator) => generator != null)
 
   const masdarRoots = readingsOf(word)
     .filter((reading) => reading.paradigm === 'masdar')
-    .map((reading) => normalizeHamza(reading.verb.root))
+    .map((reading) => normalizeHamza(reading.verb.root.text))
 
-  return randomizeOptions(verb.root, generators, (candidate) => masdarRoots.includes(candidate), [normalizeHamza])
+  return randomizeOptions(verb.root.text, generators, (candidate) => masdarRoots.includes(candidate), [normalizeHamza])
 }

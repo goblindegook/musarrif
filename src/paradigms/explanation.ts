@@ -259,10 +259,8 @@ export const hasAlifAlWasl = (arabic: string): boolean => arabic.startsWith(Stri
 // getAvailableParadigms already make.
 export const isLaysa = (root: string): boolean => root === 'ليس'
 
-export function toFormDescriptor(
-  verb: Pick<Verb, 'form' | 'rootTokens'> & { vowels?: FormIPattern },
-): VerbFormDescriptor {
-  if (verb.rootTokens.length > 3) return `${verb.form}q` as VerbFormDescriptor
+export function toFormDescriptor(verb: Pick<Verb, 'form' | 'root'> & { vowels?: FormIPattern }): VerbFormDescriptor {
+  if (verb.root.tokens.length > 3) return `${verb.form}q` as VerbFormDescriptor
   if (verb.form === 1 && verb.vowels) {
     const past = verb.vowels[0]
     if (past === 'u') return '1-stative'
@@ -275,7 +273,7 @@ export function toFormDescriptor(
 // عَوِزَ and خَوِرَ carry a wāw that never turns into a long vowel, so the hollow shape they have on
 // paper is not one any cell shows.
 function liveRootAnalysis(verb: Verb): RootAnalysis {
-  const analysis = verb.rootAnalysis
+  const analysis = verb.root
   if (contractsHollow(verb)) return analysis
   return { ...analysis, type: rootShapes(analysis.type.filter((shape) => shape !== 'hollow')) }
 }
@@ -283,7 +281,7 @@ function liveRootAnalysis(verb: Verb): RootAnalysis {
 // A Form VIII stem whose infix assimilates to د keeps a wāw middle radical intact (اِزْدَوَجَ), while
 // a yāʾ one still contracts (اِزْدَادَ) - the same split derivePastFormVIII makes.
 function contractsHollow(verb: Verb): boolean {
-  const [c1, c2] = Array.from(verb.rootTokens)
+  const [c1, c2] = Array.from(verb.root.tokens)
   return verb.form !== 8 || !c2.equals(WAW) || !resolveFormVIIIInfixConsonant(c1).equals(DAL)
 }
 
@@ -292,7 +290,7 @@ function baseLayers(verb: Verb, arabic: string | readonly string[]) {
 
   return {
     arabic,
-    paradigmRoots: Array.from(verb.root),
+    paradigmRoots: Array.from(verb.root.text),
     paradigmForm: verb.form,
     form: toFormDescriptor(verb),
     rootType,
@@ -316,7 +314,7 @@ function formICitation(verb: Verb): FormICitation {
 }
 
 export function resolveVerbExplanationLayers(verb: Verb, tense: VerbTense, pronoun: PronounId): VerbExplanationLayers {
-  const frozen = isLaysa(verb.root)
+  const frozen = isLaysa(verb.root.text)
   const word = getAvailableParadigms(verb).includes(tense) ? conjugate(verb, tense)[pronoun][0] : undefined
   const base = baseLayers(verb, String(word ?? ''))
 
@@ -383,7 +381,7 @@ const affixText = (part: readonly Morpheme[]): string | undefined => part.map(St
 function toFormRoot(verb: Verb): FormRootInteraction | undefined {
   if (verb.form !== 8) return
 
-  const [c1] = verb.rootTokens
+  const [c1] = verb.root.tokens
   if ([WAW, YEH].some((weak) => c1.equals(weak))) return 'assimilation-weak-initial'
   if (c1.isHamza) return 'assimilation-hamza-initial'
 
@@ -468,7 +466,7 @@ function resolveGeminate(verb: Verb, tense: VerbTense, pronoun: PronounId): Tens
 
 function resolveAssimilated(verb: Verb, tense: VerbTense): TenseRootInteraction | undefined {
   if (!tense.startsWith('active.present') && tense !== 'active.future') return undefined
-  if (!isTriliteralFormIVerb(verb) || !verb.rootTokens[0].equals(WAW)) return undefined
+  if (!isTriliteralFormIVerb(verb) || !verb.root.tokens[0].equals(WAW)) return undefined
   if (dropsInitialWaw(verb)) return 'initial-drops'
   return isFormIPresentVowel(verb, DAMMA) ? 'initial-retained' : 'initial-retained-lexical'
 }
@@ -496,7 +494,7 @@ function toNominalRoot(
 
   if (!rootType.includes('doubled') || DOUBLED_NEUTRAL_FORMS.includes(verb.form)) return undefined
 
-  const [, c2] = verb.rootTokens
+  const [, c2] = verb.root.tokens
   const outcomes = new Set(
     (typeof arabic === 'string' ? [arabic] : arabic).map((form) =>
       Array.from(form).filter((letter) => c2.equals(letter)).length > 1 ? 'geminate-separates' : 'geminate-contracts',

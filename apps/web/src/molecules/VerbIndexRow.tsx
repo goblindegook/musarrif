@@ -14,7 +14,7 @@ interface VerbIndexRowProps {
 export function VerbIndexRow({ verb }: VerbIndexRowProps) {
   const { lang, dir, t, gloss, diacriticsPreference } = useI18n()
   const { navigateTo, toHref } = useRouting()
-  const form = formatFormLabel(verb.form, verb.root)
+  const form = formatFormLabel(verb.form, verb.root.text)
   const route = ['verbs', verb.id] as const
 
   const formatArabic = useCallback(

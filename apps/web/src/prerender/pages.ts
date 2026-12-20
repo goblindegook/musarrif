@@ -141,9 +141,9 @@ function verbSummary(verb: DisplayVerb, gloss: string | undefined): string {
   const subject = gloss ? `${verb.lemma} (${gloss})` : verb.lemma
   // Form I readings can share a lemma (شَبَرَ يَشْبُرُ, شَبَرَ يَشْبِرُ), so only the vowel pattern tells them apart.
   const form = isTriliteralFormIDisplayVerb(verb)
-    ? `${formatFormLabel(verb.form, verb.root)} (${formIVowelPattern(verb)})`
-    : formatFormLabel(verb.form, verb.root)
-  const root = Array.from(verb.root).join('-')
+    ? `${formatFormLabel(verb.form, verb.root.text)} (${formIVowelPattern(verb)})`
+    : formatFormLabel(verb.form, verb.root.text)
+  const root = Array.from(verb.root.text).join('-')
   return `${subject}, an Arabic Form ${form} verb from the root ${root}`
 }
 

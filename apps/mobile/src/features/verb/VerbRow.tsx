@@ -34,7 +34,7 @@ export function VerbRow({
   const { t, gloss } = getCopy(language)
   const rtl = getLocaleDirection(language) === 'rtl'
   const lemma = applyDiacriticsPreference(verb.lemma, diacriticsPreference)
-  const form = formatFormLabel(verb.form, verb.root)
+  const form = formatFormLabel(verb.form, verb.root.text)
   const vowelPattern = isTriliteralFormIDisplayVerb(verb) ? formIVowelPattern(verb) : undefined
   const verbGloss = language === 'ar' ? undefined : gloss(verb.id)
   const tense = reading && localizedParadigm(t, reading.paradigm)

@@ -45,7 +45,7 @@ function searchInternal(query: string, options = DEFAULT_SEARCH_OPTIONS): Displa
   )
     .map((verb) => {
       // Lemma distance cannot tell an exact root from a root-prefix match: ءمن and منع both sit 3 edits from "امن ب".
-      const group = candidates.includes(verb.root) ? 0 : formMatches.has(verb) ? 1 : 2
+      const group = candidates.includes(verb.root.text) ? 0 : formMatches.has(verb) ? 1 : 2
       return {
         verb,
         group,
@@ -59,7 +59,7 @@ function searchInternal(query: string, options = DEFAULT_SEARCH_OPTIONS): Displa
         a.group - b.group ||
         a.distance - b.distance ||
         frequencyRank(a.verb) - frequencyRank(b.verb) ||
-        a.verb.root.localeCompare(b.verb.root) ||
+        a.verb.root.text.localeCompare(b.verb.root.text) ||
         a.translation.localeCompare(b.translation),
     )
     .map((entry) => entry.verb)

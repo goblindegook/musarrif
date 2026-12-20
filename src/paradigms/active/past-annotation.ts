@@ -11,7 +11,7 @@ export function activePastDerivationSteps(verb: Verb, pronounId: PronounId): Der
   const steps: DerivationSteps = [
     {
       type: 'root',
-      morphemes: verb.rootTokens.map((char) => radicalMorpheme(char)),
+      morphemes: verb.root.tokens.map((char) => radicalMorpheme(char)),
     },
     {
       type: 'form',

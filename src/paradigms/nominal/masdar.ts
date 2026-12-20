@@ -28,7 +28,7 @@ import { isQuadriliteralVerb } from '../verbs'
 import { type Morpheme, measureMorpheme, radicalMorpheme, Word } from '../word'
 
 function deriveMasdarFormI(verb: FormIVerb, pattern: MasdarPattern): readonly Morpheme[] {
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
 
   switch (pattern) {
     case 'fa3l': {
@@ -245,7 +245,7 @@ function deriveMasdarFormI(verb: FormIVerb, pattern: MasdarPattern): readonly Mo
 }
 
 function deriveMasdarFormII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(TEH, FATHA), radicalMorpheme(c1)]
 
   if (c2.equals(YEH) && c3.equals(YEH))
@@ -272,7 +272,7 @@ function deriveMasdarFormII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(MEEM, DAMMA), radicalMorpheme(c1), measureMorpheme(FATHA, ALIF)]
 
   if (c2.equals(c3))
@@ -296,7 +296,7 @@ function deriveMasdarFormIII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIV(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF_HAMZA_BELOW, KASRA), radicalMorpheme(c1.isWeak || c1.isHamza ? YEH : c1)]
 
   if (verb.hamzaElision)
@@ -329,7 +329,7 @@ function deriveMasdarFormIV(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormV(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [
     measureMorpheme(TEH, FATHA),
     radicalMorpheme(c1),
@@ -344,7 +344,7 @@ function deriveMasdarFormV(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormVI(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
 
   if (c3.isWeak)
     return [
@@ -376,7 +376,7 @@ function deriveMasdarFormVI(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormVII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF, KASRA, NOON, SUKOON), radicalMorpheme(c1), measureMorpheme(KASRA)]
 
   if (c3.isWeak) return [...prefix, radicalMorpheme(c2), measureMorpheme(FATHA, ALIF, HAMZA)]
@@ -387,7 +387,7 @@ function deriveMasdarFormVII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormVIII(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const infix = resolveFormVIIIInfixConsonant(c1)
   const prefix = [
     measureMorpheme(ALIF, KASRA),
@@ -413,7 +413,7 @@ function deriveMasdarFormVIII(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIX(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     measureMorpheme(ALIF, KASRA),
     radicalMorpheme(c1),
@@ -427,7 +427,7 @@ function deriveMasdarFormIX(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormX(verb: NonFormIVerb): readonly Morpheme[] {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF, KASRA, SEEN, SUKOON, TEH, KASRA)]
 
   if (c1.isWeak)
@@ -469,7 +469,7 @@ function deriveMasdarFormX(verb: NonFormIVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [q1, q2, q3, q4] = verb.rootTokens
+  const [q1, q2, q3, q4] = verb.root.tokens
   return [
     radicalMorpheme(q1),
     measureMorpheme(FATHA),
@@ -483,7 +483,7 @@ function deriveMasdarFormIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [q1, q2, q3, q4] = verb.rootTokens
+  const [q1, q2, q3, q4] = verb.root.tokens
   return [
     measureMorpheme(TEH, FATHA),
     radicalMorpheme(q1),
@@ -497,7 +497,7 @@ function deriveMasdarFormIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [q1, q2, q3, q4] = verb.rootTokens
+  const [q1, q2, q3, q4] = verb.root.tokens
   return [
     measureMorpheme(ALIF, KASRA),
     radicalMorpheme(q1),
@@ -511,7 +511,7 @@ function deriveMasdarFormIIIq(verb: QuadriliteralVerb): readonly Morpheme[] {
 }
 
 function deriveMasdarFormIVq(verb: QuadriliteralVerb): readonly Morpheme[] {
-  const [q1, q2, q3, q4] = verb.rootTokens
+  const [q1, q2, q3, q4] = verb.root.tokens
   return [
     measureMorpheme(ALIF, KASRA),
     radicalMorpheme(q1),

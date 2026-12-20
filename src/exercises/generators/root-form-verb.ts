@@ -15,14 +15,14 @@ export const rootFormVerbExercise = defineExercise(
     const answerDisplay = exerciseDiacritics(verb.lemma)
 
     const distractors = shuffle(
-      formsForRoot(verb.root).filter((form) => {
+      formsForRoot(verb.root.text).filter((form) => {
         if (form === verb.form) return false
-        const candidate = getVerb(verb.root, form)
+        const candidate = getVerb(verb.root.text, form)
         return exerciseDiacritics(candidate.lemma) !== answerDisplay
       }),
     )
       .slice(0, 3)
-      .map((form) => ({ form, label: getVerb(verb.root, form).lemma }))
+      .map((form) => ({ form, label: getVerb(verb.root.text, form).lemma }))
 
     const options = shuffle([{ form: verb.form, label: verb.lemma }, ...distractors])
     const answer = options.findIndex(({ form }) => form === verb.form)
@@ -30,12 +30,12 @@ export const rootFormVerbExercise = defineExercise(
     return {
       dimensions: ['forms', 'rootTypes'],
       form: verb.form,
-      word: Array.from(verb.root).join(' '),
-      spokenWord: spell(verb.root).join(', '),
+      word: Array.from(verb.root.text).join(' '),
+      spokenWord: spell(verb.root.text).join(', '),
       options: options.map(({ label }) => exerciseDiacritics(label)),
       answer,
       answerText: [String(verb.lemma)],
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation,
       inputModes: ['multiple-choice', 'keyboard', 'speech'],
     }

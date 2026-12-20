@@ -18,9 +18,9 @@ export const masdarFormExercise = defineExercise(
       .filter((reading) => reading.paradigm === 'masdar')
       .map((reading) => reading.verb.form)
     // Built verbs outside the dataset are invisible to the analyser, so their masdars are still derived and compared.
-    const eligibleForms = formsForRoot(verb.root).filter((form) => {
+    const eligibleForms = formsForRoot(verb.root.text).filter((form) => {
       if (readForms.includes(form)) return false
-      const alternative = form === 1 ? getVerb(verb.root, 1, 'a-a') : getVerb(verb.root, form)
+      const alternative = form === 1 ? getVerb(verb.root.text, 1, 'a-a') : getVerb(verb.root.text, form)
       return !deriveMasdar(alternative).some((masdar) => exerciseDiacritics(masdar) === word)
     })
 
@@ -33,9 +33,9 @@ export const masdarFormExercise = defineExercise(
       dimensions: ['nominals', 'forms', 'rootTypes'],
       word,
       spokenWord: masdar,
-      options: options.map((form) => formatFormLabel(form, verb.root)),
+      options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer,
-      card: { root: verb.root, form: verb.form },
+      card: { root: verb.root.text, form: verb.form },
       explanation,
       inputModes: ['multiple-choice'],
     }

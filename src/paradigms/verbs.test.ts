@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 import type { FormIPattern } from './form-i-vowels'
 import { tokenize } from './tokens'
+import type { RootText } from './verb-types'
 import {
   findVerbsByRoot,
   findVerbsByRootPrefix,
@@ -16,17 +17,16 @@ import {
 test('forms of the same root share its tokens and structural analysis', () => {
   const first = getVerb('زوج', 2)
   const eighth = getVerb('زوج', 8)
-  expect(eighth.rootAnalysis.type).toContain('hollow')
-  expect(eighth.rootAnalysis).toBe(first.rootAnalysis)
-  expect(eighth.rootTokens).toBe(first.rootTokens)
+  expectTypeOf(first.root.text).toEqualTypeOf<RootText<3>>()
+  expectTypeOf(getVerb('زلزل', 1).root.text).toEqualTypeOf<RootText<4>>()
+  expect(eighth.root.type).toContain('hollow')
+  expect(eighth.root).toBe(first.root)
 })
 
 describe('getVerbById', () => {
   test('returns corpus verbs without marking them synthetic', () => {
     expect(getVerbById('ktb-1')).toEqual({
-      root: 'كتب',
-      rootTokens: tokenize('كتب'),
-      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
+      root: { text: 'كتب', tokens: tokenize('كتب'), type: ['sound'], weakPositions: [], hamzaPositions: [] },
       form: 1,
       vowels: 'a-u',
       retainsInitialWaw: undefined,
@@ -48,10 +48,8 @@ describe('getVerbById', () => {
       id: 'Dfz-2',
       form: 2,
       lemma: 'ضَفَّزَ',
-      root: 'ضفز',
+      root: { text: 'ضفز', tokens: tokenize('ضفز'), type: ['sound'], weakPositions: [], hamzaPositions: [] },
       rootId: 'Dfz',
-      rootTokens: tokenize('ضفز'),
-      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       passive: undefined,
       synthetic: true,
       valency: undefined,
@@ -64,10 +62,8 @@ describe('getVerbById', () => {
       form: 1,
       vowels: 'a-u',
       lemma: 'ضَفَزَ',
-      root: 'ضفز',
+      root: { text: 'ضفز', tokens: tokenize('ضفز'), type: ['sound'], weakPositions: [], hamzaPositions: [] },
       rootId: 'Dfz',
-      rootTokens: tokenize('ضفز'),
-      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       synthetic: true,
     })
   })
@@ -84,10 +80,8 @@ describe('getVerbById', () => {
       form: 2,
       id: 'Dfz-2',
       lemma: 'ضَفَّزَ',
-      root: 'ضفز',
+      root: { text: 'ضفز', tokens: tokenize('ضفز'), type: ['sound'], weakPositions: [], hamzaPositions: [] },
       rootId: 'Dfz',
-      rootTokens: tokenize('ضفز'),
-      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       synthetic: true,
     })
   })
@@ -113,7 +107,7 @@ describe('root lookup helpers', () => {
   test('findVerbsByRootPrefix returns verbs whose roots start with the prefix', () => {
     const matches = findVerbsByRootPrefix('كت')
 
-    expect(matches.find((verb) => verb.root === 'كتب')).toBeDefined()
+    expect(matches.find((verb) => verb.root.text === 'كتب')).toBeDefined()
   })
 })
 
@@ -456,10 +450,8 @@ describe('Form I roots with more than one vowel pattern', () => {
       id: 'Dfz-1',
       form: 1,
       lemma: 'ضَفَزَ',
-      root: 'ضفز',
+      root: { text: 'ضفز', tokens: tokenize('ضفز'), type: ['sound'], weakPositions: [], hamzaPositions: [] },
       rootId: 'Dfz',
-      rootTokens: tokenize('ضفز'),
-      rootAnalysis: { type: ['sound'], weakPositions: [], hamzaPositions: [] },
       vowels: 'a-a',
       synthetic: true,
     })

@@ -67,7 +67,7 @@ function addAgreement(forms: PastBaseForms): Record<PronounId, readonly Morpheme
 }
 
 function derivePastFormIq(verb: QuadriliteralVerb): PastBaseForms {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     [
       radicalMorpheme(c1),
@@ -82,7 +82,7 @@ function derivePastFormIq(verb: QuadriliteralVerb): PastBaseForms {
 }
 
 function derivePastFormIIq(verb: QuadriliteralVerb): PastBaseForms {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     [
       measureMorpheme(TEH, FATHA),
@@ -98,7 +98,7 @@ function derivePastFormIIq(verb: QuadriliteralVerb): PastBaseForms {
 }
 
 function derivePastFormIIIq(verb: QuadriliteralVerb): PastBaseForms {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   return [
     [
       measureMorpheme(ALIF, KASRA),
@@ -114,7 +114,7 @@ function derivePastFormIIIq(verb: QuadriliteralVerb): PastBaseForms {
 }
 
 function derivePastFormIVq(verb: QuadriliteralVerb): PastBaseForms {
-  const [c1, c2, c3, c4] = verb.rootTokens
+  const [c1, c2, c3, c4] = verb.root.tokens
   const prefix = [
     measureMorpheme(ALIF, KASRA),
     radicalMorpheme(c1),
@@ -144,9 +144,9 @@ function conjugateLaysa(): PastBaseForms {
 }
 
 function derivePastFormI(verb: FormIVerb): PastBaseForms {
-  if (verb.root === 'ليس') return conjugateLaysa()
+  if (verb.root.text === 'ليس') return conjugateLaysa()
 
-  const [c1, c2, c3] = verb.rootTokens
+  const [c1, c2, c3] = verb.root.tokens
   const prefix = [radicalMorpheme(c1), measureMorpheme(FATHA), radicalMorpheme(c2)]
 
   if (c2.isWeak && !c3.isWeak) return [[...prefix, radicalMorpheme(c3)]]
@@ -155,7 +155,7 @@ function derivePastFormI(verb: FormIVerb): PastBaseForms {
 }
 
 function derivePastFormII(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     [
       radicalMorpheme(c1),
@@ -169,7 +169,7 @@ function derivePastFormII(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormIII(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     [
       radicalMorpheme(c1),
@@ -182,7 +182,7 @@ function derivePastFormIII(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormIV(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF_HAMZA, FATHA), radicalMorpheme(c1)]
 
   if (c2.equals(c3) && !c3.isWeak)
@@ -203,7 +203,7 @@ function derivePastFormIV(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormV(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     [
       measureMorpheme(TEH, FATHA),
@@ -218,7 +218,7 @@ function derivePastFormV(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormVI(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     [
       measureMorpheme(TEH, FATHA),
@@ -232,7 +232,7 @@ function derivePastFormVI(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormVII(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF, KASRA, NOON, SUKOON), radicalMorpheme(c1), measureMorpheme(FATHA)]
 
   if (c2.isWeak && !c3.isWeak)
@@ -245,7 +245,7 @@ function derivePastFormVII(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormVIII(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const infix = resolveFormVIIIInfixConsonant(c1)
   const prefix = [measureMorpheme(ALIF, KASRA), radicalMorpheme(c1), measureMorpheme(SUKOON, infix, FATHA)]
 
@@ -271,7 +271,7 @@ function derivePastFormVIII(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormIX(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   return [
     [
       measureMorpheme(ALIF, KASRA),
@@ -287,7 +287,7 @@ function derivePastFormIX(verb: NonFormIVerb): PastBaseForms {
 }
 
 function derivePastFormX(verb: NonFormIVerb): PastBaseForms {
-  const [c1, c2, c3] = derivedRadicals(verb.rootTokens)
+  const [c1, c2, c3] = derivedRadicals(verb.root.tokens)
   const prefix = [measureMorpheme(ALIF, KASRA, SEEN, SUKOON, TEH, FATHA), radicalMorpheme(c1)]
 
   if (c2.equals(c3) && !c3.isWeak)
