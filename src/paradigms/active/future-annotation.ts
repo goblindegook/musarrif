@@ -12,7 +12,7 @@ export function activeFutureDerivationSteps(verb: Verb, pronounId: PronounId): D
     {
       type: 'tense',
       tense: 'active.future',
-      morphemes: word?.morphemes ?? [],
+      morphemes: word.morphemes,
     },
   ]
 }

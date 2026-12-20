@@ -97,16 +97,7 @@ export function conjugateImperative(verb: Verb): Record<PronounId, readonly Word
           case 4: {
             if (c1.isHamza) return [measureMorpheme(HAMZA, ...longVowelA), ...stem.slice(1)]
 
-            if (c1.isWeak && (c3.isWeak || !c2.equals(c3))) {
-              // The jussive groups the first two radicals together. Restore the sukūn between them.
-              if (c3.isWeak && pronounId !== '2ms')
-                return [
-                  measureMorpheme(HAMZA, FATHA),
-                  radicalMorpheme(c1),
-                  measureMorpheme(SUKOON),
-                  radicalMorpheme(c2),
-                  agreementMorpheme(...stem.slice(1).flatMap((m) => m.tokens)),
-                ]
+            if (c1.isWeak) {
               return [
                 measureMorpheme(HAMZA, FATHA),
                 radicalMorpheme(c1),

@@ -17,7 +17,7 @@ export function imperativeDerivationSteps(verb: Verb, pronounId: PronounId): Der
     {
       type: 'tense',
       tense: 'active.imperative',
-      morphemes: [...dropped, ...(word?.morphemes ?? [])],
+      morphemes: [...dropped, ...word.morphemes],
     },
   ]
 }

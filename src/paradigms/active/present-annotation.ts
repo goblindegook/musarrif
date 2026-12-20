@@ -34,8 +34,8 @@ export function activePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronoun
       type: 'tense',
       tense: 'active.present.indicative',
       morphemes: dropped
-        ? [elidedMorpheme(...dropped), ...(indicative['3ms'][0]?.morphemes ?? [])]
-        : (indicative['3ms'][0]?.morphemes ?? []),
+        ? [elidedMorpheme(...dropped), ...indicative['3ms'][0].morphemes]
+        : indicative['3ms'][0].morphemes,
     },
   ]
 
@@ -46,7 +46,7 @@ export function activePresentMoodDerivationSteps(verb: Verb, mood: Mood, pronoun
     {
       type: 'pronoun',
       pronounId,
-      morphemes: indicative[pronounId][0]?.morphemes ?? [],
+      morphemes: indicative[pronounId][0].morphemes,
     },
   ]
 }
