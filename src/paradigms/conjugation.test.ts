@@ -15,7 +15,7 @@ describe.each(['active', 'passive'] as const)('%s present', (voice) => {
   test.each(['2fp', '3fp'] as const)('%s is unchanged across moods', (pronoun) => {
     fc.assert(
       fc.property(arbitraryVerb, (verb) => {
-        const indicative = conjugate(verb, `${voice}.present.indicative`)[pronoun].map(String)
+        const indicative = conjugate(verb, `${voice}.present.indicative`)[pronoun]
         expect(conjugate(verb, `${voice}.present.subjunctive`)[pronoun]).toMatchT(indicative)
         expect(conjugate(verb, `${voice}.present.jussive`)[pronoun]).toMatchT(indicative)
       }),
@@ -27,7 +27,7 @@ describe.each(['active', 'passive'] as const)('%s present', (voice) => {
     (pronoun) => {
       fc.assert(
         fc.property(arbitraryVerb, (verb) => {
-          const subjunctive = conjugate(verb, `${voice}.present.subjunctive`)[pronoun].map(String)
+          const subjunctive = conjugate(verb, `${voice}.present.subjunctive`)[pronoun]
           expect(conjugate(verb, `${voice}.present.jussive`)[pronoun]).toMatchT(subjunctive)
         }),
       )
@@ -38,8 +38,8 @@ describe.each(['active', 'passive'] as const)('%s present', (voice) => {
     fc.assert(
       fc.property(arbitraryVerb, (verb) => {
         const present = conjugate(verb, `${voice}.present.${mood}`)
-        expect(present['2ms']).toMatchT(present['3fs'].map(String))
-        expect(present['2d']).toMatchT(present['3fd'].map(String))
+        expect(present['2ms']).toMatchT(present['3fs'])
+        expect(present['2d']).toMatchT(present['3fd'])
       }),
     )
   })

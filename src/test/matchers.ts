@@ -34,7 +34,7 @@ export const matchers = {
   },
   toMatchT(this: MatcherState, received: unknown, expected: unknown, options?: FormOptions) {
     received = normaliseForms(stringifyWords(received), options)
-    expected = acceptSubsets(received, normaliseForms(expected, options))
+    expected = acceptSubsets(received, normaliseForms(stringifyWords(expected), options))
     const pass = this.equals(received, expected, [this.utils.iterableEquality])
 
     if (pass) {
@@ -60,8 +60,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   value != null && typeof value === 'object' && value.constructor === Object
 
 const stringifyWords = (value: unknown): unknown => {
+  if (isAsymmetricMatcher(value)) return value
   if (Array.isArray(value)) return value.map(stringifyWords)
   if (value instanceof Set) return new Set([...value].map(stringifyWords))
+  if (isRecord(value) && typeof value.toString === 'function' && value.toString !== Object.prototype.toString)
+    return String(value)
   if (isRecord(value)) return mapRecord(value, stringifyWords)
   if (value == null || typeof value !== 'object') return value
   return String(value)

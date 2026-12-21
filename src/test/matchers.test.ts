@@ -81,6 +81,12 @@ describe('ignoreSukuns', () => {
 })
 
 describe('stringification', () => {
+  test('toMatchT stringifies both sides of a comparison', () => {
+    const word = new Word([measureMorpheme(FATHA)])
+    expect('َ').toMatchT(word)
+    expect([word]).toMatchT([{ toString: () => 'َ' }])
+  })
+
   test('toMatchT stringifies a Word', () => {
     expect(new Word([measureMorpheme(FATHA)])).toMatchT('َ')
   })
