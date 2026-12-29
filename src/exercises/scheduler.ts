@@ -1,9 +1,8 @@
 import type { PronounId } from '../paradigms/pronouns.ts'
 import type { VerbTense } from '../paradigms/tense.ts'
 import type { TriliteralForm } from '../paradigms/verbs.ts'
-import { verbs } from '../paradigms/verbs.ts'
 import { utcToday } from '../primitives/dates.ts'
-import { type DimensionProfile, formPool, pronounPool, rootTypesPool, tensePool } from './dimensions.ts'
+import { type DimensionProfile, formPool, hasVerb, pronounPool, rootTypesPool, tensePool } from './dimensions.ts'
 import type { Exercise, ExerciseGenerator, ExerciseKind } from './exercises.ts'
 import { conjugationExercise } from './generators/conjugation.ts'
 import { masdarFormExercise } from './generators/masdar-form.ts'
@@ -24,7 +23,6 @@ import {
   answersCard,
   type CardConstraints,
   cardSrsWeight,
-  getSrsRootType,
   isMasdarCard,
   isParticipleCard,
   parseCardKey,
@@ -115,7 +113,9 @@ export function nextExercise(
     focusedDueKeys.length > 0 || !backlogPolicy.freezeBreadth ? focusedDueKeys : overdueEntries.map(([key]) => key)
 
   const availableCards = availableEntries.map(([key]) => parseCardKey(key))
-  const focusedUncovered = uncoveredTriples(profile, srsStore, available).filter((t) => isTripleInFocus(t, activeFocus))
+  const focusedTriples = playableTriples(profile, available, activeFocus)
+  const coveredCards = Object.keys(srsStore).map(parseCardKey)
+  const focusedUncovered = focusedTriples.filter((t) => !coveredCards.some((card) => coversTriple(card, t)))
   const uncovered = backlogPolicy.freezeBreadth
     ? filterUncoveredForBacklog(focusedUncovered, availableCards)
     : focusedUncovered
@@ -129,7 +129,7 @@ export function nextExercise(
     const { generator, rootType, form } = weightedRandomSrs([...uncovered], ({ generator }) =>
       exerciseWeight(generator),
     )
-    return generator.generate(profile, { rootType, form })
+    return generator.generate(profile, { rootType, form, ...conjugationFocus(generator, activeFocus) })
   }
 
   if (dueKeys.length > 0) {
@@ -138,13 +138,19 @@ export function nextExercise(
     const dueKey = weightedRandomSrs(dueKeys, srsWeight)
     const { rootType, form, tense, pronoun, category } = parseCardKey(dueKey)
     const generator = weightedRandomSrs(generatorsFor(dueKey), exerciseWeight)
-    const hasVerb = verbs.some(
-      (v) => (rootType == null || getSrsRootType(v.root.text) === rootType) && (form == null || v.form === form),
-    )
-    if (hasVerb) return generator.generate(profile, { rootType, form, tense, pronoun, category })
+    if (hasVerb({ rootType, form, tense }))
+      return generator.generate(profile, { rootType, form, tense, pronoun, category })
   }
 
-  return weightedRandomSrs(available, exerciseWeight).generate(profile)
+  const focusedGenerators = available.filter((e) => focusedTriples.some(({ generator }) => generator === e))
+  if (focusedGenerators.length === 0) return weightedRandomSrs(available, exerciseWeight).generate(profile)
+
+  const generator = weightedRandomSrs(focusedGenerators, exerciseWeight)
+  return generator.generate(profile, {
+    rootType: activeFocus.rootType ?? undefined,
+    form: activeFocus.form ?? undefined,
+    ...conjugationFocus(generator, activeFocus),
+  })
 }
 
 const exerciseWeight = (e: ExerciseGenerator) => e.weight ?? 1
@@ -165,10 +171,11 @@ function isInFocus(card: CardConstraints, focus: ExerciseFocus): boolean {
   return true
 }
 
-function isTripleInFocus({ generator, rootType, form }: Triple, focus: ExerciseFocus): boolean {
-  if (focus.nominal === 'participles' && generator.category !== 'participle') return false
-  if (focus.nominal === 'masdar' && generator.category !== 'masdar') return false
-  return isInFocus({ rootType, form }, { ...focus, nominal: null })
+function conjugationFocus(
+  generator: ExerciseGenerator<ExerciseKind>,
+  { tense, pronoun }: ExerciseFocus,
+): Pick<CardConstraints, 'tense' | 'pronoun'> {
+  return generator.conjugated ? { tense: tense ?? undefined, pronoun: pronoun ?? undefined } : {}
 }
 
 function isDueCardInFocus(card: CardConstraints, focus: ExerciseFocus, freezeBreadth: boolean): boolean {
@@ -192,26 +199,23 @@ function filterUncoveredForBacklog(
   return uncovered.filter((triple) => coveredCards.some((card) => coversTriple(card, triple)))
 }
 
-function uncoveredTriples(
+function playableTriples(
   profile: DimensionProfile,
-  srsStore: SrsStore,
   available: readonly ExerciseGenerator<ExerciseKind>[],
+  focus: ExerciseFocus,
 ): readonly Triple[] {
-  const availableRootTypes = rootTypesPool(profile.rootTypes)
-  const availableForms = formPool(profile.forms)
-  const coveredCards = Object.keys(srsStore).map(parseCardKey)
-
-  const result: Triple[] = []
+  const triples: Triple[] = []
   for (const generator of available) {
-    for (const rootType of availableRootTypes) {
-      for (const form of availableForms) {
-        const triple = { generator, rootType, form }
-        if (!coveredCards.some((card) => coversTriple(card, triple))) result.push(triple)
+    const { category } = generator
+    const { tense } = conjugationFocus(generator, focus)
+    for (const rootType of rootTypesPool(profile.rootTypes)) {
+      for (const form of formPool(profile.forms)) {
+        if (!isInFocus({ category, rootType, form }, focus)) continue
+        if (hasVerb({ rootType, form, tense })) triples.push({ generator, rootType, form })
       }
     }
   }
-
-  return result
+  return triples
 }
 
 function coversTriple(card: SrsCardIdentity, { generator, rootType, form }: Triple): boolean {

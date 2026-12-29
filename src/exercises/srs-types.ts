@@ -15,7 +15,7 @@ export interface CardFamily {
   conjugated?: true
 }
 
-interface SrsCardDimensions {
+export interface SrsCardDimensions {
   category: MorphologicalCategory
   rootType: SrsRootType
   form: TriliteralForm

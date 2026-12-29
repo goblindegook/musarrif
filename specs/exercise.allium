@@ -541,5 +541,6 @@ surface ExerciseDataTransfer {
 -- do not count. New combinations are drawn weighted by exercise kind weight.
 -- Due cards are drawn weighted by a base weight plus days overdue, multiplied by
 -- the summed weight of the exercises that answer the card. The learner's focus is
--- honoured on config.focus_retention of draws.
+-- honoured on config.focus_retention of draws, for due cards and new material
+-- alike. Only root type and form pairs that have a verb are introduced.
 deferred ExerciseScheduling.next    -- see: src/exercises/scheduler.ts

@@ -1,3 +1,4 @@
+import { memoize } from '@pacote/memoize'
 import * as v from 'valibot'
 import { FORM_I_PATTERNS } from '../paradigms/form-i-vowels'
 import type { PronounId } from '../paradigms/pronouns'
@@ -109,6 +110,7 @@ export function randomPronoun(verb: DisplayVerb, tense: VerbTense, pronouns: Pro
 }
 
 export function normalizeExercisePronoun(verb: DisplayVerb, tense: VerbTense, pronoun: PronounId): PronounId {
+  if (tense === 'active.imperative' && !pronoun.startsWith('2')) return '2ms'
   if (tense.startsWith('passive') && verb.passive === 'impersonal') return '3ms'
   return pronoun
 }
@@ -201,6 +203,18 @@ const DIMENSION_UNLOCKS: {
 export function rootTypesPool(level: RootTypesLevel): readonly SrsRootType[] {
   return ROOT_TYPE_POOLS[level]
 }
+
+export const hasVerb = memoize(
+  ({ rootType, form, tense }: CardConstraints) => [rootType, form, tense].join(':'),
+  ({ rootType, form, tense }: CardConstraints): boolean =>
+    verbs.some(
+      (verb) =>
+        verb.root.tokens.length === 3 &&
+        (rootType == null || getSrsRootType(verb.root.text) === rootType) &&
+        (form == null || verb.form === form) &&
+        (tense == null || getAvailableParadigms(verb).includes(tense)),
+    ),
+)
 
 const NOMINAL_EXCLUDED_VERB_IDS = new Set(['lys-1'])
 

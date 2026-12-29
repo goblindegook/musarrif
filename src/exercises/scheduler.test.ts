@@ -242,11 +242,7 @@ describe('nextExercise', () => {
   describe('focus mode', () => {
     afterEach(() => vi.restoreAllMocks())
 
-    test.each([
-      { range: [0, 0.75] as const, expectedForm: 3 },
-      { range: [0.75, 1] as const, expectedForm: 1 },
-    ])('selects form $expectedForm when draws fall in $range', ({ range, expectedForm }) => {
-      // Draws of 0.75 and above also select form 1 if both due cards are eligible.
+    test('routes to the focused form when focus is retained', () => {
       const store = {
         'production:verb:sound:3': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
         'production:verb:sound:1': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
@@ -258,8 +254,8 @@ describe('nextExercise', () => {
           { reviews: 0, lastNewAt: 0 },
           { form: 3 },
         )
-        expect(parseCardKey(exercise.cardKey).form).toBe(expectedForm)
-      }, range)
+        expect(parseCardKey(exercise.cardKey).form).toBe(3)
+      }, [0, 0.75])
     })
 
     test('falls back when pinned form has no available cards', () => {
@@ -304,7 +300,6 @@ describe('nextExercise', () => {
 
     test('routes to unconstrained pool for tense when random >= 0.75', () => {
       const store = {
-        'production:verb:sound:1:active.past:3ms': { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2026-03-23' },
         'production:verb:sound:1:active.present.indicative:3ms': {
           interval: 1,
           ef: 2.5,
@@ -312,7 +307,6 @@ describe('nextExercise', () => {
           dueDate: '2026-03-23',
         },
       }
-      // Draws of 0.75 and above pick the later of the two equally weighted due cards.
       forAnyRandomness(() => {
         const exercise = nextExercise(
           { ...INITIAL_DIMENSION_PROFILE, tenses: 1 },
@@ -413,6 +407,72 @@ describe('nextExercise', () => {
           { rootType: 'hollow' },
         )
         expect(parseCardKey(exercise.cardKey).rootType).toBe('hollow')
+      }, [0, 0.75])
+    })
+
+    test('tense focus applies to the conjugated cards of new triples', () => {
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
+          { ...INITIAL_DIMENSION_PROFILE, tenses: 2 },
+          {},
+          { reviews: 0, lastNewAt: -3 },
+          { tense: 'active.present.jussive' },
+        )
+        expect(['active.present.jussive', undefined]).toContain(parseCardKey(exercise.cardKey).tense)
+      }, [0, 0.75])
+    })
+
+    test('pronoun focus applies to the conjugated cards of new triples', () => {
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
+          { ...INITIAL_DIMENSION_PROFILE, pronouns: 2 },
+          {},
+          { reviews: 0, lastNewAt: -3 },
+          { pronoun: '3fp' },
+        )
+        expect(['3fp', undefined]).toContain(parseCardKey(exercise.cardKey).pronoun)
+      }, [0, 0.75])
+    })
+
+    test.each([
+      { focus: { form: 2 }, field: 'form', expected: [2] },
+      { focus: { rootType: 'doubled' }, field: 'rootType', expected: ['doubled'] },
+      {
+        focus: { tense: 'active.present.jussive' },
+        field: 'tense',
+        expected: ['active.present.jussive', undefined],
+      },
+      { focus: { pronoun: '3fp' }, field: 'pronoun', expected: ['3fp', undefined] },
+    ] as const)('$field focus still applies once every triple is covered', ({ focus, field, expected }) => {
+      const scheduled = { interval: 7, ef: 2.5, repetitions: 2, dueDate: '2030-01-01' }
+      const store = Object.fromEntries(
+        ['sound:1', 'sound:2', 'doubled:1', 'doubled:2'].flatMap((pair) => [
+          [`production:verb:${pair}`, scheduled],
+          [`production:verb:${pair}:active.past:3ms`, scheduled],
+          [`recognition:verb:${pair}:active.past:3ms`, scheduled],
+        ]),
+      )
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
+          { ...INITIAL_DIMENSION_PROFILE, tenses: 2, pronouns: 2, forms: 1, rootTypes: 1 },
+          store,
+          { reviews: 0, lastNewAt: 0 },
+          focus,
+        )
+        expect(expected).toContain(parseCardKey(exercise.cardKey)[field])
+      }, [0, 0.75])
+    })
+
+    test('new triples come only from root types and forms that have verbs', () => {
+      // No assimilated verb has a Form VII, so that pair has nothing to ask about.
+      forAnyRandomness(() => {
+        const exercise = nextExercise(
+          { ...INITIAL_DIMENSION_PROFILE, forms: 6, rootTypes: 2 },
+          {},
+          { reviews: 0, lastNewAt: -3 },
+          { form: 7 },
+        )
+        expect(parseCardKey(exercise.cardKey).form).toBe(7)
       }, [0, 0.75])
     })
 

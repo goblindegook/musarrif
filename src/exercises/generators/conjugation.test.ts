@@ -10,6 +10,14 @@ describe('conjugationExercise', () => {
     vi.restoreAllMocks()
   })
 
+  test('a third-person focus still allows second-person imperatives', () => {
+    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('ktb-1')!)
+    forAnyRandomness(() => {
+      const exercise = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 3 }, { pronoun: '3ms' })
+      expect(exercise.cardKey).toMatch(/:active\.imperative:2ms$/)
+    }, [0.8, 1])
+  })
+
   test('returns kind "conjugation"', () => {
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('conjugation')
