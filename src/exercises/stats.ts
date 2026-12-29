@@ -45,16 +45,17 @@ export function addResult(stats: TrackedExercises, result: Result, date = todayD
   return [...stats, { date: date, correct: 0, incorrect: 0, passed: 0, [result]: 1 }]
 }
 
-export function getStreak(stats: TrackedExercises, today = todayDate()): number {
-  const todayStr = localDate(today)
-  const extendedDates = new Set(stats.filter((d) => d.correct >= STREAK_DAILY_GOAL).map((d) => localDate(d.date)))
+function streakDates(stats: TrackedExercises): string[] {
+  return stats.filter((d) => d.correct >= STREAK_DAILY_GOAL).map((d) => localDate(d.date))
+}
 
-  // Streak can start from today or yesterday
-  const startDate = extendedDates.has(todayStr) ? todayStr : utcAddDays(todayStr, -1)
+export function getStreak(stats: TrackedExercises, today = todayDate()): number {
+  const activeDates = new Set(streakDates(stats))
+  let current = localDate(today)
+  if (!activeDates.has(current)) current = utcAddDays(current, -1)
 
   let streak = 0
-  let current = startDate
-  while (extendedDates.has(current)) {
+  while (activeDates.has(current)) {
     streak++
     current = utcAddDays(current, -1)
   }
@@ -73,16 +74,11 @@ export function getRecentAccuracyPercent(stats: TrackedExercises, days: number, 
 }
 
 export function getStreakRecord(stats: TrackedExercises): number {
-  const activeDates = stats
-    .filter((d) => d.correct >= STREAK_DAILY_GOAL)
-    .map((d) => localDate(d.date))
-    .sort()
-
   let currentRun = 0
   let max = 0
   let prev: string | null = null
 
-  for (const date of activeDates) {
+  for (const date of streakDates(stats).sort()) {
     currentRun = prev !== null && date === utcAddDays(prev, 1) ? currentRun + 1 : 1
     max = Math.max(max, currentRun)
     prev = date
