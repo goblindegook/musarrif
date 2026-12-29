@@ -59,18 +59,7 @@ export type MasdarPattern = (typeof MASDAR_PATTERNS)[number]
 export type Passive = 'none' | 'impersonal'
 export type Valency = 1 | 2 | 3
 export type Preposition =
-  | 'bi'
-  | 'li'
-  | 'ka'
-  | 'fiy'
-  | 'Eano'
-  | 'mino'
-  | '<ilaY'
-  | 'EalaY'
-  | 'Hat~aY'
-  | 'muno*u'
-  | 'mu*o'
-  | 'rub~a'
+  'bi' | 'li' | 'ka' | 'fiy' | 'Eano' | 'mino' | '<ilaY' | 'EalaY' | 'Hat~aY' | 'muno*u' | 'mu*o' | 'rub~a'
 
 interface VerbProps<Tokens extends RootTokens, Form extends number> {
   root: Root<Tokens>

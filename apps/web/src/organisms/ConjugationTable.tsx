@@ -50,10 +50,7 @@ interface ImperativeConjugationProps extends ConjugationProps {
 }
 
 export type ConjugationTableProps =
-  | PastConjugationProps
-  | PresentConjugationProps
-  | FutureConjugationProps
-  | ImperativeConjugationProps
+  PastConjugationProps | PresentConjugationProps | FutureConjugationProps | ImperativeConjugationProps
 
 export function ConjugationTable({
   verb,

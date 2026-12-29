@@ -64,8 +64,7 @@ interface ExerciseConfig extends Pick<CardFamily, 'conjugated'> {
 
 /** What an exercise's card is keyed by: the root and form, plus the tense and pronoun of a conjugated card. */
 type ExerciseCard =
-  | { root: string; form: TriliteralForm }
-  | { root: string; form: TriliteralForm; tense: VerbTense; pronoun: PronounId }
+  { root: string; form: TriliteralForm } | { root: string; form: TriliteralForm; tense: VerbTense; pronoun: PronounId }
 
 type ExerciseBuild<T extends ExerciseKind> = Omit<ExerciseFields<T>, 'cardKey'> & { card: ExerciseCard }
 

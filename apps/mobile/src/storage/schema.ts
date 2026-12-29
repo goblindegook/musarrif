@@ -22,12 +22,7 @@ export type UserDataKey =
   | `local:${string}`
 
 export type UserDataValue =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly UserDataValue[]
-  | { readonly [key: string]: UserDataValue }
+  null | boolean | number | string | readonly UserDataValue[] | { readonly [key: string]: UserDataValue }
 
 export interface UserDataSnapshot {
   readonly values: Readonly<Partial<Record<UserDataKey, UserDataValue>>>
