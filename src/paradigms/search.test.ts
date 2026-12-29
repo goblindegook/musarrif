@@ -105,6 +105,21 @@ describe('search', () => {
     expect(matches[0]?.id).toBe('ktb-1')
   })
 
+  test.each([
+    { language: 'en', locale: en, query: 'go', expected: '*hb-1' },
+    { language: 'en', locale: en, query: 'to go', expected: '*hb-1' },
+    { language: 'en', locale: en, query: 'eat', expected: "'kl-1" },
+    { language: 'en', locale: en, query: 'read', expected: "qr'-1" },
+    { language: 'en', locale: en, query: 'form', expected: '$kl-2' },
+    { language: 'en', locale: en, query: 'spe', expected: 'Hdv-5' },
+    { language: 'pt', locale: pt, query: 'ir', expected: '*hb-1' },
+    { language: 'pt', locale: pt, query: 'comer', expected: "'kl-1" },
+  ])('ranks "$expected" first for "$query" in $language', ({ language, locale, query, expected }) => {
+    const translations: Record<string, string> = locale.verbs
+
+    expect(search(query, { gloss: (key) => translations[key], language })[0]?.id).toBe(expected)
+  })
+
   test('partitions translated matches by language', () => {
     const english: Record<string, string> = en?.verbs ?? {}
     const portuguese: Record<string, string> = pt?.verbs ?? {}

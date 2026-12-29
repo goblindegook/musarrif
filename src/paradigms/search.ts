@@ -31,6 +31,15 @@ function searchInternal(query: string, options = DEFAULT_SEARCH_OPTIONS): Displa
     transliterateReverse(foldRomanisedDigraphs(query)).replace(/[^ء-ي]/g, ''),
   ]
 
+  const phrase = options.language ? spacedWords(normalizedQuery) : ''
+  function rank(verb: DisplayVerb, translation: string): number {
+    // Whole-word meanings come first because "form" also reads as the root فرم.
+    if (phrase && spacedWords(translation).includes(phrase)) return 0
+    if (candidates.includes(verb.root.text)) return 1
+    if (formMatches.has(verb)) return 2
+    return 3
+  }
+
   return Array.from(
     new Set([
       ...candidates.flatMap(matchVerbsForCandidate),
@@ -44,14 +53,15 @@ function searchInternal(query: string, options = DEFAULT_SEARCH_OPTIONS): Displa
     ]),
   )
     .map((verb) => {
-      // Lemma distance cannot tell an exact root from a root-prefix match: ءمن and منع both sit 3 edits from "امن ب".
-      const group = candidates.includes(verb.root.text) ? 0 : formMatches.has(verb) ? 1 : 2
+      const translation = normalizeQuery(options.gloss(verb.id) ?? '')
+      const group = rank(verb, translation)
       return {
         verb,
         group,
-        // Form matches rank by frequency alone, so the lemma distance must not split them.
-        distance: group === 1 ? 0 : wordDistance(normalizedQuery, normalizeQuery(verb.lemma)),
-        translation: normalizeQuery(options.gloss(verb.id) ?? ''),
+        // Form matches rank by frequency alone. So does a query without Arabic letters, whose distance to a lemma is
+        // only the lemma's length.
+        distance: group === 2 || words.length === 0 ? 0 : wordDistance(normalizedQuery, normalizeQuery(verb.lemma)),
+        translation,
       }
     })
     .toSorted(
@@ -71,6 +81,11 @@ export const search = memoize(
   searchInternal,
   { capacity: 10000 },
 )
+
+function spacedWords(value: string): string {
+  const words = value.match(/[\p{L}\p{N}]+/gu)
+  return words ? ` ${words.join(' ')} ` : ''
+}
 
 const DIGRAPH_FOLDS: Record<string, string> = {
   kh: 'x',
