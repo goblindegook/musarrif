@@ -130,6 +130,9 @@ export function updateCardState(
     else newInterval = Math.round(interval * ef)
     newRepetitions = repetitions + 1
   }
+  // Due dates are compared as text, and a year past 9999 is written with a leading plus sign that sorts as overdue.
+  // The interval stops with the due date, because merging a backup subtracts one from the other to find the review day.
+  newInterval = Math.min(newInterval, daysBetween(today, '9999-12-31'))
 
   const quick = elapsedMs != null && elapsedMs < 5000
   const grade = result === 'correct' ? (quick ? 5 : 4) : result === 'wrong' ? 1 : 3

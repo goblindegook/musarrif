@@ -192,6 +192,15 @@ describe('updateCardState', () => {
     })
   })
 
+  test.each([5_000_000, 50_000_000])(
+    'due date stops at the last four-digit year after a %d-day interval',
+    (interval) => {
+      const state: CardState = { interval, ef: 2.5, repetitions: 17, dueDate: '9999-12-31' }
+      const result = updateCardState(state, 'correct', '2026-03-23')
+      expect(result).toMatchObject({ interval: 2_912_361, dueDate: '9999-12-31' })
+    },
+  )
+
   test('pass answer does not cap interval or due date', () => {
     const state: CardState = { interval: 1000, ef: 2.5, repetitions: 5, dueDate: '2424-01-30' }
     const result = updateCardState(state, 'pass', '2026-03-23')

@@ -85,7 +85,7 @@ value DimensionWindow {
 -- Spaced repetition state for one card. Cards that have never been seen have no
 -- entry in the store and are treated as immediately due.
 value CardState {
-    interval:    Integer    -- whole days until next review, at least 1
+    interval:    Integer    -- whole days until next review, at least 1, due no later than 9999-12-31
     ef:          Decimal    -- ease factor (>= 1.3), governs interval growth
     repetitions: Integer    -- correct or partial answers since the last wrong one
     dueDate:     String     -- ISO calendar date, UTC
