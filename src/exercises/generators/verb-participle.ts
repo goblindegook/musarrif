@@ -49,36 +49,26 @@ function buildOptions(verb: DisplayVerb, answer: string, kind: Participle): read
   return randomizeOptions(answer, generators)
 }
 
+function distractorParticiple(verb: DisplayVerb, kind: Participle): string {
+  return exerciseDiacritics(
+    kind === 'active' ? deriveActiveParticiple(verb) : derivePassiveParticiple({ ...verb, passive: undefined }),
+  )
+}
+
 function formDistractor(verb: DisplayVerb, kind: Participle): () => string {
-  return () => {
-    const alternative = randomGeneratedVerb(verb.root.text)
-    const participle = kind === 'active' ? deriveActiveParticiple(alternative) : derivePassiveParticiple(alternative)
-    return exerciseDiacritics(participle)
-  }
+  return () => distractorParticiple(randomGeneratedVerb(verb.root.text), kind)
 }
 
 function rootDistractor(verb: DisplayVerb, kind: Participle): () => string {
   const rootGenerator = singleLetterWordDistractor(verb.root.text)
-
-  return () => {
-    const alternative = randomGeneratedVerb(rootGenerator(), verb.form)
-    const participle = kind === 'active' ? deriveActiveParticiple(alternative) : derivePassiveParticiple(alternative)
-    return exerciseDiacritics(participle)
-  }
+  return () => distractorParticiple(randomGeneratedVerb(rootGenerator(), verb.form), kind)
 }
 
 function weakRootDistractor(verb: DisplayVerb, kind: Participle): () => string {
   const rootGenerator = weakAlternativeRootDistractor(verb.root.text)
-
-  return () => {
-    const alternative = randomGeneratedVerb(rootGenerator(), verb.form)
-    const participle = kind === 'active' ? deriveActiveParticiple(alternative) : derivePassiveParticiple(alternative)
-    return exerciseDiacritics(participle)
-  }
+  return () => distractorParticiple(randomGeneratedVerb(rootGenerator(), verb.form), kind)
 }
 
 function oppositeParticipleDistractor(verb: DisplayVerb, kind: Participle): () => string {
-  const alternative = getVerb(verb.root.text, verb.form)
-  return () =>
-    exerciseDiacritics(kind === 'active' ? derivePassiveParticiple(alternative) : deriveActiveParticiple(alternative))
+  return () => distractorParticiple(getVerb(verb.root.text, verb.form), kind === 'active' ? 'passive' : 'active')
 }
