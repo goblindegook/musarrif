@@ -269,13 +269,11 @@ function computeStuck(srsStore: SrsStore): InsightData['stuck'] {
   }
 }
 
-function computeVolumeTrend(stats: TrackedExercises, today: Date): InsightData['volume'] {
-  const window = getStatsWindow(stats, 14, today)
-  const prior = window.slice(0, 7)
-  const recent = window.slice(7, 14)
-  const avgPrior = average(prior.map((d) => d.correct + d.incorrect))
-  const avgRecent = average(recent.map((d) => d.correct + d.incorrect))
-  if (avgRecent === 0 && stats.length > 0) return { trend: 'inactive' }
+function computeVolumeTrend(fortnight: TrackedExercises, hasHistory: boolean): InsightData['volume'] {
+  const answers = fortnight.map((d) => d.correct + d.incorrect)
+  const avgPrior = average(answers.slice(0, 7))
+  const avgRecent = average(answers.slice(7))
+  if (avgRecent === 0 && hasHistory) return { trend: 'inactive' }
   if (avgPrior === 0) return { trend: 'insufficient' }
   if (avgRecent > avgPrior * 1.25) return { trend: 'ramping' }
   if (avgRecent < avgPrior * 0.75) return { trend: 'dropping' }
@@ -288,13 +286,15 @@ function computeBacklogState(overdueCount: number, eta?: BacklogETA): BacklogSta
   return eta === 'fewDays' || eta === 'oneWeek' ? 'few' : 'many'
 }
 
-function estimateBacklogETA(srsStore: SrsStore, stats: TrackedExercises, today: string): BacklogETA | undefined {
-  const recentWindow = getStatsWindow(stats, 14, parseLocalDate(today))
-  const dailyPace = average(recentWindow.map((d) => d.correct + d.incorrect + d.passed))
-  if (dailyPace < 1) return
-
-  const overdueCount = Object.values(srsStore).filter((state) => state.dueDate < today).length
+function estimateBacklogETA(
+  srsStore: SrsStore,
+  fortnight: TrackedExercises,
+  today: string,
+  overdueCount: number,
+): BacklogETA | undefined {
   if (overdueCount === 0) return
+  const dailyPace = average(fortnight.map((d) => d.correct + d.incorrect + d.passed))
+  if (dailyPace < 1) return
 
   const futureDue = new Map<string, number>()
   for (const state of Object.values(srsStore)) {
@@ -355,9 +355,10 @@ export function computeInsights(
   stats: TrackedExercises,
   today = utcToday(),
 ): InsightData {
-  const todayDate = parseLocalDate(today)
+  const recent = getStatsWindow(stats, 15, parseLocalDate(today))
+  const fortnight = recent.slice(-14)
   const accuracy = getAccuracyPercent(stats)
-  const trend = computeInsightTrend(stats, accuracy, getStatsWindow(stats, 15, todayDate))
+  const trend = computeInsightTrend(stats, accuracy, recent)
 
   const practised = getSrsCards(srsStore)
   const unlockedPronouns = pronounPool(profile.pronouns)
@@ -390,9 +391,9 @@ export function computeInsights(
     .sort((a, b) => profile[a] / MAX_LEVELS[a] - profile[b] / MAX_LEVELS[b])
     .at(0)
   const overdueCount = Object.values(srsStore).filter((s) => s.dueDate < today).length
-  const eta = estimateBacklogETA(srsStore, stats, today)
+  const eta = estimateBacklogETA(srsStore, fortnight, today, overdueCount)
   const backlog = { state: computeBacklogState(overdueCount, eta), eta }
-  const volume = computeVolumeTrend(stats, todayDate)
+  const volume = computeVolumeTrend(fortnight, stats.length > 0)
   const stuck = computeStuck(srsStore)
   const challenge = sorted.filter((c) => c.score < STRENGTH_THRESHOLD).slice(0, 2)
 
