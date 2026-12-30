@@ -22,14 +22,7 @@ import {
   WAW,
   YEH,
 } from '../tokens'
-import {
-  type FormIVerb,
-  isQuadriliteralVerb,
-  isTriliteralFormIVerb,
-  type NonFormIVerb,
-  type QuadriliteralVerb,
-  type Verb,
-} from '../verbs'
+import { type FormIVerb, isQuadriliteralVerb, type NonFormIVerb, type QuadriliteralVerb, type Verb } from '../verbs'
 import { agreementMorpheme, elidedMorpheme, type Morpheme, measureMorpheme, radicalMorpheme, Word } from '../word'
 
 function deriveFeminineSingularStem(stem: readonly Morpheme[], verb: Verb): readonly Morpheme[] {
@@ -285,8 +278,7 @@ function deriveFormIVq(verb: QuadriliteralVerb): readonly Morpheme[] {
 // وَعَدَ يَعِدُ and وَضَعَ يَضَعُ lose the wāw; وَجُزَ يَوْجُزُ keeps it before a ḍamma present, and
 // وَحِلَ يَوْحَلُ keeps it lexically. وَدَّ يَوَدُّ also keeps it because the geminate stem never exposes it
 // to the drop.
-export function dropsInitialWaw(verb: Verb): boolean {
-  if (!isTriliteralFormIVerb(verb)) return false
+export function dropsInitialWaw(verb: FormIVerb): boolean {
   const [c1, c2, c3] = verb.root.tokens
   if (!c1.equals(WAW) || c2.equals(c3) || verb.retainsInitialWaw) return false
   return c3.isWeak || !formIPresentVowel(verb).equals(DAMMA)

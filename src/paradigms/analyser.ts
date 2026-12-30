@@ -57,7 +57,7 @@ const STRONG_ROOT_LETTERS = new Map(
 
 function isSubsequence(needle: readonly string[], haystack: string): boolean {
   let matched = 0
-  for (const letter of haystack) if (matched < needle.length && letter === needle[matched]) matched += 1
+  for (const letter of haystack) if (letter === needle.at(matched)) matched += 1
   return matched === needle.length
 }
 
@@ -118,7 +118,7 @@ function matchesForm(query: readonly Letter[], form: readonly Letter[]): boolean
 
 export function analyse(query: string): readonly Reading[] {
   const matchedVerbs = query
-    .split(/\s+/)
+    .split(/\s/)
     // Words copied from a sentence carry punctuation and invisible direction marks. Search keeps them, Buckwalter needs them.
     .map((token) => token.replace(/[\p{P}\p{Cf}]/gu, ''))
     .filter((token) => /^[\u0621-\u064A\p{M}\u0640]+$/u.test(token))
