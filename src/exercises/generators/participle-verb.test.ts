@@ -12,44 +12,39 @@ describe('participleVerbExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('returns kind "participleVerb"', () => {
+  test('returns kind "participleVerb"', () =>
     forAnyRandomness(() => {
       expect(participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('participleVerb')
-    })
-  })
+    }))
 
-  test('attaches nominal explanation layers for the selected participle type', () => {
+  test('attaches nominal explanation layers for the selected participle type', () =>
     forAnyRandomness(() => {
       const exercise = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(exercise.explanation).toMatchObject({ category: 'nominal', nominal: /Participle/ })
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('correct answer is a valid index into options', () => {
+  test('correct answer is a valid index into options', () =>
     forAnyRandomness(() => {
       const { options, answer } = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('all options are unique by visible label', () => {
+  test('all options are unique by visible label', () =>
     forAnyRandomness(() => {
       const exercise = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(new Set(exercise.options).size).toBe(exercise.options.length)
-    })
-  })
+    }))
 
-  test('prompt type matches the shown participle word for the selected answer', () => {
+  test('prompt type matches the shown participle word for the selected answer', () =>
     forAnyRandomness(() => {
       const exercise = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
 
@@ -62,8 +57,7 @@ describe('participleVerbExercise', () => {
           : matches.some((verb) => exerciseDiacritics(derivePassiveParticiple(verb)) === exercise.word)
 
       expect(valid).toBe(true)
-    })
-  })
+    }))
 
   test('leaves out a sibling verb that shares the shown participle', () => {
     vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$n'-1-a-a")!)
@@ -76,11 +70,10 @@ describe('participleVerbExercise', () => {
 })
 
 describe('participleVerbExercise with constraints', () => {
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(
         /^recognition:participle:[a-z]+:\d+$/,
       )
-    })
-  })
+    }))
 })

@@ -14,45 +14,39 @@ describe('verbPronounExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('returns kind "verbPronoun"', () => {
+  test('returns kind "verbPronoun"', () =>
     forAnyRandomness(() => {
       expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbPronoun')
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('all options are unique', () => {
+  test('all options are unique', () =>
     forAnyRandomness(() => {
       const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }))
 
-  test('answer is a valid index', () => {
+  test('answer is a valid index', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('word is non-empty', () => {
+  test('word is non-empty', () =>
     forAnyRandomness(() => {
       expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).word.length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('options are Arabic pronouns', () => {
+  test('options are Arabic pronouns', () =>
     forAnyRandomness(() => {
       const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(options.every((o) => ALL_PRONOUN_KEYS.has(o))).toBe(true)
-    })
-  })
+    }))
 })
 
 describe('verbPronounExercise difficulty', () => {
@@ -65,19 +59,17 @@ describe('verbPronounExercise difficulty', () => {
     expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).word).toMatchT('شَعَبَ')
   })
 
-  test('pronouns:0: options never include dual pronouns', () => {
+  test('pronouns:0: options never include dual pronouns', () =>
     forAnyRandomness(() => {
       const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(options.some((o) => DUAL_OPTIONS.has(o))).toBe(false)
-    })
-  })
+    }))
 
-  test('pronouns:0: correct answer is هُوَ', () => {
+  test('pronouns:0: correct answer is هُوَ', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(options[answer]).toBe('هُوَ')
-    })
-  })
+    }))
 
   test('pronouns:1: correct answer is هُوَ (random=0 → 3ms)', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
@@ -91,10 +83,10 @@ describe('verbPronounExercise distractor strategies', () => {
     vi.restoreAllMocks()
   })
 
-  test('leaves out a pronoun for which another verb reads the same', () => {
+  test('leaves out a pronoun for which another verb reads the same', async () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
 
-    forAnyRandomness(() => {
+    await forAnyRandomness(() => {
       const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE, {
         tense: 'active.past',
         pronoun: '3ms',
@@ -106,11 +98,10 @@ describe('verbPronounExercise distractor strategies', () => {
 })
 
 describe('verbPronounExercise with constraints', () => {
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(
         /^recognition:verb:[a-z]+:\d+:[\w.]+:\w+$/,
       )
-    })
-  })
+    }))
 })

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
@@ -7,7 +7,7 @@ import { conjugatePassivePresentMood } from './present'
 describe('passive present indicative', () => {
   test.each(['indicative', 'subjunctive', 'jussive'] as const)(
     'a verb marked as having no passive conjugates no %s cell',
-    (mood) => {
+    (mood) =>
       fc.assert(
         fc.property(
           fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
@@ -16,11 +16,10 @@ describe('passive present indicative', () => {
             expect(conjugatePassivePresentMood(verb, mood)[pronounId]).toMatchT([])
           },
         ),
-      )
-    },
+      ),
   )
 
-  test('impersonal passive only conjugates 3ms in present indicative', () => {
+  test('impersonal passive only conjugates 3ms in present indicative', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -34,6 +33,5 @@ describe('passive present indicative', () => {
           expect(conjugatePassivePresentMood(verb, 'indicative')[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 })

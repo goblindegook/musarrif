@@ -1,11 +1,11 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
 import { conjugatePassivePast } from './past'
 
 describe('passive past pattern', () => {
-  test('impersonal passive only conjugates 3ms in past', () => {
+  test('impersonal passive only conjugates 3ms in past', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -18,10 +18,9 @@ describe('passive past pattern', () => {
           expect(conjugatePassivePast(verb)[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 
-  test('a verb marked as having no passive conjugates no past cell', () => {
+  test('a verb marked as having no passive conjugates no past cell', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
@@ -30,6 +29,5 @@ describe('passive past pattern', () => {
           expect(conjugatePassivePast(verb)[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 })

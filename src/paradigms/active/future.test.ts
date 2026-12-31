@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
@@ -9,7 +9,7 @@ const SEEN = '\u0633'
 const FATHA = '\u064E'
 
 describe('active future', () => {
-  it('prefixes seen + fatḥa to active present indicative', () => {
+  it('prefixes seen + fatḥa to active present indicative', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(...verbs.filter((verb) => getAvailableParadigms(verb).includes('active.future'))),
@@ -21,6 +21,5 @@ describe('active future', () => {
           expect(future[pronoun]).toMatchT(present[pronoun].map((word) => `${SEEN}${FATHA}${word}`))
         },
       ),
-    )
-  })
+    ))
 })

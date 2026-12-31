@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { expect, test } from 'vitest'
 import { conjugate } from '../paradigms/conjugation'
 import { verbs } from '../paradigms/verbs'
@@ -207,7 +207,7 @@ test('a solution shadda is forgiven when no diacritics are typed at all', () => 
   })
 })
 
-test('any conjugated form diffed against itself is correct with no marks', () => {
+test('any conjugated form diffed against itself is correct with no marks', () =>
   fc.assert(
     fc.property(fc.constantFrom(...verbs), (verb) => {
       const form = String(conjugate(verb, 'active.past')['3ms'])
@@ -218,10 +218,9 @@ test('any conjugated form diffed against itself is correct with no marks', () =>
         correct: [{ text: form, mark: 'match' }],
       })
     }),
-  )
-})
+  ))
 
-test('outcome is wrong exactly when some segment is marked as an error', () => {
+test('outcome is wrong exactly when some segment is marked as an error', () =>
   fc.assert(
     fc.property(fc.constantFrom(...verbs), (verb) => {
       const typed = String(conjugate(verb, 'active.past')['3ms'])
@@ -231,5 +230,4 @@ test('outcome is wrong exactly when some segment is marked as an error', () => {
 
       expect(diff.outcome === 'wrong').toBe(hasError)
     }),
-  )
-})
+  ))

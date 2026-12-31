@@ -287,7 +287,6 @@ describe('ExerciseStats', () => {
 
     test('shows strongest-dimension hint in the collapsed header with real SRS data', () => {
       const stats: DailyActivity[] = [{ date: TODAY, correct: 11, incorrect: 2, passed: 1 }]
-      const srsStore = createSrsStore((card) => (card.tense === 'active.past' ? 120 : 1))
       renderStats(stats, {
         dimensionProfile: {
           tenses: 4,
@@ -296,7 +295,7 @@ describe('ExerciseStats', () => {
           rootTypes: 5,
           nominals: 2,
         },
-        srsStore,
+        srsStore: createSrsStore((card) => (card.tense === 'active.past' ? 120 : 1)),
       })
       expect(within(screen.getByText('Progress').parentElement!).getByText('Strong in Active Past')).toBeInTheDocument()
     })
@@ -382,12 +381,16 @@ describe('ExerciseStats', () => {
         incorrect: 1,
         passed: 0,
       }))
-      const store: SrsStore = Object.fromEntries(
-        [...cardSpace().keys()]
-          .slice(0, 100)
-          .map((key) => [key, { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-01' }]),
+      localStorage.setItem(
+        'conjugator:srs',
+        JSON.stringify(
+          Object.fromEntries(
+            [...cardSpace().keys()]
+              .slice(0, 100)
+              .map((key) => [key, { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-01' }]),
+          ),
+        ),
       )
-      localStorage.setItem('conjugator:srs', JSON.stringify(store))
       renderStats(stats)
       fireEvent.click(screen.getByText('Progress'))
       fireEvent.click(screen.getByText('See report'))
@@ -405,12 +408,16 @@ describe('ExerciseStats', () => {
         incorrect: 1,
         passed: 0,
       }))
-      const store: SrsStore = Object.fromEntries(
-        [...cardSpace().keys()]
-          .slice(0, 100)
-          .map((key) => [key, { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-01' }]),
+      localStorage.setItem(
+        'conjugator:srs',
+        JSON.stringify(
+          Object.fromEntries(
+            [...cardSpace().keys()]
+              .slice(0, 100)
+              .map((key) => [key, { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-01' }]),
+          ),
+        ),
       )
-      localStorage.setItem('conjugator:srs', JSON.stringify(store))
       renderStats(stats)
       fireEvent.click(screen.getByText('Progress'))
       fireEvent.click(screen.getByText('See report'))
@@ -434,12 +441,14 @@ describe('ExerciseStats', () => {
     })
 
     test('shows Difficult section when stuck cards exist', () => {
-      const store: SrsStore = {
-        'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-        'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      }
-      localStorage.setItem('conjugator:srs', JSON.stringify(store))
+      localStorage.setItem(
+        'conjugator:srs',
+        JSON.stringify({
+          'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+          'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+          'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        }),
+      )
       renderStats(SAMPLE_STATS)
       fireEvent.click(screen.getByText('Progress'))
       fireEvent.click(screen.getByText('See report'))

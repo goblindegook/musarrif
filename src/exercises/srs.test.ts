@@ -353,7 +353,7 @@ describe('weightedRandomSrs', () => {
   test.each([
     { expected: 'a', range: [0, 0.9] },
     { expected: 'b', range: [0.91, 1] },
-  ] as const)('selects $expected for draws in $range, in proportion to its weight', ({ expected, range }) => {
+  ] as const)('selects $expected for draws in $range, in proportion to its weight', ({ expected, range }) =>
     forAnyRandomness(() => {
       expect(
         weightedRandomSrs(
@@ -364,14 +364,17 @@ describe('weightedRandomSrs', () => {
           (i) => i.w,
         ).v,
       ).toBe(expected)
-    }, range)
-  })
+    }, range),
+  )
 })
 
 describe('recordAnswer', () => {
   test('creates a new entry on first answer', () => {
-    const store = recordAnswer({}, 'production:verb:sound:1:active.past:1s', 'correct', '2026-03-23')
-    expect(store['production:verb:sound:1:active.past:1s']).toMatchObject({
+    expect(
+      recordAnswer({}, 'production:verb:sound:1:active.past:1s', 'correct', '2026-03-23')[
+        'production:verb:sound:1:active.past:1s'
+      ],
+    ).toMatchObject({
       repetitions: 1,
       dueDate: '2026-03-24',
     })

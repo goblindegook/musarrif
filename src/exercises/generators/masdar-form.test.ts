@@ -35,51 +35,45 @@ describe('masdarFormExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('returns kind "masdarForm"', () => {
+  test('returns kind "masdarForm"', () =>
     forAnyRandomness(() => {
       expect(masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('masdarForm')
-    })
-  })
+    }))
 
-  test('returns a non-empty Arabic word', () => {
+  test('returns a non-empty Arabic word', () =>
     forAnyRandomness(() => {
       const { word } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(word.length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('options are Roman numerals sorted in ascending form order', () => {
+  test('options are Roman numerals sorted in ascending form order', () =>
     forAnyRandomness(() => {
       const { options } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       const optionOrder = options.map((option) => FORM_LABEL_ORDER.indexOf(option))
       expect(optionOrder).toEqual([...optionOrder].sort((a, b) => a - b))
-    })
-  })
+    }))
 
-  test('correct answer is a valid index into options', () => {
+  test('correct answer is a valid index into options', () =>
     forAnyRandomness(() => {
       const { options, answer } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('all options are unique', () => {
+  test('all options are unique', () =>
     forAnyRandomness(() => {
       const { options } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }))
 
-  test('word matches at least one masdar for the selected form in easy difficulty', () => {
+  test('word matches at least one masdar for the selected form in easy difficulty', () =>
     forAnyRandomness(() => {
       const exercise = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       const selectedForm = exercise.options[exercise.answer]
@@ -92,8 +86,7 @@ describe('masdarFormExercise', () => {
             deriveMasdar(verb).some((masdar) => exerciseDiacritics(masdar) === exercise.word),
         ),
       ).toBe(true)
-    })
-  })
+    }))
 
   test('adds mimi-masdar explanation layer when the selected masdar is mimi', () => {
     vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwy-1')!)
@@ -105,10 +98,10 @@ describe('masdarFormExercise', () => {
     })
   })
 
-  test('leaves out a form of another root whose masdar reads the same', () => {
+  test('leaves out a form of another root whose masdar reads the same', async () => {
     vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwr-4')!)
 
-    forAnyRandomness(() => {
+    await forAnyRandomness(() => {
       const { options } = masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(options.filter((option) => ['I', 'IV'].includes(option))).toEqual(['IV'])
@@ -117,9 +110,8 @@ describe('masdarFormExercise', () => {
 })
 
 describe('masdarFormExercise with constraints', () => {
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(masdarFormExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(/^recognition:masdar:[a-z]+:\d+$/)
-    })
-  })
+    }))
 })

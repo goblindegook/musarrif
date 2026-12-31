@@ -29,58 +29,51 @@ const FORM_LABEL_ORDER = [
 ]
 
 describe('generateFormExercise', () => {
-  test('returns kind "form"', () => {
+  test('returns kind "form"', () =>
     forAnyRandomness(() => {
       expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbForm')
-    })
-  })
+    }))
 
-  test('returns a non-empty Arabic word', () => {
+  test('returns a non-empty Arabic word', () =>
     forAnyRandomness(() => {
       const { word } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(word.length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('options are Roman numerals sorted in ascending form order', () => {
+  test('options are Roman numerals sorted in ascending form order', () =>
     forAnyRandomness(() => {
       const { options } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       const optionOrder = options.map((option) => FORM_LABEL_ORDER.indexOf(option))
       expect(optionOrder).toEqual([...optionOrder].sort((a, b) => a - b))
-    })
-  })
+    }))
 
-  test('correctAnswer is a valid index into options', () => {
+  test('correctAnswer is a valid index into options', () =>
     forAnyRandomness(() => {
       const { options, answer: correctAnswer } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(correctAnswer).toBeGreaterThanOrEqual(0)
       expect(correctAnswer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('options[correctAnswer] matches the verb form', () => {
+  test('options[correctAnswer] matches the verb form', () =>
     forAnyRandomness(() => {
       const { options, answer: correctAnswer, word } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(options[correctAnswer]).toMatch(/^(I|II|III|IV|V|VI|VII|VIII|IX|X)q?$/)
       expect(word.length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('all options are unique', () => {
+  test('all options are unique', () =>
     forAnyRandomness(() => {
       const { options } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }))
 })
 
 describe('formExercise difficulty', () => {
@@ -93,11 +86,10 @@ describe('formExercise difficulty', () => {
     expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).word).toBe('شَعَبَ')
   })
 
-  test('pronouns:0 asks for the 3ms', () => {
+  test('pronouns:0 asks for the 3ms', () =>
     forAnyRandomness(() => {
       expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(/:3ms$/)
-    })
-  })
+    }))
 })
 
 describe('verbFormExercise with constraints', () => {
@@ -105,13 +97,12 @@ describe('verbFormExercise with constraints', () => {
     vi.restoreAllMocks()
   })
 
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(
         /^recognition:verb:[a-z]+:\d+:[\w.]+:\w+$/,
       )
-    })
-  })
+    }))
 
   test('includes full explanation for all options', () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$rb-10')!)
@@ -131,10 +122,10 @@ describe('verbFormExercise with constraints', () => {
     })
   })
 
-  test('leaves out a form that reads the same in another tense and pronoun', () => {
+  test('leaves out a form that reads the same in another tense and pronoun', async () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
 
-    forAnyRandomness(() => {
+    await forAnyRandomness(() => {
       const { options } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE, {
         tense: 'active.past',
         pronoun: '3ms',

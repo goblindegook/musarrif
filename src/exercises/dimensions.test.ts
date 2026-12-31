@@ -1,8 +1,7 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { getAvailableParadigms } from '../paradigms/verbs'
 import {
-  type DimensionStore,
   exerciseDiacritics,
   getDimensionChanges,
   normalizeDimensionStore,
@@ -84,7 +83,7 @@ describe('randomVerb', () => {
     vi.restoreAllMocks()
   })
 
-  test('never picks a verb that does not support the constrained tense', () => {
+  test('never picks a verb that does not support the constrained tense', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(...tensePool(5)),
@@ -94,8 +93,7 @@ describe('randomVerb', () => {
           expect(getAvailableParadigms(randomVerb(FULL_PROFILE, { tense }))).toContain(tense)
         },
       ),
-    )
-  })
+    ))
 })
 
 describe('recordDimensionAnswer', () => {
@@ -115,15 +113,18 @@ describe('recordDimensionAnswer', () => {
   })
 
   test('trims window to 20 entries', () => {
-    const fullStore: DimensionStore = {
-      profile: INITIAL_DIMENSION_PROFILE,
-      windows: {
-        ...INITIAL_DIMENSION_WINDOWS,
-        forms: Array(20).fill(true),
-        rootTypes: Array(20).fill(true),
+    const next = recordDimensionAnswer(
+      {
+        profile: INITIAL_DIMENSION_PROFILE,
+        windows: {
+          ...INITIAL_DIMENSION_WINDOWS,
+          forms: Array(20).fill(true),
+          rootTypes: Array(20).fill(true),
+        },
       },
-    }
-    const next = recordDimensionAnswer(fullStore, ['forms', 'rootTypes'], true)
+      ['forms', 'rootTypes'],
+      true,
+    )
     expect(next.windows.forms).toHaveLength(20)
   })
 

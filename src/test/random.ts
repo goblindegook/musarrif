@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { vi } from 'vitest'
 
 // noBias: fast-check otherwise favours edge values, so most draws would pick the first item of every list.
@@ -6,14 +6,16 @@ const unitDraw = fc.noBias(fc.integer({ min: 0, max: 0xffff_ffff })).map((n) => 
 
 // Every Math.random draw comes from fast-check, so a failure prints a seed that replays the exact exercise.
 // Only constrain the first draw so the scheduler can still sample the full exercise pool.
-export function forAnyRandomness(check: () => void, [min, max]: readonly [number, number] = [0, 1]): void {
-  const draws = fc.infiniteStream(unitDraw)
+export async function forAnyRandomness(
+  check: () => void,
+  [min, max]: readonly [number, number] = [0, 1],
+): Promise<void> {
   const random = vi.spyOn(Math, 'random')
   try {
-    fc.assert(
-      fc.property(draws, (stream) => {
-        random.mockImplementation(() => stream.next().value)
-        random.mockImplementationOnce(() => min + stream.next().value * (max - min))
+    await fc.assert(
+      fc.property(fc.gen(), (draw) => {
+        random.mockImplementation(() => draw(() => unitDraw))
+        random.mockImplementationOnce(() => min + draw(() => unitDraw) * (max - min))
         check()
       }),
       { numRuns: 20 },

@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
@@ -9,7 +9,7 @@ const SEEN = '\u0633'
 const FATHA = '\u064E'
 
 describe('passive future', () => {
-  it('a verb marked as having no passive conjugates no future cell', () => {
+  it('a verb marked as having no passive conjugates no future cell', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(...verbs.filter((verb) => verb.passive === 'none')),
@@ -18,10 +18,9 @@ describe('passive future', () => {
           expect(conjugatePassiveFuture(verb)[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 
-  it('impersonal passive only conjugates 3ms in future', () => {
+  it('impersonal passive only conjugates 3ms in future', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -34,10 +33,9 @@ describe('passive future', () => {
           expect(conjugatePassiveFuture(verb)[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 
-  it('prefixes seen + fatḥa to passive present indicative', () => {
+  it('prefixes seen + fatḥa to passive present indicative', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -54,6 +52,5 @@ describe('passive future', () => {
           expect(future[pronoun]).toMatchT(present[pronoun].map((word) => `${SEEN}${FATHA}${word}`))
         },
       ),
-    )
-  })
+    ))
 })

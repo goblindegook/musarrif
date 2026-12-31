@@ -63,20 +63,26 @@ describe('buildMasterySnapshot', () => {
   })
 
   test('counts non-due cards with interval-based mastery', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
-    }
-    const snapshot = computeMastery(BASE_PROFILE, store, '2026-04-21')
+    const snapshot = computeMastery(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
+      },
+      '2026-04-21',
+    )
     const rootTypes = getCategory(snapshot, 'rootTypes')
     expect(getItem(rootTypes, 'sound').score).toBeGreaterThan(0)
   })
 
   test('includes locked nominal items as zero in category score', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, nominals: 1 }
-    const store: SrsStore = {
-      'recognition:participle:sound:1': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
-    }
-    const snapshot = computeMastery(profile, store, '2026-04-21')
+    const snapshot = computeMastery(
+      profile,
+      {
+        'recognition:participle:sound:1': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
+      },
+      '2026-04-21',
+    )
     const nominals = getCategory(snapshot, 'nominals')
     const participles = getItem(nominals, 'participles')
     const masdar = getItem(nominals, 'masdar')
@@ -87,10 +93,16 @@ describe('buildMasterySnapshot', () => {
 
   test('scores participles and verbal nouns from their own cards', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, nominals: 2 }
-    const store: SrsStore = {
-      'recognition:participle:sound:1': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
-    }
-    const nominals = getCategory(computeMastery(profile, store, '2026-04-21'), 'nominals')
+    const nominals = getCategory(
+      computeMastery(
+        profile,
+        {
+          'recognition:participle:sound:1': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
+        },
+        '2026-04-21',
+      ),
+      'nominals',
+    )
     expect(getItem(nominals, 'participles').score).toBeGreaterThan(0)
     expect(getItem(nominals, 'masdar').score).toBe(0)
   })
@@ -123,15 +135,18 @@ describe('buildMasterySnapshot', () => {
 
   test('excludes impossible imperative pronoun combinations', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, tenses: 4, pronouns: 1 }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.imperative:1s': {
-        interval: 365,
-        ef: 2.5,
-        repetitions: 10,
-        dueDate: '2026-04-22',
+    const snapshot = computeMastery(
+      profile,
+      {
+        'production:verb:sound:1:active.imperative:1s': {
+          interval: 365,
+          ef: 2.5,
+          repetitions: 10,
+          dueDate: '2026-04-22',
+        },
       },
-    }
-    const snapshot = computeMastery(profile, store, '2026-04-21')
+      '2026-04-21',
+    )
     const pronouns = getCategory(snapshot, 'pronouns')
     const tenses = getCategory(snapshot, 'tenses')
     expect(getItem(pronouns, '1s').score).toBe(0)
@@ -150,10 +165,13 @@ describe('buildMasterySnapshot', () => {
   })
 
   test('does not overestimate active past from a single strong 3ms card', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
-    }
-    const snapshot = computeMastery(BASE_PROFILE, store, '2026-04-21')
+    const snapshot = computeMastery(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { interval: 365, ef: 2.5, repetitions: 10, dueDate: '2026-04-22' },
+      },
+      '2026-04-21',
+    )
     const activePast = getItem(getCategory(snapshot, 'tenses'), 'active.past').score
     expect(activePast).toBeLessThan(0.2)
   })
@@ -237,10 +255,14 @@ describe('computeInsights', () => {
 
   test('global ranking: strengths.top scores are all >= challenge.weak scores', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, pronouns: 1 }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { interval: 60, ef: 2.5, repetitions: 5, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:3ms': { interval: 60, ef: 2.5, repetitions: 5, dueDate: '2099-01-01' },
+      },
+      [],
+      '2026-05-23',
+    )
     const minStrength = Math.min(...result.strengths.map((c) => c.score))
     const maxWeak = Math.max(...result.challenge.map((c) => c.score))
     expect(minStrength).toBeGreaterThanOrEqual(maxWeak)
@@ -249,12 +271,16 @@ describe('computeInsights', () => {
   test('pronounClass is scored from the practised cards of its unlocked members', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, pronouns: 1 }
     const card = { interval: 60, ef: 2.5, repetitions: 5, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': card,
-      'production:verb:sound:1:active.past:1s': card,
-      'production:verb:sound:1:active.past:2fs': card,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:3ms': card,
+        'production:verb:sound:1:active.past:1s': card,
+        'production:verb:sound:1:active.past:2fs': card,
+      },
+      [],
+      '2026-05-23',
+    )
     expect([...result.strengths, ...result.challenge]).toContainEqual({
       type: 'pronounClass',
       value: 'singular',
@@ -265,12 +291,16 @@ describe('computeInsights', () => {
   test('dual pronounClass included as candidate when unlocked at level 3', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, pronouns: 3 }
     const card = { interval: 60, ef: 2.5, repetitions: 5, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:2d': card,
-      'production:verb:sound:1:active.past:3md': card,
-      'production:verb:sound:1:active.past:3fd': card,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:2d': card,
+        'production:verb:sound:1:active.past:3md': card,
+        'production:verb:sound:1:active.past:3fd': card,
+      },
+      [],
+      '2026-05-23',
+    )
     expect([...result.strengths, ...result.challenge]).toContainEqual(
       expect.objectContaining({ type: 'pronounClass', value: 'dual' }),
     )
@@ -279,12 +309,16 @@ describe('computeInsights', () => {
   test('claims no strengths while every practised item is still new', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, pronouns: 1 }
     const fresh = { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': fresh,
-      'production:verb:sound:1:active.past:1s': fresh,
-      'production:verb:sound:1:active.past:2ms': fresh,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:3ms': fresh,
+        'production:verb:sound:1:active.past:1s': fresh,
+        'production:verb:sound:1:active.past:2ms': fresh,
+      },
+      [],
+      '2026-05-23',
+    )
     expect(result.strengths).toEqual([])
     expect(result.challenge).toHaveLength(2)
   })
@@ -293,15 +327,19 @@ describe('computeInsights', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, pronouns: 1, nominals: 1 }
     const mature = { interval: 90, ef: 2.5, repetitions: 6, dueDate: '2099-01-01' }
     const fresh = { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'recognition:participle:sound:1': mature,
-      'production:participle:sound:1': mature,
-      'recognition:participle:sound:2': mature,
-      'production:verb:sound:1:active.past:3ms': fresh,
-      'production:verb:sound:1:active.past:1s': fresh,
-      'production:verb:sound:1:active.past:2ms': fresh,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'recognition:participle:sound:1': mature,
+        'production:participle:sound:1': mature,
+        'recognition:participle:sound:2': mature,
+        'production:verb:sound:1:active.past:3ms': fresh,
+        'production:verb:sound:1:active.past:1s': fresh,
+        'production:verb:sound:1:active.past:2ms': fresh,
+      },
+      [],
+      '2026-05-23',
+    )
     expect(result.strengths).toEqual([{ type: 'nominal', value: 'participles', score: 1 }])
   })
 
@@ -309,15 +347,19 @@ describe('computeInsights', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, forms: 1, pronouns: 1 }
     const weak = { interval: 1, ef: 1.7, repetitions: 0, dueDate: '2099-01-01' }
     const strong = { interval: 30, ef: 2.5, repetitions: 4, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': weak,
-      'production:verb:sound:1:active.past:1s': weak,
-      'production:verb:sound:1:active.past:2ms': weak,
-      'production:verb:sound:2:active.past:3fs': strong,
-      'production:verb:sound:2:active.past:2fs': strong,
-      'production:verb:sound:2:active.past:1s': strong,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:3ms': weak,
+        'production:verb:sound:1:active.past:1s': weak,
+        'production:verb:sound:1:active.past:2ms': weak,
+        'production:verb:sound:2:active.past:3fs': strong,
+        'production:verb:sound:2:active.past:2fs': strong,
+        'production:verb:sound:2:active.past:1s': strong,
+      },
+      [],
+      '2026-05-23',
+    )
     expect(result.challenge[0]).toMatchObject({ type: 'form', value: 1 })
     expect(result.strengths[0]).toMatchObject({ type: 'form', value: 2 })
   })
@@ -326,15 +368,19 @@ describe('computeInsights', () => {
     const profile: DimensionProfile = { ...BASE_PROFILE, forms: 1, pronouns: 1 }
     const weak = { interval: 1, ef: 2.5, repetitions: 1, dueDate: '2099-01-01' }
     const strong = { interval: 30, ef: 2.5, repetitions: 4, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': weak,
-      'production:verb:sound:1:active.past:1s': weak,
-      'production:verb:sound:1:active.past:2ms': weak,
-      'production:verb:sound:2:active.past:3fs': strong,
-      'production:verb:sound:2:active.past:2fs': strong,
-      'production:verb:sound:2:active.past:1s': strong,
-    }
-    const result = computeInsights(profile, store, [], '2026-05-23')
+    const result = computeInsights(
+      profile,
+      {
+        'production:verb:sound:1:active.past:3ms': weak,
+        'production:verb:sound:1:active.past:1s': weak,
+        'production:verb:sound:1:active.past:2ms': weak,
+        'production:verb:sound:2:active.past:3fs': strong,
+        'production:verb:sound:2:active.past:2fs': strong,
+        'production:verb:sound:2:active.past:1s': strong,
+      },
+      [],
+      '2026-05-23',
+    )
     expect(result.focus[0]).toMatchObject({ type: 'form', value: 1 })
   })
 
@@ -408,41 +454,57 @@ describe('computeInsights — overdue', () => {
   })
 
   test('count is 0 when all cards are not yet due', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-16' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-16' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.overdue.count).toBe(0)
   })
 
   test('cards due today are regular reviews, not backlog', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': {
-        ef: 2.5,
-        repetitions: 5,
-        interval: 30,
-        dueDate: ANCHOR_DATE,
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': {
+          ef: 2.5,
+          repetitions: 5,
+          interval: 30,
+          dueDate: ANCHOR_DATE,
+        },
       },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+      [],
+      ANCHOR_DATE,
+    )
     expect(result).toMatchObject({ overdue: { count: 0 }, backlog: { state: 'none' } })
   })
 
   test('counts cards where dueDate is in the past as overdue', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-10' },
-      'production:verb:sound:1:active.past:1s': { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-03-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-10' },
+        'production:verb:sound:1:active.past:1s': { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-03-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.overdue.count).toBe(2)
   })
 
   test('does not count future-due cards', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-16' },
-      'production:verb:sound:1:active.past:1s': { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-14' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 2.5, repetitions: 5, interval: 30, dueDate: '2026-04-16' },
+        'production:verb:sound:1:active.past:1s': { ef: 2.5, repetitions: 3, interval: 10, dueDate: '2026-04-14' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.overdue.count).toBe(1)
   })
 
@@ -479,70 +541,98 @@ describe('computeInsights — stuck', () => {
   })
 
   test('topDimensions is empty when ef is above threshold', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 1.6, repetitions: 5, interval: 5, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 1.6, repetitions: 5, interval: 5, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.stuck.topDimensions).toEqual([])
   })
 
   test('hard cards that have since been recalled three times in a row are no longer stuck', () => {
     const recovered = { ef: 1.3, repetitions: 3, interval: 6, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': recovered,
-      'production:verb:sound:1:passive.past:1s': recovered,
-      'production:verb:sound:1:active.past:3ms': recovered,
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': recovered,
+        'production:verb:sound:1:passive.past:1s': recovered,
+        'production:verb:sound:1:active.past:3ms': recovered,
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.stuck.topDimensions).toEqual([])
   })
 
   test('topDimensions has at most 2 entries', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.stuck.topDimensions.length).toBeLessThanOrEqual(2)
   })
 
   test('topDimensions is empty when there is only one stuck card (no discriminative signal)', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.stuck.topDimensions).toEqual([])
   })
 
   test('tense with most stuck cards appears in topDimensions', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:passive.past:2ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:passive.past:2ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     const dimKeys = result.stuck.topDimensions.map((d) => `${d.type}:${d.value}`)
     expect(dimKeys).toContain('tense:passive.past')
   })
 
   test('dominant tense appears in topDimensions when passive cards outnumber active', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     const dimKeys = result.stuck.topDimensions.map((d) => `${d.type}:${d.value}`)
     expect(dimKeys).toContain('tense:passive.past')
   })
 
   test('scores are proportions of total stuck count', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     const passivePast = result.stuck.topDimensions.find((d) => d.type === 'tense' && d.value === 'passive.past')
     expect(passivePast).toBeDefined()
     expect(passivePast!.score).toBeCloseTo(2 / 3)
@@ -550,23 +640,31 @@ describe('computeInsights — stuck', () => {
 
   test('root type with most stuck cards appears in topDimensions', () => {
     const failing = { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:hollow:1:active.past:3ms': failing,
-      'production:verb:hollow:1:active.past:1s': failing,
-      'production:verb:sound:1:active.past:2ms': failing,
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:hollow:1:active.past:3ms': failing,
+        'production:verb:hollow:1:active.past:1s': failing,
+        'production:verb:sound:1:active.past:2ms': failing,
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.stuck.topDimensions[0]).toEqual({ type: 'rootType', value: 'hollow', score: expect.closeTo(2 / 3) })
   })
 
   test('focus follows the stuck dimensions when any exist', () => {
     const failing = { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' }
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': failing,
-      'production:verb:sound:1:passive.past:1s': failing,
-      'production:verb:sound:1:active.past:3ms': failing,
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': failing,
+        'production:verb:sound:1:passive.past:1s': failing,
+        'production:verb:sound:1:active.past:3ms': failing,
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.focus[0]).toMatchObject({ type: 'tense', value: 'passive.past' })
   })
 
@@ -600,12 +698,16 @@ describe('computeInsights — stuck', () => {
   })
 
   test('focus recommendation prefers stuck dimensions when they exist', () => {
-    const store: SrsStore = {
-      'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-      'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
-    }
-    const result = computeInsights(BASE_PROFILE, store, [], ANCHOR_DATE)
+    const result = computeInsights(
+      BASE_PROFILE,
+      {
+        'production:verb:sound:1:passive.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:passive.past:1s': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+        'production:verb:sound:1:active.past:3ms': { ef: 1.3, repetitions: 0, interval: 1, dueDate: '2099-01-01' },
+      },
+      [],
+      ANCHOR_DATE,
+    )
     expect(result.recommendation[1]).toMatchObject({
       kind: 'focus',
       action: 'focusCandidate',

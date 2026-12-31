@@ -12,36 +12,32 @@ describe('verbMasdarExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('returns kind "verbMasdar"', () => {
+  test('returns kind "verbMasdar"', () =>
     forAnyRandomness(() => {
       expect(verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbMasdar')
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('correct answer is a valid index into options', () => {
+  test('correct answer is a valid index into options', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('all options are unique by visible label', () => {
+  test('all options are unique by visible label', () =>
     forAnyRandomness(() => {
       const exercise = verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(new Set(exercise.options).size).toBe(exercise.options.length)
-    })
-  })
+    }))
 
-  test('answer is a masdar of the shown verb', () => {
+  test('answer is a masdar of the shown verb', () =>
     forAnyRandomness(() => {
       const exercise = verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE)
 
@@ -52,8 +48,7 @@ describe('verbMasdarExercise', () => {
             deriveMasdar(verb).some((masdar) => exerciseDiacritics(masdar) === exercise.options[exercise.answer]),
           ),
       ).toBe(true)
-    })
-  })
+    }))
 
   test('adds mimi-masdar explanation layer when the selected masdar is mimi', () => {
     vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwy-1')!)
@@ -67,9 +62,8 @@ describe('verbMasdarExercise', () => {
 })
 
 describe('verbMasdarExercise with constraints', () => {
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(/^production:masdar:[a-z]+:\d+$/)
-    })
-  })
+    }))
 })

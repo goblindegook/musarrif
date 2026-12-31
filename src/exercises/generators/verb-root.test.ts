@@ -10,43 +10,38 @@ describe('rootExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('returns kind "root"', () => {
+  test('returns kind "root"', () =>
     forAnyRandomness(() => {
       expect(verbRootExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbRoot')
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(verbRootExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('returns unique options', () => {
+  test('returns unique options', () =>
     forAnyRandomness(() => {
       const { options } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }))
 
-  test('correct answer is a valid index', () => {
+  test('correct answer is a valid index', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
 
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('correct option matches an existing root with letters separated by spaces', () => {
+  test('correct option matches an existing root with letters separated by spaces', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const correctRoot = options[answer].split(' ').join('')
       expect(verbs.map((verb) => verb.root.text)).toContain(correctRoot)
-    })
-  })
+    }))
 
-  test('all options use the same number of letters as the root', () => {
+  test('all options use the same number of letters as the root', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const rootLength = options[answer].split(' ').length
@@ -57,17 +52,15 @@ describe('rootExercise', () => {
           return letters.length === rootLength && letters.every((letter) => letter.length === 1)
         }),
       ).toBe(true)
-    })
-  })
+    }))
 
-  test('includes exactly three wrong options', () => {
+  test('includes exactly three wrong options', () =>
     forAnyRandomness(() => {
       const { options, answer } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE)
       const wrongOptions = options.filter((_, index) => index !== answer)
 
       expect(wrongOptions).toHaveLength(3)
-    })
-  })
+    }))
 
   test('leaves out another root that reads the same', () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById("'kl-8")!)
@@ -80,15 +73,14 @@ describe('rootExercise', () => {
 })
 
 describe('verbRootExercise with constraints', () => {
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbRootExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(
         /^recognition:verb:[a-z]+:\d+:[\w.]+:\w+$/,
       )
-    })
-  })
+    }))
 
-  test('includes explanation layers for the selected tense and pronoun', () => {
+  test('includes explanation layers for the selected tense and pronoun', () =>
     forAnyRandomness(() => {
       const exercise = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE, {
         form: 1,
@@ -102,6 +94,5 @@ describe('verbRootExercise with constraints', () => {
           pronoun: '3ms',
         }),
       )
-    })
-  })
+    }))
 })

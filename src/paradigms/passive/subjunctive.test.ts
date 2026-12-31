@@ -1,11 +1,11 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
 import { conjugatePassivePresentMood } from './present'
 
 describe('passive present subjunctive', () => {
-  test('impersonal passive only conjugates 3ms in present subjunctive', () => {
+  test('impersonal passive only conjugates 3ms in present subjunctive', () =>
     fc.assert(
       fc.property(
         fc.constantFrom(
@@ -19,6 +19,5 @@ describe('passive present subjunctive', () => {
           expect(conjugatePassivePresentMood(verb, 'subjunctive')[pronounId]).toMatchT([])
         },
       ),
-    )
-  })
+    ))
 })

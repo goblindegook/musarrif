@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, test } from 'vitest'
 import { PRONOUN_IDS } from '../pronouns'
 import { getAvailableParadigms, verbs } from '../verbs'
@@ -12,7 +12,7 @@ const arbitraryVerb = fc.constantFrom(
 const arbitraryPronoun = fc.constantFrom(...PRONOUN_IDS).filter((pronounId) => pronounId.startsWith('2'))
 
 describe('imperative', () => {
-  test('all conjugations begin with alif hamza or alif madda', () => {
+  test('all conjugations begin with alif hamza or alif madda', () =>
     fc.assert(
       fc.property(
         arbitraryVerb.filter(({ form, root }) => root.tokens.length === 3 && form === 4),
@@ -21,20 +21,18 @@ describe('imperative', () => {
           expect(['\u0622', '\u0623'].includes(String(conjugateImperative(verb)[pronounId][0])[0])).toMatchT(true)
         },
       ),
-    )
-  })
+    ))
 
-  test('stems from the jussive', () => {
+  test('stems from the jussive', () =>
     fc.assert(
       fc.property(arbitraryVerb, arbitraryPronoun, (verb, pronounId) => {
         const jussive = conjugatePresentMood(verb, 'jussive')
         const imperative = conjugateImperative(verb)
         expect(String(imperative[pronounId][0])).toContain(String(jussive[pronounId][0]).slice(-1))
       }),
-    )
-  })
+    ))
 
-  test('only exists for second person pronouns', () => {
+  test('only exists for second person pronouns', () =>
     fc.assert(
       fc.property(arbitraryVerb, (verb) => {
         expect(conjugateImperative(verb)).toMatchObjectT({
@@ -48,6 +46,5 @@ describe('imperative', () => {
           '3fp': [],
         })
       }),
-    )
-  })
+    ))
 })

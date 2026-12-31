@@ -10,59 +10,52 @@ describe('conjugationExercise', () => {
     vi.restoreAllMocks()
   })
 
-  test('a third-person focus still allows second-person imperatives', () => {
+  test('a third-person focus still allows second-person imperatives', async () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('ktb-1')!)
-    forAnyRandomness(() => {
+    await forAnyRandomness(() => {
       const exercise = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 3 }, { pronoun: '3ms' })
       expect(exercise.cardKey).toMatch(/:active\.imperative:2ms$/)
     }, [0.8, 1])
   })
 
-  test('returns kind "conjugation"', () => {
+  test('returns kind "conjugation"', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('conjugation')
-    })
-  })
+    }))
 
-  test('returns a non-empty Arabic word', () => {
+  test('returns a non-empty Arabic word', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE).word.length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('returns exactly four options', () => {
+  test('returns exactly four options', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE).options).toHaveLength(4)
-    })
-  })
+    }))
 
-  test('all options are unique', () => {
+  test('all options are unique', () =>
     forAnyRandomness(() => {
       const { options } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }))
 
-  test('answer is a valid index', () => {
+  test('answer is a valid index', () =>
     forAnyRandomness(() => {
       const { options, answer } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(answer).toBeGreaterThanOrEqual(0)
       expect(answer).toBeLessThan(options.length)
-    })
-  })
+    }))
 
-  test('options[answer] is a non-empty Arabic string', () => {
+  test('options[answer] is a non-empty Arabic string', () =>
     forAnyRandomness(() => {
       const { options, answer } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(options[answer].length).toBeGreaterThan(0)
-    })
-  })
+    }))
 
-  test('includes speech in inputModes', () => {
+  test('includes speech in inputModes', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE).inputModes).toContain('speech')
-    })
-  })
+    }))
 })
 
 describe('conjugationExercise difficulty', () => {
@@ -76,38 +69,34 @@ describe('conjugationExercise difficulty', () => {
     expect(word).toMatchT('شَعَبَ')
   })
 
-  test('pronouns:0/tenses:0: answer is the 3ms active past shown as the word', () => {
+  test('pronouns:0/tenses:0: answer is the 3ms active past shown as the word', () =>
     forAnyRandomness(() => {
       const { options, answer, word } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(options[answer]).toBe(word)
-    })
-  })
+    }))
 
-  test('pronouns:0/tenses:0: asks for the 3ms active past without voice', () => {
+  test('pronouns:0/tenses:0: asks for the 3ms active past without voice', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)).toMatchObject({
         tense: 'active.past',
         pronoun: '3ms',
         withVoice: false,
       })
-    })
-  })
+    }))
 
-  test('tenses:3: omits voice (voice not yet unlocked)', () => {
+  test('tenses:3: omits voice (voice not yet unlocked)', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 3 })).toMatchObject({
         withVoice: false,
       })
-    })
-  })
+    }))
 
-  test('tenses:4: names the voice', () => {
+  test('tenses:4: names the voice', () =>
     forAnyRandomness(() => {
       expect(conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 2, tenses: 4 })).toMatchObject({
         withVoice: true,
       })
-    })
-  })
+    }))
 })
 
 describe('conjugationExercise distractors', () => {
@@ -119,41 +108,38 @@ describe('conjugationExercise distractors', () => {
     { level: 'easy', pronouns: 0, tenses: 0 },
     { level: 'medium', pronouns: 1, tenses: 2 },
     { level: 'hard', pronouns: 2, tenses: 2 },
-  ] as const)('$level profile: options are distinct non-empty strings', ({ pronouns, tenses }) => {
+  ] as const)('$level profile: options are distinct non-empty strings', ({ pronouns, tenses }) =>
     forAnyRandomness(() => {
       const { options } = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns, tenses })
       expect(options.every((o) => o.length > 0)).toBe(true)
       expect(new Set(options).size).toBe(options.length)
-    })
-  })
+    }),
+  )
 })
 
 describe('conjugationExercise with constraints', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  test('attaches cardKey to returned exercise', () => {
+  test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       const exercise = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
       expect(exercise.cardKey).toMatch(/^production:verb:[a-z]+:\d+:[\w.]+:\w+$/)
-    })
-  })
+    }))
 
-  test('cardKey reflects constrained form', () => {
+  test('cardKey reflects constrained form', () =>
     forAnyRandomness(() => {
       const exercise = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, forms: 1 }, { form: 2 })
       expect(exercise.cardKey).toMatch(/^production:verb:[a-z]+:2:/)
-    })
-  })
+    }))
 
-  test('cardKey reflects constrained tense', () => {
+  test('cardKey reflects constrained tense', () =>
     forAnyRandomness(() => {
       const exercise = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE, {
         tense: 'active.past',
         pronoun: '3ms',
       })
       expect(exercise.cardKey).toContain(':active.past:3ms')
-    })
-  })
+    }))
 
   test('forces 3ms for impersonal passive constraints and keeps the answer non-empty', () => {
     vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('lqy-10')!)
