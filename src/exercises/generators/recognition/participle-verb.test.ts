@@ -1,17 +1,13 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
-import { exerciseDiacritics } from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { participleVerbExercise } from './participle-verb.ts'
 
 describe('participleVerbExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "participleVerb"', () =>
     forAnyRandomness(() => {
       expect(participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('participleVerb')
@@ -59,14 +55,21 @@ describe('participleVerbExercise', () => {
       expect(valid).toBe(true)
     }))
 
-  test('leaves out a sibling verb that shares the shown participle', () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$n'-1-a-a")!)
-    vi.spyOn(dimensions, 'randomGeneratedVerb').mockReturnValueOnce(getVerbById("$n'-1-i-a")!)
-
-    const { options } = participleVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
-
-    expect(options.filter((option) => ['شَنَأَ', 'شَنئَ'].includes(option))).toEqual(['شَنَأَ'])
-  })
+  test('leaves out other verbs that share the shown participle', () =>
+    forAnyRandomness(
+      () => {
+        const { word, options, answer, participle } = participleVerbExercise.generate(MAX_LEVELS, {
+          rootType: 'defective',
+          form: 1,
+        })
+        const correct = readingsOf(word)
+          .filter((reading) => reading.paradigm === `${participle}.participle`)
+          .map((reading) => exerciseDiacritics(reading.verb.lemma))
+        expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+      },
+      [0, 1],
+      100,
+    ))
 })
 
 describe('participleVerbExercise with constraints', () => {

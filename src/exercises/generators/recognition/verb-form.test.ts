@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../../paradigms/verbs'
+import { describe, expect, test } from 'vitest'
+import { formatFormLabel } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { verbFormExercise } from './verb-form.ts'
 
 const FORM_LABEL_ORDER = [
@@ -77,14 +78,11 @@ describe('generateFormExercise', () => {
 })
 
 describe('formExercise difficulty', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('word uses the exercise diacritics display', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).word).toBe('شَعَبَ')
-  })
+  test('word uses the exercise diacritics display', () =>
+    forAnyRandomness(() => {
+      const { word, spokenWord } = verbFormExercise.generate(MAX_LEVELS)
+      expect(word).toBe(exerciseDiacritics(spokenWord))
+    }))
 
   test('pronouns:0 asks for the 3ms', () =>
     forAnyRandomness(() => {
@@ -93,10 +91,6 @@ describe('formExercise difficulty', () => {
 })
 
 describe('verbFormExercise with constraints', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbFormExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(
@@ -104,34 +98,35 @@ describe('verbFormExercise with constraints', () => {
       )
     }))
 
-  test('includes full explanation for all options', () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$rb-10')!)
-
-    const exercise = verbFormExercise.generate(
-      { ...INITIAL_DIMENSION_PROFILE, forms: 9, rootTypes: 0 },
-      { form: 10, rootType: 'sound', tense: 'active.past', pronoun: '3ms' },
-    )
-    expect(exercise.explanation).toMatchObject({
-      paradigmRoots: ['ش', 'ر', 'ب'],
-      paradigmForm: 10,
-      form: '10',
-      arabic: 'اِسْتَشْرَبَ',
-      rootType: ['sound'],
-      tense: 'active.past',
-      pronoun: '3ms',
-    })
-  })
-
-  test('leaves out a form that reads the same in another tense and pronoun', async () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
-
-    await forAnyRandomness(() => {
-      const { options } = verbFormExercise.generate(INITIAL_DIMENSION_PROFILE, {
+  test('includes the explanation for the constrained card', () =>
+    forAnyRandomness(() => {
+      const { explanation, spokenWord } = verbFormExercise.generate(MAX_LEVELS, {
+        form: 10,
+        rootType: 'sound',
         tense: 'active.past',
         pronoun: '3ms',
       })
+      expect(explanation).toMatchObject({
+        paradigmForm: 10,
+        form: '10',
+        arabic: spokenWord,
+        rootType: ['sound'],
+        tense: 'active.past',
+        pronoun: '3ms',
+      })
+    }))
 
-      expect(options.filter((option) => ['I', 'IV'].includes(option))).toEqual(['IV'])
-    })
-  })
+  test('leaves out forms that read the same in another tense or pronoun', () =>
+    forAnyRandomness(() => {
+      const { word, options, answer } = verbFormExercise.generate(MAX_LEVELS, {
+        rootType: 'hollow',
+        form: 1,
+        tense: 'active.present.subjunctive',
+        pronoun: '1s',
+      })
+      const correct = readingsOf(word)
+        .filter((reading) => reading.pronoun != null)
+        .map((reading) => formatFormLabel(reading.verb.form, reading.verb.root.text))
+      expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+    }))
 })

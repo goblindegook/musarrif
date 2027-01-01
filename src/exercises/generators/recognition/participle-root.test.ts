@@ -1,17 +1,14 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { normalizeHamza } from '../../../paradigms/tokens.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
-import { type DimensionProfile, exerciseDiacritics } from '../../dimensions.ts'
+import { type DimensionProfile, exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { participleRootExercise } from './participle-root.ts'
 
 describe('participleRootExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "participleRoot"', () =>
     forAnyRandomness(() => {
       expect(participleRootExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('participleRoot')
@@ -77,17 +74,21 @@ describe('participleRootExercise', () => {
       expect(wrongOptions.every((option) => option !== options[answer])).toBe(true)
     }))
 
-  test('leaves out another root whose participle reads the same', async () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$'w-1")!)
-
-    await forAnyRandomness(() => {
-      vi.spyOn(dimensions, 'random').mockReturnValueOnce('active')
-
-      const { options } = participleRootExercise.generate(INITIAL_DIMENSION_PROFILE)
-
-      expect(options.filter((option) => ['ش ء و', 'ش ء ي'].includes(option))).toEqual(['ش ء و'])
-    })
-  })
+  test('leaves out other roots whose participle reads the same', () =>
+    forAnyRandomness(
+      () => {
+        const { word, options, answer, participle } = participleRootExercise.generate(MAX_LEVELS, {
+          rootType: 'defective',
+          form: 1,
+        })
+        const correct = readingsOf(word)
+          .filter((reading) => reading.paradigm === `${participle}.participle`)
+          .map((reading) => Array.from(normalizeHamza(reading.verb.root.text)).join(' '))
+        expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+      },
+      [0, 1],
+      100,
+    ))
 })
 
 describe('participleRootExercise with constraints', () => {

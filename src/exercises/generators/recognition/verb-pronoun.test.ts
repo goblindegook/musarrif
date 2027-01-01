@@ -1,19 +1,14 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../../paradigms/verbs.ts'
+import { describe, expect, test } from 'vitest'
+import { ARABIC_PRONOUNS } from '../../../paradigms/pronouns.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { verbPronounExercise } from './verb-pronoun.ts'
-
-const ALL_PRONOUN_KEYS = new Set(['أَنَا', 'نَحْنُ', 'أَنْتَ', 'أَنْتِ', 'أَنْتُمَا', 'أَنْتُمْ', 'أَنْتُنَّ', 'هُوَ', 'هِيَ', 'هُمَا', 'هُمْ', 'هُنَّ'])
 
 const DUAL_OPTIONS = new Set(['أَنْتُمَا', 'هُمَا'])
 
 describe('verbPronounExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "verbPronoun"', () =>
     forAnyRandomness(() => {
       expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbPronoun')
@@ -45,19 +40,16 @@ describe('verbPronounExercise', () => {
   test('options are Arabic pronouns', () =>
     forAnyRandomness(() => {
       const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE)
-      expect(options.every((o) => ALL_PRONOUN_KEYS.has(o))).toBe(true)
+      expect(options.every((o) => Object.values(ARABIC_PRONOUNS).includes(o))).toBe(true)
     }))
 })
 
 describe('verbPronounExercise difficulty', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('word uses the exercise diacritics display', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE).word).toMatchT('شَعَبَ')
-  })
+  test('word uses the exercise diacritics display', () =>
+    forAnyRandomness(() => {
+      const { word, spokenWord } = verbPronounExercise.generate(MAX_LEVELS)
+      expect(word).toBe(exerciseDiacritics(spokenWord))
+    }))
 
   test('pronouns:0: options never include dual pronouns', () =>
     forAnyRandomness(() => {
@@ -71,30 +63,27 @@ describe('verbPronounExercise difficulty', () => {
       expect(options[answer]).toBe('هُوَ')
     }))
 
-  test('pronouns:1: correct answer is هُوَ (random=0 → 3ms)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { options, answer } = verbPronounExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 1 })
-    expect(options[answer]).toBe('هُوَ')
-  })
+  test('pronouns:1: correct answer is a singular pronoun', () =>
+    forAnyRandomness(() => {
+      const { options, answer } = verbPronounExercise.generate({ ...INITIAL_DIMENSION_PROFILE, pronouns: 1 })
+      expect(['هُوَ', 'هِيَ', 'أَنَا', 'أَنْتَ', 'أَنْتِ']).toContain(options[answer])
+    }))
 })
 
 describe('verbPronounExercise distractor strategies', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('leaves out a pronoun for which another verb reads the same', async () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-4')!)
-
-    await forAnyRandomness(() => {
-      const { options } = verbPronounExercise.generate(INITIAL_DIMENSION_PROFILE, {
-        tense: 'active.past',
-        pronoun: '3ms',
+  test('leaves out pronouns for which another verb reads the same', () =>
+    forAnyRandomness(() => {
+      const { word, options, answer } = verbPronounExercise.generate(MAX_LEVELS, {
+        rootType: 'assimilated',
+        form: 4,
+        tense: 'active.present.subjunctive',
+        pronoun: '1s',
       })
-
-      expect(options.filter((option) => ['هُوَ', 'أَنَا'].includes(option))).toEqual(['هُوَ'])
-    })
-  })
+      const correct = readingsOf(word)
+        .filter((reading) => reading.pronoun != null)
+        .map((reading) => ARABIC_PRONOUNS[reading.pronoun!])
+      expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+    }))
 })
 
 describe('verbPronounExercise with constraints', () => {

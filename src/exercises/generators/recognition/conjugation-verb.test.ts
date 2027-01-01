@@ -1,15 +1,12 @@
-import { afterEach, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../../paradigms/verbs'
+import { expect, test } from 'vitest'
+import { normalizeQuery } from '../../../paradigms/analyser'
+import { conjugate } from '../../../paradigms/conjugation'
+import { getVerb, verbs } from '../../../paradigms/verbs'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions'
 import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions'
 import { readingsOf } from '../../distractors'
 import { conjugationVerbExercise } from './conjugation-verb'
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 test('asks for the lemma of the requested conjugation', () =>
   forAnyRandomness(() => {
@@ -47,25 +44,27 @@ test.each([
   }),
 )
 
-test('can offer a lemma that differs from the prompt only by its shadda', () => {
-  vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('ktb-1')!)
+test('can offer a Form II lemma that differs from the prompt only by its shadda', () => {
+  const formII = verbs.filter((verb) => verb.form === 2).map((verb) => exerciseDiacritics(verb.lemma))
 
   expect(
-    Array.from(
-      { length: 200 },
-      () => conjugationVerbExercise.generate(MAX_LEVELS, { tense: 'active.past', pronoun: '3ms' }).options,
-    ).flat(),
-  ).toContain('كَتَّبَ')
+    Array.from({ length: 1000 }).some(() => {
+      const { word, options } = conjugationVerbExercise.generate(MAX_LEVELS, {
+        rootType: 'sound',
+        form: 1,
+        tense: 'active.past',
+        pronoun: '3ms',
+      })
+      return options.some((option) => formII.includes(option) && option.replace('\u0651', '') === word)
+    }),
+  ).toBe(true)
 })
 
-test('puts at most one shadda on a letter', async () => {
-  vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('rzz-2')!)
-
-  await forAnyRandomness(() => {
-    const { options } = conjugationVerbExercise.generate(MAX_LEVELS, { tense: 'active.past', pronoun: '3ms' })
+test('puts at most one shadda on a letter', () =>
+  forAnyRandomness(() => {
+    const { options } = conjugationVerbExercise.generate(MAX_LEVELS, { rootType: 'doubled', form: 2 })
     expect(options.every((option) => !/\u0651\p{M}*\u0651/u.test(option))).toBe(true)
-  })
-})
+  }))
 
 test('uses the same lemma for multiple choice, typing and speech', () =>
   forAnyRandomness(() => {
@@ -75,14 +74,22 @@ test('uses the same lemma for multiple choice, typing and speech', () =>
   }))
 
 test.each(['passive.present.indicative', 'passive.present.subjunctive', 'passive.present.jussive'] as const)(
-  'excludes a matching Form IV lemma outside the lexicon in the %s',
-  async (tense) => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$Eb-1')!)
-
-    await forAnyRandomness(() => {
-      const { options } = conjugationVerbExercise.generate(MAX_LEVELS, { tense, pronoun: '3ms' })
-      // Sound Forms I and IV share the passive present.
-      expect(options.filter((option) => ['شَعَبَ', 'أَشعَبَ'].includes(option))).toEqual(['شَعَبَ'])
-    })
-  },
+  'excludes the matching Form IV lemma for sound Form I in the %s',
+  (tense) =>
+    forAnyRandomness(
+      () => {
+        const { word, options, answer } = conjugationVerbExercise.generate(MAX_LEVELS, {
+          rootType: 'sound',
+          form: 1,
+          tense,
+          pronoun: '3ms',
+        })
+        // Sound Forms I and IV share the passive present, unless the Form IV verb has no passive.
+        const formIV = getVerb(normalizeQuery(options[answer]), 4)
+        const matches = conjugate(formIV, tense)['3ms'].some((form) => exerciseDiacritics(form) === word)
+        expect(matches && options.includes(exerciseDiacritics(formIV.lemma))).toBe(false)
+      },
+      [0, 1],
+      100,
+    ),
 )

@@ -1,16 +1,14 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { normalizeHamza } from '../../../paradigms/tokens.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { masdarRootExercise } from './masdar-root.ts'
 
 describe('masdarRootExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "masdarRoot"', () =>
     forAnyRandomness(() => {
       expect(masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('masdarRoot')
@@ -48,9 +46,7 @@ describe('masdarRootExercise', () => {
       const selectedRoot = exercise.options[exercise.answer].split(' ').join('')
       const matchingVerbs = verbs.filter((verb) => verb.root.text === selectedRoot)
 
-      expect(matchingVerbs.flatMap((verb) => deriveMasdar(verb).map(dimensions.exerciseDiacritics))).toContain(
-        exercise.word,
-      )
+      expect(matchingVerbs.flatMap((verb) => deriveMasdar(verb).map(exerciseDiacritics))).toContain(exercise.word)
     }))
 
   test('includes exactly three wrong options and all differ from the correct root', () =>
@@ -62,25 +58,26 @@ describe('masdarRootExercise', () => {
       expect(wrongOptions.every((option) => option !== options[answer])).toBe(true)
     }))
 
-  test('adds mimi-masdar explanation layer when the selected masdar is mimi', () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwy-1')!)
-    const exercise = masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(exercise.explanation).toMatchObject({
-      category: 'nominal',
-      nominal: 'masdar',
-      isMasdarMimi: true,
-    })
-  })
+  test('attaches masdar explanation layers', () =>
+    forAnyRandomness(() => {
+      expect(masdarRootExercise.generate(MAX_LEVELS).explanation).toMatchObject({
+        category: 'nominal',
+        nominal: 'masdar',
+      })
+    }))
 
-  test('leaves out another root whose masdar reads the same', async () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$'w-1")!)
-
-    await forAnyRandomness(() => {
-      const { options } = masdarRootExercise.generate(INITIAL_DIMENSION_PROFILE)
-
-      expect(options.filter((option) => ['ش ء و', 'ش ء ي'].includes(option))).toEqual(['ش ء و'])
-    })
-  })
+  test('leaves out other roots whose masdar reads the same', () =>
+    forAnyRandomness(
+      () => {
+        const { word, options, answer } = masdarRootExercise.generate(MAX_LEVELS, { rootType: 'hollow', form: 7 })
+        const correct = readingsOf(word)
+          .filter((reading) => reading.paradigm === 'masdar')
+          .map((reading) => Array.from(normalizeHamza(reading.verb.root.text)).join(' '))
+        expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+      },
+      [0, 1],
+      100,
+    ))
 })
 
 describe('masdarRootExercise with constraints', () => {

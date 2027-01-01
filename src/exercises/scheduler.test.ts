@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../paradigms/verbs'
 import { INITIAL_DIMENSION_PROFILE } from '../test/profiles'
 import { forAnyRandomness } from '../test/random'
-import * as dimensions from './dimensions'
 import { isCoveredTriple, nextExercise } from './scheduler'
 import { parseCardKey } from './srs'
 
@@ -95,13 +93,12 @@ describe('nextExercise', () => {
   })
 
   test('uses normalized cardKey when due key has an incompatible pronoun for impersonal passive', () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('lqy-10')!)
     const session = { reviews: 0, lastNewAt: 0 }
 
     const exercise = nextExercise(
       { ...INITIAL_DIMENSION_PROFILE, tenses: 5, pronouns: 2, forms: 9, rootTypes: 5 },
       {
-        'production:verb:defective:10:passive.present.subjunctive:2mp': {
+        'production:verb:sound:7:passive.present.subjunctive:2mp': {
           interval: 1,
           ef: 2.5,
           repetitions: 1,
@@ -111,7 +108,7 @@ describe('nextExercise', () => {
       session,
     )
 
-    expect(exercise.cardKey).toBe('production:verb:defective:10:passive.present.subjunctive:3ms')
+    expect(exercise.cardKey).toBe('production:verb:sound:7:passive.present.subjunctive:3ms')
   })
 
   test('serves a new triple when session allows and due cards exist', () => {

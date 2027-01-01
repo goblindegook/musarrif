@@ -9,6 +9,7 @@ const unitDraw = fc.noBias(fc.integer({ min: 0, max: 0xffff_ffff })).map((n) => 
 export async function forAnyRandomness(
   check: () => void,
   [min, max]: readonly [number, number] = [0, 1],
+  numRuns = 20,
 ): Promise<void> {
   const random = vi.spyOn(Math, 'random')
   try {
@@ -18,7 +19,7 @@ export async function forAnyRandomness(
         random.mockImplementationOnce(() => min + draw(() => unitDraw) * (max - min))
         check()
       }),
-      { numRuns: 20 },
+      { numRuns },
     )
   } finally {
     random.mockRestore()

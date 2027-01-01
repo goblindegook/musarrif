@@ -10,8 +10,8 @@ import {
   WAW,
   YEH,
 } from '../paradigms/tokens'
-import { verbs } from '../paradigms/verbs'
-import { exerciseDiacritics, random } from './dimensions'
+import { type DisplayVerb, verbs } from '../paradigms/verbs'
+import { exerciseDiacritics, random, randomGeneratedVerb } from './dimensions'
 
 type DistractorGenerator = () => string
 type DistractorNormaliser = (distractor: string) => string
@@ -93,4 +93,16 @@ export function singleLetterWordDistractor(word: string): DistractorGenerator {
     candidate[index] = random(replacements)
     return detokenize(candidate)
   }
+}
+
+export function lemmaDistractors(verb: DisplayVerb): readonly DistractorGenerator[] {
+  const root = verb.root.text
+  return [
+    () => randomGeneratedVerb(root).lemma,
+    () => randomGeneratedVerb(singleLetterWordDistractor(root)(), verb.form).lemma,
+    () => randomGeneratedVerb(singleLetterWordDistractor(root)()).lemma,
+    ...(verb.root.tokens.some((letter) => letter.isWeak)
+      ? [() => randomGeneratedVerb(weakAlternativeRootDistractor(root)(), verb.form).lemma]
+      : []),
+  ]
 }

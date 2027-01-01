@@ -1,15 +1,11 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../../paradigms/verbs.ts'
+import { describe, expect, test } from 'vitest'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { verbTenseExercise } from './verb-tense.ts'
 
 describe('tenseExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "tense"', () =>
     forAnyRandomness(() => {
       expect(verbTenseExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbTense')
@@ -46,14 +42,11 @@ describe('tenseExercise', () => {
 })
 
 describe('tenseExercise difficulty', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('word uses the exercise diacritics display', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    expect(verbTenseExercise.generate(INITIAL_DIMENSION_PROFILE).word).toMatchT('شَعَبَ')
-  })
+  test('word uses the exercise diacritics display', () =>
+    forAnyRandomness(() => {
+      const { word, spokenWord } = verbTenseExercise.generate(MAX_LEVELS)
+      expect(word).toBe(exerciseDiacritics(spokenWord))
+    }))
 
   test('options omit voice before the passive is unlocked', () =>
     forAnyRandomness(() => {
@@ -92,27 +85,22 @@ describe('tenseExercise distractor strategies', () => {
       })
     }))
 
-  test('leaves out a tense in which another verb reads the same', async () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('$El-1')!)
-
-    await forAnyRandomness(() => {
-      const { options } = verbTenseExercise.generate(INITIAL_DIMENSION_PROFILE, {
+  test('leaves out tenses in which another verb reads the same', () =>
+    forAnyRandomness(() => {
+      const { word, options, answer } = verbTenseExercise.generate(MAX_LEVELS, {
+        rootType: 'doubled',
+        form: 4,
         tense: 'active.present.subjunctive',
         pronoun: '1s',
       })
-
-      expect(options.filter((option) => ['active.present.subjunctive', 'active.past'].includes(option))).toEqual([
-        'active.present.subjunctive',
-      ])
-    })
-  })
+      const correct = readingsOf(word)
+        .filter((reading) => reading.pronoun != null)
+        .map((reading): string => reading.paradigm)
+      expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+    }))
 })
 
 describe('verbTenseExercise with constraints', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       expect(verbTenseExercise.generate(INITIAL_DIMENSION_PROFILE).cardKey).toMatch(

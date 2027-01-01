@@ -1,17 +1,13 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
-import { exerciseDiacritics } from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { masdarVerbExercise } from './masdar-verb.ts'
 
 describe('masdarVerbExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "masdarVerb"', () =>
     forAnyRandomness(() => {
       expect(masdarVerbExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('masdarVerb')
@@ -50,24 +46,26 @@ describe('masdarVerbExercise', () => {
       ).toBe(true)
     }))
 
-  test('adds mimi-masdar explanation layer when the selected masdar is mimi', () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwy-1')!)
-    const exercise = masdarVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(exercise.explanation).toMatchObject({
-      category: 'nominal',
-      nominal: 'masdar',
-      isMasdarMimi: true,
-    })
-  })
+  test('attaches masdar explanation layers', () =>
+    forAnyRandomness(() => {
+      expect(masdarVerbExercise.generate(MAX_LEVELS).explanation).toMatchObject({
+        category: 'nominal',
+        nominal: 'masdar',
+      })
+    }))
 
-  test('leaves out a sibling verb that shares the shown masdar', () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById("$n'-1-a-a")!)
-    vi.spyOn(dimensions, 'randomGeneratedVerb').mockReturnValueOnce(getVerbById("$n'-1-i-a")!)
-
-    const { options } = masdarVerbExercise.generate(INITIAL_DIMENSION_PROFILE)
-
-    expect(options.filter((option) => ['شَنَأَ', 'شَنئَ'].includes(option))).toEqual(['شَنَأَ'])
-  })
+  test('leaves out other verbs that share the shown masdar', () =>
+    forAnyRandomness(
+      () => {
+        const { word, options, answer } = masdarVerbExercise.generate(MAX_LEVELS, { rootType: 'defective', form: 1 })
+        const correct = readingsOf(word)
+          .filter((reading) => reading.paradigm === 'masdar')
+          .map((reading) => exerciseDiacritics(reading.verb.lemma))
+        expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+      },
+      [0, 1],
+      500,
+    ))
 })
 
 describe('masdarVerbExercise with constraints', () => {

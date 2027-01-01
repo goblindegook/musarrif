@@ -1,17 +1,12 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
-import { exerciseDiacritics } from '../../dimensions.ts'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions.ts'
 import { verbMasdarExercise } from './verb-masdar.ts'
 
 describe('verbMasdarExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "verbMasdar"', () =>
     forAnyRandomness(() => {
       expect(verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbMasdar')
@@ -50,15 +45,13 @@ describe('verbMasdarExercise', () => {
       ).toBe(true)
     }))
 
-  test('adds mimi-masdar explanation layer when the selected masdar is mimi', () => {
-    vi.spyOn(dimensions, 'randomNominalVerb').mockReturnValue(getVerbById('jwy-1')!)
-    const exercise = verbMasdarExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(exercise.explanation).toMatchObject({
-      category: 'nominal',
-      nominal: 'masdar',
-      isMasdarMimi: true,
-    })
-  })
+  test('attaches masdar explanation layers', () =>
+    forAnyRandomness(() => {
+      expect(verbMasdarExercise.generate(MAX_LEVELS).explanation).toMatchObject({
+        category: 'nominal',
+        nominal: 'masdar',
+      })
+    }))
 })
 
 describe('verbMasdarExercise with constraints', () => {

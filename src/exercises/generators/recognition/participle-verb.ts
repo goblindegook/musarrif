@@ -1,13 +1,8 @@
 import { resolveNominalExplanationLayers } from '../../../paradigms/explanation.ts'
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
 import type { DisplayVerb } from '../../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../../dimensions.ts'
-import {
-  randomizeOptions,
-  readingsOf,
-  singleLetterWordDistractor,
-  weakAlternativeRootDistractor,
-} from '../../distractors.ts'
+import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
+import { lemmaDistractors, randomizeOptions, readingsOf } from '../../distractors.ts'
 import { defineExercise, type Participle } from '../../exercises.ts'
 
 export const participleVerbExercise = defineExercise(
@@ -43,52 +38,11 @@ export const participleVerbExercise = defineExercise(
 )
 
 function buildOptions(verb: DisplayVerb, word: string, kind: Participle): readonly string[] {
-  const answer = exerciseDiacritics(verb.lemma)
-
-  const generators = [
-    sameRootDifferentFormDistractor(verb),
-    singleLetterDistractor(verb),
-    verb.root.tokens.some((t) => t.isWeak) ? weakAlternativeDistractor(verb) : null,
-    mediumDifferentFormSingleLetterDistractor(verb),
-  ].filter((generator) => generator != null)
-
   const participleVerbs = readingsOf(word)
     .filter((reading) => reading.paradigm === `${kind}.participle`)
     .map((reading) => exerciseDiacritics(reading.verb.lemma))
 
-  return randomizeOptions(answer, generators, (candidate) => participleVerbs.includes(candidate))
-}
-
-function sameRootDifferentFormDistractor(verb: DisplayVerb): () => string {
-  return () => {
-    const candidate = randomGeneratedVerb(verb.root.text)
-    return exerciseDiacritics(candidate.lemma)
-  }
-}
-
-function weakAlternativeDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = weakAlternativeRootDistractor(verb.root.text)
-
-  return () => {
-    const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
-    return exerciseDiacritics(candidate.lemma)
-  }
-}
-
-function singleLetterDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root.text)
-
-  return () => {
-    const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
-    return exerciseDiacritics(candidate.lemma)
-  }
-}
-
-function mediumDifferentFormSingleLetterDistractor(verb: DisplayVerb): () => string {
-  const rootGenerator = singleLetterWordDistractor(verb.root.text)
-
-  return () => {
-    const candidate = randomGeneratedVerb(rootGenerator())
-    return exerciseDiacritics(candidate.lemma)
-  }
+  return randomizeOptions(exerciseDiacritics(verb.lemma), lemmaDistractors(verb), (candidate) =>
+    participleVerbs.includes(candidate),
+  )
 }

@@ -1,15 +1,13 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { describe, expect, test } from 'vitest'
+import { normalizeHamza } from '../../../paradigms/tokens.ts'
+import { verbs } from '../../../paradigms/verbs.ts'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions.ts'
+import { MAX_LEVELS } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
 import { verbRootExercise } from './verb-root.ts'
 
 describe('rootExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test('returns kind "root"', () =>
     forAnyRandomness(() => {
       expect(verbRootExercise.generate(INITIAL_DIMENSION_PROFILE).kind).toBe('verbRoot')
@@ -62,14 +60,19 @@ describe('rootExercise', () => {
       expect(wrongOptions).toHaveLength(3)
     }))
 
-  test('leaves out another root that reads the same', () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById("'kl-8")!)
-    vi.spyOn(dimensions, 'random').mockReturnValueOnce(() => 'وكل')
-
-    const { options } = verbRootExercise.generate(INITIAL_DIMENSION_PROFILE, { tense: 'active.past', pronoun: '3ms' })
-
-    expect(options.filter((option) => ['ء ك ل', 'و ك ل'].includes(option))).toEqual(['ء ك ل'])
-  })
+  test('leaves out other roots that read the same', () =>
+    forAnyRandomness(() => {
+      const { word, options, answer } = verbRootExercise.generate(MAX_LEVELS, {
+        rootType: 'hollow',
+        form: 7,
+        tense: 'active.present.jussive',
+        pronoun: '3ms',
+      })
+      const correct = readingsOf(word)
+        .filter((reading) => reading.pronoun != null)
+        .map((reading) => Array.from(normalizeHamza(reading.verb.root.text)).join(' '))
+      expect(options.filter((option) => correct.includes(option))).toEqual([options[answer]])
+    }))
 })
 
 describe('verbRootExercise with constraints', () => {

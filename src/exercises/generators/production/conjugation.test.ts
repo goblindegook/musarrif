@@ -1,21 +1,18 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../../paradigms/verbs'
+import { describe, expect, test } from 'vitest'
 import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
 import { forAnyRandomness } from '../../../test/random'
-import * as dimensions from '../../dimensions'
+import { exerciseDiacritics, MAX_LEVELS } from '../../dimensions'
 import { conjugationExercise } from './conjugation'
 
 describe('conjugationExercise', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('a third-person focus still allows second-person imperatives', async () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('ktb-1')!)
-    await forAnyRandomness(() => {
-      const exercise = conjugationExercise.generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 3 }, { pronoun: '3ms' })
-      expect(exercise.cardKey).toMatch(/:active\.imperative:2ms$/)
-    }, [0.8, 1])
+  test('a third-person focus still allows second-person imperatives', () => {
+    expect(
+      Array.from({ length: 200 }).some(() =>
+        conjugationExercise
+          .generate({ ...INITIAL_DIMENSION_PROFILE, tenses: 3 }, { pronoun: '3ms' })
+          .cardKey.endsWith(':active.imperative:2ms'),
+      ),
+    ).toBe(true)
   })
 
   test('returns kind "conjugation"', () =>
@@ -59,15 +56,11 @@ describe('conjugationExercise', () => {
 })
 
 describe('conjugationExercise difficulty', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  test('word uses the exercise diacritics display', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0)
-    const { word } = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
-    expect(word).toMatchT('شَعَبَ')
-  })
+  test('word uses the exercise diacritics display', () =>
+    forAnyRandomness(() => {
+      const { word, spokenWord } = conjugationExercise.generate(MAX_LEVELS)
+      expect(word).toBe(exerciseDiacritics(spokenWord))
+    }))
 
   test('pronouns:0/tenses:0: answer is the 3ms active past shown as the word', () =>
     forAnyRandomness(() => {
@@ -100,10 +93,6 @@ describe('conjugationExercise difficulty', () => {
 })
 
 describe('conjugationExercise distractors', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   test.each([
     { level: 'easy', pronouns: 0, tenses: 0 },
     { level: 'medium', pronouns: 1, tenses: 2 },
@@ -118,8 +107,6 @@ describe('conjugationExercise distractors', () => {
 })
 
 describe('conjugationExercise with constraints', () => {
-  afterEach(() => vi.restoreAllMocks())
-
   test('attaches cardKey to returned exercise', () =>
     forAnyRandomness(() => {
       const exercise = conjugationExercise.generate(INITIAL_DIMENSION_PROFILE)
@@ -141,16 +128,18 @@ describe('conjugationExercise with constraints', () => {
       expect(exercise.cardKey).toContain(':active.past:3ms')
     }))
 
-  test('forces 3ms for impersonal passive constraints and keeps the answer non-empty', () => {
-    vi.spyOn(dimensions, 'randomVerb').mockReturnValue(getVerbById('lqy-10')!)
+  test('forces 3ms for impersonal passive constraints and keeps the answer non-empty', () =>
+    forAnyRandomness(() => {
+      // The passive of a sound Form VII verb is always impersonal.
+      const { pronoun, cardKey, options, answer } = conjugationExercise.generate(MAX_LEVELS, {
+        rootType: 'sound',
+        form: 7,
+        tense: 'passive.present.subjunctive',
+        pronoun: '2mp',
+      })
 
-    const exercise = conjugationExercise.generate(
-      { ...INITIAL_DIMENSION_PROFILE, tenses: 4, pronouns: 2, forms: 3, rootTypes: 5 },
-      { rootType: 'defective', form: 10, tense: 'passive.present.subjunctive', pronoun: '2mp' },
-    )
-
-    expect(exercise.pronoun).toBe('3ms')
-    expect(exercise.cardKey).toContain(':passive.present.subjunctive:3ms')
-    expect(exercise.options[exercise.answer]).not.toBe('')
-  })
+      expect(pronoun).toBe('3ms')
+      expect(cardKey).toBe('production:verb:sound:7:passive.present.subjunctive:3ms')
+      expect(options[answer]).toMatch(/\p{L}/u)
+    }))
 })
