@@ -2,14 +2,7 @@ import { shuffle } from '@pacote/shuffle'
 import { conjugate } from '../../../paradigms/conjugation'
 import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
 import type { VerbTense } from '../../../paradigms/tense.ts'
-import {
-  type DimensionProfile,
-  exerciseDiacritics,
-  randomConjugation,
-  randomVerb,
-  type TensesLevel,
-  tensePool,
-} from '../../dimensions.ts'
+import { type DimensionProfile, randomConjugation, randomVerb, type TensesLevel, tensePool } from '../../dimensions.ts'
 import { readingsOf } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
@@ -21,15 +14,13 @@ export const verbTenseExercise = defineExercise(
     const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const spokenWord = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
-    const word = exerciseDiacritics(spokenWord)
-    const options = buildOptions(word, tense, profile)
+    const options = buildOptions(spokenWord, tense, profile)
     const answer = options.indexOf(tense)
 
     return {
       dimensions: ['tenses', 'forms', 'rootTypes'],
       tenses: options,
       withVoice: profile.tenses >= 4,
-      word,
       spokenWord,
       options,
       answer,

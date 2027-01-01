@@ -27,11 +27,10 @@ export const masdarFormExercise = defineExercise(
     const distractors = shuffle(eligibleForms).slice(0, 3)
     const options = [verb.form, ...distractors].sort((a, b) => a - b)
     const answer = options.indexOf(verb.form)
-    const explanation = resolveNominalExplanationLayers(verb, 'masdar', word)
+    const explanation = resolveNominalExplanationLayers(verb, 'masdar', masdar)
 
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
-      word,
       spokenWord: masdar,
       options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer,

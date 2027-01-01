@@ -2,7 +2,7 @@ import { resolveNominalExplanationLayers } from '../../../paradigms/explanation.
 import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
 import type { DisplayVerb } from '../../../paradigms/verbs.ts'
 import { getVerb } from '../../../paradigms/verbs.ts'
-import { exerciseDiacritics, randomGeneratedVerb, randomNominalVerb, randomParticiple } from '../../dimensions.ts'
+import { randomGeneratedVerb, randomNominalVerb, randomParticiple } from '../../dimensions.ts'
 import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../../distractors.ts'
 import { defineExercise, type Participle } from '../../exercises.ts'
 
@@ -12,16 +12,14 @@ export const verbParticipleExercise = defineExercise(
   (profile, constraints) => {
     const verb = randomNominalVerb(profile, constraints)
     const { kind, participle } = randomParticiple(verb)
-    const answer = exerciseDiacritics(participle)
-    const options = buildOptions(verb, answer, kind)
+    const { options, answer } = buildOptions(verb, participle, kind)
 
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
       participle: kind,
-      word: exerciseDiacritics(verb.lemma),
       spokenWord: verb.lemma,
       options,
-      answer: options.indexOf(answer),
+      answer,
       answerText: [participle],
       card: { root: verb.root.text, form: verb.form },
       explanation: resolveNominalExplanationLayers(verb, `${kind}Participle`, participle),
@@ -31,20 +29,20 @@ export const verbParticipleExercise = defineExercise(
   { minNominals: 1 },
 )
 
-function buildOptions(verb: DisplayVerb, answer: string, kind: Participle): readonly string[] {
+function buildOptions(verb: DisplayVerb, participle: string, kind: Participle) {
   const generators = [
     formDistractor(verb, kind),
     rootDistractor(verb, kind),
     verb.root.tokens.some((t) => t.isWeak) ? weakRootDistractor(verb, kind) : null,
-    singleLetterWordDistractor(answer),
+    singleLetterWordDistractor(participle),
     oppositeParticipleDistractor(verb, kind),
   ].filter((generator) => generator != null)
 
-  return randomizeOptions(answer, generators)
+  return randomizeOptions(participle, generators)
 }
 
 function distractorParticiple(verb: DisplayVerb, kind: Participle): string {
-  return exerciseDiacritics(
+  return String(
     kind === 'active' ? deriveActiveParticiple(verb) : derivePassiveParticiple({ ...verb, passive: undefined }),
   )
 }

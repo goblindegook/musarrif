@@ -21,25 +21,31 @@ const WEAK_LETTER_REPLACEMENTS = [WAW, YEH, ALIF, ALIF_MAQSURA]
 const RANDOM_LETTERS = [...Array.from(new Set(verbs.flatMap((verb) => verb.root.tokens))), WAW, YEH, ALIF, ALIF_MAQSURA]
 
 export function readingsOf(word: string): readonly Reading[] {
-  return analyse(word).filter((reading) => exerciseDiacritics(reading.form) === word)
+  const shown = exerciseDiacritics(word)
+  return analyse(shown).filter((reading) => exerciseDiacritics(reading.form) === shown)
+}
+
+function displayOption(option: string, normalizers: readonly DistractorNormaliser[]): string {
+  return exerciseDiacritics(normalizers.reduce((text, normalizer) => normalizer(text), option))
 }
 
 export function randomizeOptions(
-  answer: string,
+  correct: string,
   generators: readonly DistractorGenerator[],
-  isAlsoCorrect: (candidate: string) => boolean = () => false,
+  alsoCorrect: readonly string[] = [],
   normalizers: readonly DistractorNormaliser[] = [],
-): string[] {
-  const options = new Set([answer])
+): { options: readonly string[]; answer: number } {
+  const shownCorrect = displayOption(correct, normalizers)
+  const excluded = alsoCorrect.map((option) => displayOption(option, normalizers))
+  const unique = new Set([shownCorrect])
 
-  const allNormalizers = [...normalizers, exerciseDiacritics]
-
-  while (options.size < 4) {
-    const candidate = allNormalizers.reduce((c, normalizer) => normalizer(c), random(generators)())
-    if (!isAlsoCorrect(candidate)) options.add(candidate)
+  while (unique.size < 4) {
+    const candidate = displayOption(random(generators)(), normalizers)
+    if (!excluded.includes(candidate)) unique.add(candidate)
   }
 
-  return shuffle(Array.from(options))
+  const options = shuffle(Array.from(unique))
+  return { options, answer: options.indexOf(shownCorrect) }
 }
 
 export function weakAlternativeRootDistractor(correct: string): DistractorGenerator {

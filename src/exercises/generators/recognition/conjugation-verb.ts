@@ -28,14 +28,12 @@ export const conjugationVerbExercise = defineExercise(
     const verb = randomVerb(profile, constraints)
     const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const spokenWord = String(conjugate(verb, tense)[pronoun][0])
-    const word = exerciseDiacritics(spokenWord)
-    const options = buildOptions(verb, word, profile)
+    const { options, answer } = buildOptions(verb, exerciseDiacritics(spokenWord), profile)
     return {
       dimensions: ['tenses', 'pronouns', 'forms', 'rootTypes'],
-      word,
       spokenWord,
       options,
-      answer: options.indexOf(exerciseDiacritics(verb.lemma)),
+      answer,
       answerText: [verb.lemma],
       card: { root: verb.root.text, form: verb.form, tense, pronoun },
       explanation: resolveVerbExplanationLayers(verb, tense, pronoun),
@@ -93,16 +91,15 @@ function canProduce(verb: DisplayVerb, word: string): boolean {
   )
 }
 
-function buildOptions(verb: DisplayVerb, word: string, profile: DimensionProfile): string[] {
-  const excluded = [
-    word,
-    ...readingsOf(word)
-      .filter((r) => r.pronoun)
-      .map((r) => exerciseDiacritics(r.verb.lemma)),
-  ]
+function buildOptions(verb: DisplayVerb, word: string, profile: DimensionProfile) {
   return randomizeOptions(
-    exerciseDiacritics(verb.lemma),
+    verb.lemma,
     [() => distractor(verb, word, 3 - Number(profile.pronouns >= 2) - Number(profile.tenses >= 2))],
-    (candidate) => excluded.includes(candidate),
+    [
+      word,
+      ...readingsOf(word)
+        .filter((r) => r.pronoun)
+        .map((r) => r.verb.lemma),
+    ],
   )
 }

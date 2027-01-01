@@ -32,7 +32,6 @@ export const participleFormExercise = defineExercise(
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
       participle: kind,
-      word,
       spokenWord: participle,
       options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer: options.indexOf(verb.form),

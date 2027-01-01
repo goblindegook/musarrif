@@ -5,6 +5,19 @@ import { defineExercise } from './exercises'
 import { conjugationExercise } from './generators/production/conjugation'
 
 describe('defineExerciseGenerator', () => {
+  test('shows the spoken word with partial diacritics when the exercise gives no word of its own', () => {
+    const generator = defineExercise('recognition', 'masdarForm', () => ({
+      spokenWord: 'يَكْتُبُ',
+      options: ['I', 'II', 'III', 'IV'],
+      answer: 0,
+      card: { root: 'كتب', form: 1 },
+      dimensions: ['forms'],
+      inputModes: ['multiple-choice'],
+    }))
+
+    expect(generator.generate(INITIAL_DIMENSION_PROFILE)).toMatchObject({ word: 'يَكتُبُ', spokenWord: 'يَكْتُبُ' })
+  })
+
   test('injects kind and keys the conjugated card it returns', () => {
     const generator = defineExercise(
       'recognition',

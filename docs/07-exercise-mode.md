@@ -34,7 +34,7 @@ Exercises carry typed data, never translation keys. `localizedPrompt`, `localize
 - `rootTypes` (0–5): sound → doubled → assimilated → hollow → defective → hamzated
 - `nominals` (0–2): none → participles → masdar
 
-Exercise prompts render with partial diacritics by default. Diacritics are not stored in the exercise dimension profile and answers do not promote or announce diacritics changes.
+Exercise prompts render with partial diacritics by default. Generators work with fully vocalised words: `defineExercise` derives `word` from `spokenWord` (`rootFormVerb` supplies its own), and `randomizeOptions` and `readingsOf` strip what they receive. Generators call `exerciseDiacritics` only to compare words, or to display options they build without `randomizeOptions`. Diacritics are not stored in the exercise dimension profile and answers do not promote or announce diacritics changes.
 
 `recordDimensionAnswer` tracks rolling windows; `promoteDimensions` promotes via an accuracy threshold; `enforcePrerequisites` blocks invalid profiles. Levels never go down: spaced repetition brings back the cards the learner gets wrong, so unlocked content stays unlocked.
 

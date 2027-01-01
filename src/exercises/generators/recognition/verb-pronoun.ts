@@ -4,7 +4,6 @@ import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
 import { ARABIC_PRONOUNS, type PronounId } from '../../../paradigms/pronouns.ts'
 import {
   type DimensionProfile,
-  exerciseDiacritics,
   type PronounsLevel,
   pronounPool,
   randomConjugation,
@@ -21,12 +20,10 @@ export const verbPronounExercise = defineExercise(
     const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const conjugatedVerb = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
-    const word = exerciseDiacritics(conjugatedVerb)
-    const options = buildOptions(word, pronoun, profile)
+    const options = buildOptions(conjugatedVerb, pronoun, profile)
     const answer = options.indexOf(pronoun)
 
     return {
-      word,
       spokenWord: conjugatedVerb,
       options: options.map((p) => ARABIC_PRONOUNS[p]),
       answer,

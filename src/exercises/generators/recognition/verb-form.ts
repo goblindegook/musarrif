@@ -37,7 +37,6 @@ export const verbFormExercise = defineExercise(
 
     return {
       dimensions: ['forms', 'rootTypes'],
-      word,
       spokenWord: conjugatedVerb,
       options: options.map((form) => formatFormLabel(form, verb.root.text)),
       answer,

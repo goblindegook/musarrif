@@ -2,7 +2,7 @@ import type { ExplanationLayers } from '../paradigms/explanation'
 import type { PronounId } from '../paradigms/pronouns'
 import type { VerbTense } from '../paradigms/tense'
 import type { TriliteralForm } from '../paradigms/verbs'
-import type { DimensionKey, DimensionProfile } from './dimensions'
+import { type DimensionKey, type DimensionProfile, exerciseDiacritics } from './dimensions'
 import type { ExerciseKind } from './exercise-kinds'
 import { buildCardKey, type CardFamily, type CardType, getSrsRootType, type MorphologicalCategory } from './srs'
 import type { CardConstraints } from './srs-types'
@@ -67,7 +67,9 @@ interface ExerciseConfig extends Pick<CardFamily, 'conjugated'> {
 type ExerciseCard =
   { root: string; form: TriliteralForm } | { root: string; form: TriliteralForm; tense: VerbTense; pronoun: PronounId }
 
-type ExerciseBuild<T extends ExerciseKind> = Omit<ExerciseFields<T>, 'cardKey'> & { card: ExerciseCard }
+/** `word` defaults to the spoken word as exercises display it. */
+type ExerciseBuild<T extends ExerciseKind> = Omit<ExerciseBase, 'cardKey' | 'word'> &
+  ExerciseFieldsByKind[T] & { word?: string; card: ExerciseCard }
 
 const CATEGORIES: Readonly<Record<ExerciseKind, MorphologicalCategory>> = {
   conjugation: 'verb',
@@ -110,7 +112,12 @@ export function defineExercise<T extends ExerciseKind>(
     generate: (profile, constraints) => {
       const { card, ...fields } = build(profile, constraints)
       // TypeScript cannot follow a key swap on a generic T; the fields pass through untouched.
-      return { kind, ...fields, cardKey: cardKey(card) } as unknown as Exercise<T>
+      return {
+        kind,
+        word: exerciseDiacritics(fields.spokenWord),
+        ...fields,
+        cardKey: cardKey(card),
+      } as unknown as Exercise<T>
     },
   }
 }

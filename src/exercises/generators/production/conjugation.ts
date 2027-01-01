@@ -102,7 +102,6 @@ export const conjugationExercise = defineExercise(
   'conjugation',
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
-    const word = exerciseDiacritics(verb.lemma)
     const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const answerText = conjugate(verb, tense)[pronoun].map(String)
     const answer = exerciseDiacritics(answerText[0] ?? '')
@@ -129,7 +128,6 @@ export const conjugationExercise = defineExercise(
       tense,
       pronoun,
       withVoice: profile.tenses >= 4,
-      word,
       spokenWord: verb.lemma,
       options,
       answer: options.indexOf(answer),

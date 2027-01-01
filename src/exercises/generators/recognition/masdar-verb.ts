@@ -1,7 +1,7 @@
 import { resolveNominalExplanationLayers } from '../../../paradigms/explanation'
 import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
 import type { DisplayVerb } from '../../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
+import { random, randomNominalVerb } from '../../dimensions.ts'
 import { lemmaDistractors, randomizeOptions, readingsOf } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
@@ -10,17 +10,13 @@ export const masdarVerbExercise = defineExercise(
   'masdarVerb',
   (profile, constraints) => {
     const verb = randomNominalVerb(profile, constraints)
-    const masdar = random(deriveMasdar(verb))
-    const word = exerciseDiacritics(String(masdar))
-    const options = buildOptions(verb, word)
-    const answerLabel = exerciseDiacritics(verb.lemma)
-    const answer = options.indexOf(answerLabel)
-    const explanation = resolveNominalExplanationLayers(verb, 'masdar', word)
+    const masdar = String(random(deriveMasdar(verb)))
+    const { options, answer } = buildOptions(verb, masdar)
+    const explanation = resolveNominalExplanationLayers(verb, 'masdar', masdar)
 
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
-      word,
-      spokenWord: String(masdar),
+      spokenWord: masdar,
       options,
       answer,
       answerText: [String(verb.lemma)],
@@ -32,12 +28,10 @@ export const masdarVerbExercise = defineExercise(
   { minNominals: 2 },
 )
 
-function buildOptions(verb: DisplayVerb, word: string): readonly string[] {
-  const masdarVerbs = readingsOf(word)
+function buildOptions(verb: DisplayVerb, masdar: string) {
+  const masdarVerbs = readingsOf(masdar)
     .filter((reading) => reading.paradigm === 'masdar')
-    .map((reading) => exerciseDiacritics(reading.verb.lemma))
+    .map((reading) => reading.verb.lemma)
 
-  return randomizeOptions(exerciseDiacritics(verb.lemma), lemmaDistractors(verb), (candidate) =>
-    masdarVerbs.includes(candidate),
-  )
+  return randomizeOptions(verb.lemma, lemmaDistractors(verb), masdarVerbs)
 }

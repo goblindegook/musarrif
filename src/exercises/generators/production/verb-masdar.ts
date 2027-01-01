@@ -1,7 +1,7 @@
 import { resolveNominalExplanationLayers } from '../../../paradigms/explanation'
 import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
 import type { DisplayVerb } from '../../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../../dimensions.ts'
+import { random, randomGeneratedVerb, randomNominalVerb } from '../../dimensions.ts'
 import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
@@ -12,19 +12,14 @@ export const verbMasdarExercise = defineExercise(
     const verb = randomNominalVerb(profile, constraints)
     const rawMasdars = deriveMasdar(verb)
     const masdar = String(random(rawMasdars))
-    const stopList = rawMasdars.map((m) => exerciseDiacritics(m))
-    const answer = exerciseDiacritics(masdar)
-    const word = exerciseDiacritics(verb.lemma)
-    const options = buildOptions(verb, answer, stopList)
-    const answerIndex = options.indexOf(answer)
-    const explanation = resolveNominalExplanationLayers(verb, 'masdar', answer)
+    const { options, answer } = buildOptions(verb, masdar, rawMasdars.map(String))
+    const explanation = resolveNominalExplanationLayers(verb, 'masdar', masdar)
 
     return {
       dimensions: ['nominals', 'forms', 'rootTypes'],
-      word,
       spokenWord: verb.lemma,
       options,
-      answer: answerIndex,
+      answer,
       answerText: [masdar],
       card: { root: verb.root.text, form: verb.form },
       explanation,
@@ -34,21 +29,21 @@ export const verbMasdarExercise = defineExercise(
   { minNominals: 2 },
 )
 
-function buildOptions(verb: DisplayVerb, answer: string, stopList: readonly string[]): readonly string[] {
+function buildOptions(verb: DisplayVerb, masdar: string, alsoCorrect: readonly string[]) {
   const generators = [
     formDistractor(verb),
     rootDistractor(verb),
     Array.from(verb.root.tokens).some((t) => t.isWeak) ? weakRootDistractor(verb) : null,
-    singleLetterWordDistractor(answer),
+    singleLetterWordDistractor(masdar),
   ].filter((g) => g != null)
 
-  return randomizeOptions(answer, generators, (candidate) => stopList.includes(candidate))
+  return randomizeOptions(masdar, generators, alsoCorrect)
 }
 
 function formDistractor(verb: DisplayVerb): () => string {
   return () => {
     const candidate = randomGeneratedVerb(verb.root.text)
-    return exerciseDiacritics(String(random(deriveMasdar(candidate))))
+    return String(random(deriveMasdar(candidate)))
   }
 }
 
@@ -57,7 +52,7 @@ function rootDistractor(verb: DisplayVerb): () => string {
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
-    return exerciseDiacritics(String(random(deriveMasdar(candidate))))
+    return String(random(deriveMasdar(candidate)))
   }
 }
 
@@ -66,6 +61,6 @@ function weakRootDistractor(verb: DisplayVerb): () => string {
 
   return () => {
     const candidate = randomGeneratedVerb(rootGenerator(), verb.form)
-    return exerciseDiacritics(String(random(deriveMasdar(candidate))))
+    return String(random(deriveMasdar(candidate)))
   }
 }
