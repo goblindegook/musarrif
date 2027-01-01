@@ -7,11 +7,9 @@ import { type DisplayVerb, formsForRoot, getVerb } from '../../../paradigms/verb
 import {
   type DimensionProfile,
   exerciseDiacritics,
-  normalizeExercisePronoun,
   type PronounsLevel,
   pronounPool,
-  randomPronoun,
-  randomTense,
+  randomConjugation,
   randomVerb,
   type TensesLevel,
   tensePool,
@@ -105,12 +103,7 @@ export const conjugationExercise = defineExercise(
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
     const word = exerciseDiacritics(verb.lemma)
-    const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
-    const pronoun = normalizeExercisePronoun(
-      verb,
-      tense,
-      constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
-    )
+    const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const answerText = conjugate(verb, tense)[pronoun].map(String)
     const answer = exerciseDiacritics(answerText[0] ?? '')
 

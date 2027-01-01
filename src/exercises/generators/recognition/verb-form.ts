@@ -2,13 +2,7 @@ import { shuffle } from '@pacote/shuffle'
 import { conjugate } from '../../../paradigms/conjugation'
 import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
 import { formatFormLabel, formsForRoot, getVerb } from '../../../paradigms/verbs.ts'
-import {
-  exerciseDiacritics,
-  normalizeExercisePronoun,
-  randomPronoun,
-  randomTense,
-  randomVerb,
-} from '../../dimensions.ts'
+import { exerciseDiacritics, randomConjugation, randomVerb } from '../../dimensions.ts'
 import { readingsOf } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
@@ -17,12 +11,7 @@ export const verbFormExercise = defineExercise(
   'verbForm',
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
-    const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
-    const pronoun = normalizeExercisePronoun(
-      verb,
-      tense,
-      constraints?.pronoun ?? (profile.pronouns === 0 ? '3ms' : randomPronoun(verb, tense, profile.pronouns)),
-    )
+    const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const conjugatedVerb = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const word = exerciseDiacritics(conjugatedVerb)
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)

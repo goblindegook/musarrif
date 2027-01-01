@@ -10,7 +10,7 @@ import {
   WAW,
   YEH,
 } from '../paradigms/tokens'
-import { type DisplayVerb, verbs } from '../paradigms/verbs'
+import { type DisplayVerb, type Verb, verbs } from '../paradigms/verbs'
 import { exerciseDiacritics, random, randomGeneratedVerb } from './dimensions'
 
 type DistractorGenerator = () => string
@@ -56,7 +56,7 @@ export function weakAlternativeRootDistractor(correct: string): DistractorGenera
   return () => random(weakAlternatives)
 }
 
-export function mixedWordDistractor(word: string, size: number): DistractorGenerator {
+function mixedWordDistractor(word: string, size: number): DistractorGenerator {
   const letters = tokenize(applyDiacriticsPreference(word, 'none'))
 
   return () => {
@@ -93,6 +93,15 @@ export function singleLetterWordDistractor(word: string): DistractorGenerator {
     candidate[index] = random(replacements)
     return detokenize(candidate)
   }
+}
+
+export function rootDistractors({ root }: Verb, word: string): readonly DistractorGenerator[] {
+  return [
+    singleLetterWordDistractor(root.text),
+    wordSliceDistractor(word, root.tokens.length),
+    mixedWordDistractor(word, root.tokens.length),
+    ...(root.tokens.some((letter) => letter.isWeak) ? [weakAlternativeRootDistractor(root.text)] : []),
+  ]
 }
 
 export function lemmaDistractors(verb: DisplayVerb): readonly DistractorGenerator[] {

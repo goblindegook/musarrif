@@ -1,15 +1,11 @@
 import { shuffle } from '@pacote/shuffle'
 import { conjugate } from '../../../paradigms/conjugation'
 import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
-import type { PronounId } from '../../../paradigms/pronouns.ts'
 import type { VerbTense } from '../../../paradigms/tense.ts'
-import type { DisplayVerb } from '../../../paradigms/verbs.ts'
 import {
   type DimensionProfile,
   exerciseDiacritics,
-  normalizeExercisePronoun,
-  randomPronoun,
-  randomTense,
+  randomConjugation,
   randomVerb,
   type TensesLevel,
   tensePool,
@@ -22,15 +18,11 @@ export const verbTenseExercise = defineExercise(
   'verbTense',
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
-    const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
-    const pronoun = normalizeExercisePronoun(
-      verb,
-      tense,
-      constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
-    )
+    const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const spokenWord = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
-    const [word, options] = buildOptions(verb, tense, pronoun, profile)
+    const word = exerciseDiacritics(spokenWord)
+    const options = buildOptions(word, tense, profile)
     const answer = options.indexOf(tense)
 
     return {
@@ -49,14 +41,7 @@ export const verbTenseExercise = defineExercise(
   { conjugated: true, weight: 4 },
 )
 
-function buildOptions(
-  verb: DisplayVerb,
-  tense: VerbTense,
-  pronoun: PronounId,
-  profile: DimensionProfile,
-): [string, readonly VerbTense[]] {
-  const word = exerciseDiacritics(String(conjugate(verb, tense)[pronoun][0] ?? ''))
-
+function buildOptions(word: string, tense: VerbTense, profile: DimensionProfile): readonly VerbTense[] {
   const readTenses = readingsOf(word)
     .filter((reading) => reading.pronoun != null)
     .map((reading) => reading.paradigm)
@@ -64,5 +49,5 @@ function buildOptions(
     (option) => !readTenses.includes(option),
   )
 
-  return [word, shuffle([tense, ...shuffle(distractors).slice(0, 3)])]
+  return shuffle([tense, ...shuffle(distractors).slice(0, 3)])
 }

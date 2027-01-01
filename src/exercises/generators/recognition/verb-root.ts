@@ -1,21 +1,9 @@
 import { conjugate } from '../../../paradigms/conjugation'
 import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
-import { normalizeHamza, tokenize } from '../../../paradigms/tokens.ts'
-import {
-  exerciseDiacritics,
-  normalizeExercisePronoun,
-  randomPronoun,
-  randomTense,
-  randomVerb,
-} from '../../dimensions.ts'
-import {
-  mixedWordDistractor,
-  randomizeOptions,
-  readingsOf,
-  singleLetterWordDistractor,
-  weakAlternativeRootDistractor,
-  wordSliceDistractor,
-} from '../../distractors.ts'
+import { normalizeHamza } from '../../../paradigms/tokens.ts'
+import type { Verb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, randomConjugation, randomVerb } from '../../dimensions.ts'
+import { randomizeOptions, readingsOf, rootDistractors } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
 export const verbRootExercise = defineExercise(
@@ -23,17 +11,12 @@ export const verbRootExercise = defineExercise(
   'verbRoot',
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
-    const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
-    const pronoun = normalizeExercisePronoun(
-      verb,
-      tense,
-      constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
-    )
+    const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const conjugatedVerb = String(conjugate(verb, tense)[pronoun][0] ?? '')
     const explanation = resolveVerbExplanationLayers(verb, tense, pronoun)
 
     const word = exerciseDiacritics(conjugatedVerb)
-    const options = buildOptions(verb.root.text, word)
+    const options = buildOptions(verb, word)
 
     return {
       dimensions: ['forms', 'rootTypes'],
@@ -49,17 +32,12 @@ export const verbRootExercise = defineExercise(
   { conjugated: true, weight: 2 },
 )
 
-function buildOptions(answer: string, word: string): readonly string[] {
-  const generators = [
-    singleLetterWordDistractor(answer),
-    wordSliceDistractor(word, answer.length),
-    mixedWordDistractor(word, answer.length),
-    tokenize(answer).some((t) => t.isWeak) ? weakAlternativeRootDistractor(answer) : null,
-  ].filter((generator) => generator != null)
-
+function buildOptions(verb: Verb, word: string): readonly string[] {
   const verbRoots = readingsOf(word)
     .filter((reading) => reading.pronoun != null)
     .map((reading) => normalizeHamza(reading.verb.root.text))
 
-  return randomizeOptions(answer, generators, (candidate) => verbRoots.includes(candidate), [normalizeHamza])
+  return randomizeOptions(verb.root.text, rootDistractors(verb, word), (candidate) => verbRoots.includes(candidate), [
+    normalizeHamza,
+  ])
 }

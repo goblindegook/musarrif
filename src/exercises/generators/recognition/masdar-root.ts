@@ -3,14 +3,7 @@ import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
 import { normalizeHamza } from '../../../paradigms/tokens.ts'
 import type { Verb } from '../../../paradigms/verbs.ts'
 import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
-import {
-  mixedWordDistractor,
-  randomizeOptions,
-  readingsOf,
-  singleLetterWordDistractor,
-  weakAlternativeRootDistractor,
-  wordSliceDistractor,
-} from '../../distractors.ts'
+import { randomizeOptions, readingsOf, rootDistractors } from '../../distractors.ts'
 import { defineExercise } from '../../exercises.ts'
 
 export const masdarRootExercise = defineExercise(
@@ -39,16 +32,11 @@ export const masdarRootExercise = defineExercise(
 )
 
 function buildOptions(verb: Verb, word: string): readonly string[] {
-  const generators = [
-    singleLetterWordDistractor(verb.root.text),
-    wordSliceDistractor(word, verb.root.tokens.length),
-    mixedWordDistractor(word, verb.root.tokens.length),
-    Array.from(verb.root.tokens).some((t) => t.isWeak) ? weakAlternativeRootDistractor(verb.root.text) : null,
-  ].filter((generator) => generator != null)
-
   const masdarRoots = readingsOf(word)
     .filter((reading) => reading.paradigm === 'masdar')
     .map((reading) => normalizeHamza(reading.verb.root.text))
 
-  return randomizeOptions(verb.root.text, generators, (candidate) => masdarRoots.includes(candidate), [normalizeHamza])
+  return randomizeOptions(verb.root.text, rootDistractors(verb, word), (candidate) => masdarRoots.includes(candidate), [
+    normalizeHamza,
+  ])
 }

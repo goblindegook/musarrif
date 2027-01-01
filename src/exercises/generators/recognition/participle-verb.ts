@@ -1,7 +1,6 @@
 import { resolveNominalExplanationLayers } from '../../../paradigms/explanation.ts'
-import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
 import type { DisplayVerb } from '../../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
+import { exerciseDiacritics, randomNominalVerb, randomParticiple } from '../../dimensions.ts'
 import { lemmaDistractors, randomizeOptions, readingsOf } from '../../distractors.ts'
 import { defineExercise, type Participle } from '../../exercises.ts'
 
@@ -10,10 +9,7 @@ export const participleVerbExercise = defineExercise(
   'participleVerb',
   (profile, constraints) => {
     const verb = randomNominalVerb(profile, constraints)
-    const active = String(deriveActiveParticiple(verb))
-    const passive = String(derivePassiveParticiple(verb))
-    const kind: Participle = passive ? random(['active', 'passive']) : 'active'
-    const participle = kind === 'active' ? active : passive
+    const { kind, participle } = randomParticiple(verb)
     const options = buildOptions(verb, exerciseDiacritics(participle), kind)
     const answerLabel = exerciseDiacritics(verb.lemma)
 
@@ -26,11 +22,7 @@ export const participleVerbExercise = defineExercise(
       answer: options.indexOf(answerLabel),
       answerText: [String(verb.lemma)],
       card: { root: verb.root.text, form: verb.form },
-      explanation: resolveNominalExplanationLayers(
-        verb,
-        kind === 'active' ? 'activeParticiple' : 'passiveParticiple',
-        participle,
-      ),
+      explanation: resolveNominalExplanationLayers(verb, `${kind}Participle`, participle),
       inputModes: ['multiple-choice', 'keyboard', 'speech'],
     }
   },

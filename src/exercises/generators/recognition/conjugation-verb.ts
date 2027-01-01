@@ -7,11 +7,9 @@ import { type DisplayVerb, FORMS } from '../../../paradigms/verbs'
 import {
   type DimensionProfile,
   exerciseDiacritics,
-  normalizeExercisePronoun,
   random,
+  randomConjugation,
   randomGeneratedVerb,
-  randomPronoun,
-  randomTense,
   randomVerb,
 } from '../../dimensions'
 import {
@@ -28,12 +26,7 @@ export const conjugationVerbExercise = defineExercise(
   'conjugationVerb',
   (profile, constraints) => {
     const verb = randomVerb(profile, constraints)
-    const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
-    const pronoun = normalizeExercisePronoun(
-      verb,
-      tense,
-      constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns),
-    )
+    const { tense, pronoun } = randomConjugation(verb, profile, constraints)
     const spokenWord = String(conjugate(verb, tense)[pronoun][0])
     const word = exerciseDiacritics(spokenWord)
     const options = buildOptions(verb, word, profile)

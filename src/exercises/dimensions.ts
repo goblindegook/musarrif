@@ -1,6 +1,7 @@
 import { memoize } from '@pacote/memoize'
 import * as v from 'valibot'
 import { FORM_I_PATTERNS } from '../paradigms/form-i-vowels'
+import { deriveActiveParticiple, derivePassiveParticiple } from '../paradigms/nominal/participle'
 import type { PronounId } from '../paradigms/pronouns'
 import type { VerbTense } from '../paradigms/tense'
 import { applyDiacriticsPreference } from '../paradigms/tokens'
@@ -81,7 +82,7 @@ const T4: VerbTense[] = [...T3, 'passive.past']
 const T5: VerbTense[] = [...T4, 'passive.present.indicative', 'passive.present.subjunctive', 'passive.present.jussive']
 const TENSE_POOLS = [T0, T1, T2, T3, T4, T5] as const
 
-export function randomTense(verb: DisplayVerb, tenses: TensesLevel): VerbTense {
+function randomTense(verb: DisplayVerb, tenses: TensesLevel): VerbTense {
   const available = getAvailableParadigms(verb)
   return random(TENSE_POOLS[tenses].filter((tense) => available.includes(tense)))
 }
@@ -100,7 +101,7 @@ export function pronounPool(pronouns: PronounsLevel): readonly PronounId[] {
   return PRONOUN_POOLS[pronouns]
 }
 
-export function randomPronoun(verb: DisplayVerb, tense: VerbTense, pronouns: PronounsLevel): PronounId {
+function randomPronoun(verb: DisplayVerb, tense: VerbTense, pronouns: PronounsLevel): PronounId {
   if (tense === 'active.imperative') {
     const imperativePool = PRONOUN_POOLS[pronouns].filter((p) => p.startsWith('2'))
     return imperativePool.length > 0 ? random(imperativePool) : '2ms'
@@ -109,7 +110,17 @@ export function randomPronoun(verb: DisplayVerb, tense: VerbTense, pronouns: Pro
   return random(PRONOUN_POOLS[pronouns])
 }
 
-export function normalizeExercisePronoun(verb: DisplayVerb, tense: VerbTense, pronoun: PronounId): PronounId {
+export function randomConjugation(
+  verb: DisplayVerb,
+  profile: DimensionProfile,
+  constraints?: CardConstraints,
+): { tense: VerbTense; pronoun: PronounId } {
+  const tense = constraints?.tense ?? randomTense(verb, profile.tenses)
+  const pronoun = constraints?.pronoun ?? randomPronoun(verb, tense, profile.pronouns)
+  return { tense, pronoun: normalizeExercisePronoun(verb, tense, pronoun) }
+}
+
+function normalizeExercisePronoun(verb: DisplayVerb, tense: VerbTense, pronoun: PronounId): PronounId {
   if (tense === 'active.imperative' && !pronoun.startsWith('2')) return '2ms'
   if (tense.startsWith('passive') && verb.passive === 'impersonal') return '3ms'
   return pronoun
@@ -245,6 +256,12 @@ export function randomVerb(profile: DimensionProfile, constraints?: CardConstrai
 
 export function randomNominalVerb(profile: DimensionProfile, constraints?: CardConstraints): DisplayVerb {
   return randomVerbFromPool(profile, constraints, NOMINAL_EXCLUDED_VERB_IDS)
+}
+
+export function randomParticiple(verb: DisplayVerb): { kind: 'active' | 'passive'; participle: string } {
+  const passive = String(derivePassiveParticiple(verb))
+  const kind = passive ? random(['active', 'passive'] as const) : 'active'
+  return { kind, participle: kind === 'active' ? String(deriveActiveParticiple(verb)) : passive }
 }
 
 export function randomGeneratedVerb(root: string, form: TriliteralForm = random(FORMS)): DisplayVerb {
