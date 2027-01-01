@@ -109,6 +109,7 @@
   "exercise.prompt.activeParticipleRoot": "Qual è la radice di questo participio attivo?",
   "exercise.prompt.activeParticipleVerb": "A quale verbo appartiene questo participio attivo?",
   "exercise.prompt.conjugation": "Coniuga questo verbo al <strong>{tense}</strong> per la <strong>{pronoun}</strong>.",
+  "exercise.prompt.conjugationVerb": "Da quale verbo viene questa parola?",
   "exercise.prompt.masdarForm": "A quale forma appartiene questo masdar?",
   "exercise.prompt.masdarRoot": "Qual è la radice di questo masdar?",
   "exercise.prompt.masdarVerb": "A quale verbo appartiene questo masdar?",

@@ -17,6 +17,7 @@ type NoKindFields = Record<never, never>
 
 interface ExerciseFieldsByKind {
   conjugation: { tense: VerbTense; pronoun: PronounId; withVoice: boolean }
+  conjugationVerb: NoKindFields
   masdarForm: NoKindFields
   masdarRoot: NoKindFields
   masdarVerb: NoKindFields
@@ -72,6 +73,7 @@ const CATEGORIES: Readonly<Record<ExerciseKind, MorphologicalCategory>> = {
   conjugation: 'verb',
   rootFormVerb: 'verb',
   verbForm: 'verb',
+  conjugationVerb: 'verb',
   verbPronoun: 'verb',
   verbRoot: 'verb',
   verbTense: 'verb',

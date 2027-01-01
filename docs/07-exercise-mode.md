@@ -22,7 +22,7 @@ type Exercise = {
 
 Exercises carry typed data, never translation keys. `localizedPrompt`, `localizedOptions` and `localizedUnlock` in `src/localization.exercises.ts` turn them into text.
 
-**Exercise kinds**: `conjugation`, `masdarForm`, `masdarRoot`, `masdarVerb`, `participleForm`, `participleRoot`, `participleVerb`, `verbParticiple`, `verbForm`, `verbMasdar`, `verbPronoun`, `verbRoot`, `rootFormVerb`, `verbTense`.
+**Exercise kinds**: `conjugation`, `conjugationVerb`, `masdarForm`, `masdarRoot`, `masdarVerb`, `participleForm`, `participleRoot`, `participleVerb`, `verbParticiple`, `verbForm`, `verbMasdar`, `verbPronoun`, `verbRoot`, `rootFormVerb`, `verbTense`.
 
 **Generator pattern**: Each kind has a generator and a matching test under `src/exercises/generators/production/` or `src/exercises/generators/recognition/`, according to its card type.
 

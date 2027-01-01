@@ -53,6 +53,7 @@
   "exercise.prompt.activeParticipleRoot": "مَا جَذْرُ ٱسْمِ ٱلْفَاعِلِ هَذَا؟",
   "exercise.prompt.activeParticipleVerb": "إِلَى أَيِّ فِعْلٍ يَنْتَمِي ٱسْمُ ٱلْفَاعِلِ هَذَا؟",
   "exercise.prompt.conjugation": "صَرِّفْ هَذَا ٱلْفِعْلَ فِي <strong>{tense}</strong> لِلضَّمِيرِ <strong>{pronoun}</strong>.",
+  "exercise.prompt.conjugationVerb": "مِنْ أَيِّ فِعْلٍ جَاءَتْ هَذِهِ ٱلْكَلِمَةُ؟",
   "exercise.prompt.masdarForm": "مَا صِيغَةُ هَذَا ٱلْمَصْدَرِ؟",
   "exercise.prompt.masdarRoot": "مَا جَذْرُ هَذَا ٱلْمَصْدَرِ؟",
   "exercise.prompt.masdarVerb": "إِلَى أَيِّ فِعْلٍ يَنْتَمِي هَذَا ٱلْمَصْدَرُ؟",

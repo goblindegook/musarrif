@@ -93,7 +93,7 @@ value CardState {
 
 -- Exercise kinds share cards by skill and by what they exercise. Production cards
 -- are answered by conjugation, rootFormVerb, verbMasdar and verbParticiple;
--- recognition cards by verbForm, verbRoot, verbTense, verbPronoun and the masdar
+-- recognition cards by conjugationVerb, verbForm, verbRoot, verbTense, verbPronoun and the masdar
 -- and participle form/root/verb exercises. A wrong answer in any exercise resets
 -- the shared card, so a weak sub-skill cannot stay hidden for long. When a card is
 -- due, one of the exercises that answers it is picked, weighted by exercise weight.
@@ -157,7 +157,7 @@ enum MorphologicalCategory { verb | masdar | participle }
 enum NominalKind { participles | masdar }
 
 enum ExerciseKind {
-    conjugation | verbForm | verbRoot | verbTense | verbPronoun
+    conjugation | conjugationVerb | verbForm | verbRoot | verbTense | verbPronoun
         | verbMasdar | verbParticiple
         | masdarForm | masdarRoot | masdarVerb
         | participleForm | participleRoot | participleVerb
@@ -165,7 +165,7 @@ enum ExerciseKind {
 }
 
 -- Every exercise supports multiple choice. Exercises that ask the learner to produce
--- an Arabic word (conjugation, rootFormVerb, verbParticiple, verbMasdar, masdarVerb,
+-- an Arabic word (conjugation, conjugationVerb, rootFormVerb, verbParticiple, verbMasdar, masdarVerb,
 -- participleVerb) also accept typed and spoken input, except verbMasdar for Form I
 -- verbs, whose masdar cannot be predicted from the verb.
 enum InputMode { multipleChoice | keyboard | speech }

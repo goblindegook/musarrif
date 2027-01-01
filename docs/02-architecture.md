@@ -24,7 +24,7 @@ Conjugation functions return `Word` objects (see `word.ts` below), not raw strin
 - `src/paradigms/explanation.ts` — Grammatical explanation generation
 - `src/paradigms/verbs/` — per-verb generated test files (Wiktionary/Reverso/ElixirFM/Qutrub-sourced), not source
 
-**Exercise mode**: `src/exercises/` — pure functions for multiple-choice exercises (no DOM/Preact). 14 exercise kinds (`exercise-kinds.ts`). Adaptive difficulty controls tense pool and pronoun selection (`dimensions.ts`). `srs.ts` (SM-2-style) now takes an optional `elapsedMs` — a correct answer under 5s grades a full point higher than a slow-but-correct one. `answer-diff.ts` does a per-letter LCS diff between typed and correct answers (consonants first, then diacritics/shadda), producing `match | error | missing` segments for precise typing feedback. `ExerciseMode` in `apps/web/src/pages/` accepts injectable `generateExercise` for testability. Keep deterministic + testable in isolation.
+**Exercise mode**: `src/exercises/` — pure functions for multiple-choice exercises (no DOM/Preact). 15 exercise kinds (`exercise-kinds.ts`). Adaptive difficulty controls tense pool and pronoun selection (`dimensions.ts`). `srs.ts` (SM-2-style) now takes an optional `elapsedMs` — a correct answer under 5s grades a full point higher than a slow-but-correct one. `answer-diff.ts` does a per-letter LCS diff between typed and correct answers (consonants first, then diacritics/shadda), producing `match | error | missing` segments for precise typing feedback. `ExerciseMode` in `apps/web/src/pages/` accepts injectable `generateExercise` for testability. Keep deterministic + testable in isolation.
 
 **Static verb pages**: `apps/web/src/prerender/` + `apps/web/scripts/prerender.mts`, run as the final step of `npm run web:build`. `npm run web:prerender` re-runs it alone against an existing path-mode `apps/web/dist`. Mounts the real `App`/`RoutingProvider`/`I18nProvider` tree under `happy-dom` and snapshots each verb route into `apps/web/dist/verbs/<id>/index.html`, plus `apps/web/dist/sitemap.xml` and a `404.html` SPA fallback — for SEO crawlability, since path-routed verb pages are otherwise only rendered client-side.
 
@@ -85,7 +85,7 @@ src/                        # Shared by every app
     srs.ts                  # Spaced Repetition System implementation (SM-2-style, speed-aware grading)
     dimensions.ts           # Adaptive difficulty dimensions
     exercises.ts            # Exercise interface and core logic
-    exercise-kinds.ts       # ExerciseKind union (14 kinds)
+    exercise-kinds.ts       # ExerciseKind union (15 kinds)
     root-types.ts           # Root-type classification types
     srs-types.ts            # SRS state/card types
   paradigms/                # Core derivation and grammar rules

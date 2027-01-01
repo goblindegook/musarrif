@@ -436,6 +436,8 @@ export function localizedPrompt(t: Translate, exercise: Exercise): string {
       return t('exercise.prompt.masdarForm')
     case 'masdarRoot':
       return t('exercise.prompt.masdarRoot')
+    case 'conjugationVerb':
+      return t('exercise.prompt.conjugationVerb')
     case 'masdarVerb':
       return t('exercise.prompt.masdarVerb')
     case 'participleForm':

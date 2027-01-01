@@ -1,5 +1,6 @@
 export type ExerciseKind =
   | 'conjugation'
+  | 'conjugationVerb'
   | 'masdarForm'
   | 'masdarRoot'
   | 'masdarVerb'

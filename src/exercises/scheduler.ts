@@ -8,6 +8,7 @@ import { conjugationExercise } from './generators/production/conjugation.ts'
 import { rootFormVerbExercise } from './generators/production/root-form-verb.ts'
 import { verbMasdarExercise } from './generators/production/verb-masdar.ts'
 import { verbParticipleExercise } from './generators/production/verb-participle.ts'
+import { conjugationVerbExercise } from './generators/recognition/conjugation-verb.ts'
 import { masdarFormExercise } from './generators/recognition/masdar-form.ts'
 import { masdarRootExercise } from './generators/recognition/masdar-root.ts'
 import { masdarVerbExercise } from './generators/recognition/masdar-verb.ts'
@@ -53,6 +54,7 @@ export const EXERCISE_GENERATORS: readonly ExerciseGenerator<ExerciseKind>[] = [
   verbPronounExercise,
   verbRootExercise,
   verbTenseExercise,
+  conjugationVerbExercise,
 ]
 
 export interface ExerciseSession {
