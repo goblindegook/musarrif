@@ -1,8 +1,8 @@
-import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
-import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
-import { normalizeHamza } from '../../paradigms/tokens.ts'
-import type { Verb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
+import { resolveNominalExplanationLayers } from '../../../paradigms/explanation'
+import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
+import { normalizeHamza } from '../../../paradigms/tokens.ts'
+import type { Verb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
 import {
   mixedWordDistractor,
   randomizeOptions,
@@ -10,8 +10,8 @@ import {
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
   wordSliceDistractor,
-} from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+} from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const masdarRootExercise = defineExercise(
   'recognition',

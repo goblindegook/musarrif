@@ -24,7 +24,7 @@ Exercises carry typed data, never translation keys. `localizedPrompt`, `localize
 
 **Exercise kinds**: `conjugation`, `masdarForm`, `masdarRoot`, `masdarVerb`, `participleForm`, `participleRoot`, `participleVerb`, `verbParticiple`, `verbForm`, `verbMasdar`, `verbPronoun`, `verbRoot`, `rootFormVerb`, `verbTense`.
 
-**Generator pattern**: Each kind has dedicated generator in `src/exercises/generators/` (e.g., `conjugation.ts`, `verb-form.ts`, `masdar-form.ts`).
+**Generator pattern**: Each kind has a generator and a matching test under `src/exercises/generators/production/` or `src/exercises/generators/recognition/`, according to its card type.
 
 **Adaptive dimensions** (`src/exercises/dimensions.ts`):
 

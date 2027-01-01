@@ -1,9 +1,9 @@
 import { shuffle } from '@pacote/shuffle'
-import { conjugate } from '../../paradigms/conjugation'
-import { resolveVerbExplanationLayers } from '../../paradigms/explanation'
-import type { PronounId } from '../../paradigms/pronouns.ts'
-import type { VerbTense } from '../../paradigms/tense.ts'
-import type { DisplayVerb } from '../../paradigms/verbs.ts'
+import { conjugate } from '../../../paradigms/conjugation'
+import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
+import type { PronounId } from '../../../paradigms/pronouns.ts'
+import type { VerbTense } from '../../../paradigms/tense.ts'
+import type { DisplayVerb } from '../../../paradigms/verbs.ts'
 import {
   type DimensionProfile,
   exerciseDiacritics,
@@ -13,9 +13,9 @@ import {
   randomVerb,
   type TensesLevel,
   tensePool,
-} from '../dimensions.ts'
-import { readingsOf } from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+} from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const verbTenseExercise = defineExercise(
   'recognition',

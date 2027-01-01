@@ -1,7 +1,13 @@
-import { conjugate } from '../../paradigms/conjugation'
-import { resolveVerbExplanationLayers } from '../../paradigms/explanation'
-import { normalizeHamza, tokenize } from '../../paradigms/tokens.ts'
-import { exerciseDiacritics, normalizeExercisePronoun, randomPronoun, randomTense, randomVerb } from '../dimensions.ts'
+import { conjugate } from '../../../paradigms/conjugation'
+import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
+import { normalizeHamza, tokenize } from '../../../paradigms/tokens.ts'
+import {
+  exerciseDiacritics,
+  normalizeExercisePronoun,
+  randomPronoun,
+  randomTense,
+  randomVerb,
+} from '../../dimensions.ts'
 import {
   mixedWordDistractor,
   randomizeOptions,
@@ -9,8 +15,8 @@ import {
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
   wordSliceDistractor,
-} from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+} from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const verbRootExercise = defineExercise(
   'recognition',

@@ -1,10 +1,16 @@
 import { shuffle } from '@pacote/shuffle'
-import { conjugate } from '../../paradigms/conjugation'
-import { resolveVerbExplanationLayers } from '../../paradigms/explanation'
-import { formatFormLabel, formsForRoot, getVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, normalizeExercisePronoun, randomPronoun, randomTense, randomVerb } from '../dimensions.ts'
-import { readingsOf } from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+import { conjugate } from '../../../paradigms/conjugation'
+import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
+import { formatFormLabel, formsForRoot, getVerb } from '../../../paradigms/verbs.ts'
+import {
+  exerciseDiacritics,
+  normalizeExercisePronoun,
+  randomPronoun,
+  randomTense,
+  randomVerb,
+} from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const verbFormExercise = defineExercise(
   'recognition',

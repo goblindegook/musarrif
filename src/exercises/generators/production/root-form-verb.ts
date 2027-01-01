@@ -1,9 +1,9 @@
 import { shuffle } from '@pacote/shuffle'
-import { resolveVerbExplanationLayers } from '../../paradigms/explanation.ts'
-import { spell } from '../../paradigms/tokens.ts'
-import { formsForRoot, getVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, randomVerb } from '../dimensions.ts'
-import { defineExercise } from '../exercises.ts'
+import { resolveVerbExplanationLayers } from '../../../paradigms/explanation.ts'
+import { spell } from '../../../paradigms/tokens.ts'
+import { formsForRoot, getVerb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, randomVerb } from '../../dimensions.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const rootFormVerbExercise = defineExercise(
   'production',

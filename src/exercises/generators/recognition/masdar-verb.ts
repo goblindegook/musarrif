@@ -1,14 +1,14 @@
-import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
-import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
-import type { DisplayVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../dimensions.ts'
+import { resolveNominalExplanationLayers } from '../../../paradigms/explanation'
+import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
+import type { DisplayVerb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../../dimensions.ts'
 import {
   randomizeOptions,
   readingsOf,
   singleLetterWordDistractor,
   weakAlternativeRootDistractor,
-} from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+} from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const masdarVerbExercise = defineExercise(
   'recognition',

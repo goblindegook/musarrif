@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById } from '../../paradigms/verbs.ts'
-import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
-import { forAnyRandomness } from '../../test/random'
-import * as dimensions from '../dimensions.ts'
+import { getVerbById } from '../../../paradigms/verbs.ts'
+import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
+import { forAnyRandomness } from '../../../test/random'
+import * as dimensions from '../../dimensions.ts'
 import { verbPronounExercise } from './verb-pronoun.ts'
 
 const ALL_PRONOUN_KEYS = new Set(['أَنَا', 'نَحْنُ', 'أَنْتَ', 'أَنْتِ', 'أَنْتُمَا', 'أَنْتُمْ', 'أَنْتُنَّ', 'هُوَ', 'هِيَ', 'هُمَا', 'هُمْ', 'هُنَّ'])

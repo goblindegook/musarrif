@@ -1,10 +1,10 @@
 import { shuffle } from '@pacote/shuffle'
-import { resolveNominalExplanationLayers } from '../../paradigms/explanation'
-import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
-import { formatFormLabel, formsForRoot, getVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
-import { readingsOf } from '../distractors.ts'
-import { defineExercise } from '../exercises.ts'
+import { resolveNominalExplanationLayers } from '../../../paradigms/explanation'
+import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
+import { formatFormLabel, formsForRoot, getVerb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
+import { readingsOf } from '../../distractors.ts'
+import { defineExercise } from '../../exercises.ts'
 
 export const masdarFormExercise = defineExercise(
   'recognition',

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
-import { forAnyRandomness } from '../../test/random'
+import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
+import { forAnyRandomness } from '../../../test/random'
 import { rootFormVerbExercise } from './root-form-verb.ts'
 
 describe('rootFormVerbExercise', () => {

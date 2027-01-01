@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { deriveMasdar } from '../../paradigms/nominal/masdar.ts'
-import { formatFormLabel, getAvailableParadigms, getVerbById, verbs } from '../../paradigms/verbs.ts'
-import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
-import { forAnyRandomness } from '../../test/random'
-import * as dimensions from '../dimensions.ts'
-import { exerciseDiacritics } from '../dimensions.ts'
+import { deriveMasdar } from '../../../paradigms/nominal/masdar.ts'
+import { formatFormLabel, getAvailableParadigms, getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
+import { forAnyRandomness } from '../../../test/random'
+import * as dimensions from '../../dimensions.ts'
+import { exerciseDiacritics } from '../../dimensions.ts'
 import { masdarFormExercise } from './masdar-form.ts'
 
 const FORM_LABEL_ORDER = [

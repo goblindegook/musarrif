@@ -1,9 +1,9 @@
 import { shuffle } from '@pacote/shuffle'
-import { conjugate } from '../../paradigms/conjugation'
-import { resolveVerbExplanationLayers } from '../../paradigms/explanation'
-import type { PronounId } from '../../paradigms/pronouns'
-import type { VerbTense } from '../../paradigms/tense'
-import { type DisplayVerb, formsForRoot, getVerb } from '../../paradigms/verbs'
+import { conjugate } from '../../../paradigms/conjugation'
+import { resolveVerbExplanationLayers } from '../../../paradigms/explanation'
+import type { PronounId } from '../../../paradigms/pronouns'
+import type { VerbTense } from '../../../paradigms/tense'
+import { type DisplayVerb, formsForRoot, getVerb } from '../../../paradigms/verbs'
 import {
   type DimensionProfile,
   exerciseDiacritics,
@@ -15,8 +15,8 @@ import {
   randomVerb,
   type TensesLevel,
   tensePool,
-} from '../dimensions'
-import { defineExercise } from '../exercises'
+} from '../../dimensions'
+import { defineExercise } from '../../exercises'
 
 function distractorPronouns(tense: VerbTense, profile: DimensionProfile): readonly PronounId[] {
   const pool = pronounPool(profile.pronouns)

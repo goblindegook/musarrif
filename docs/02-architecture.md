@@ -76,7 +76,7 @@ assets/                     # Shared source images (icon.png, musarrif.png for d
 scripts/                    # Dataset and analysis CLIs (add:verb, add:tests, glosses, debug:*)
 src/                        # Shared by every app
   exercises/
-    generators/             # Per-kind exercise generators (conjugation.ts, verb-form.ts, masdar-form.ts, etc.)
+    generators/             # Exercise generators grouped into production/ and recognition/
     mastery.ts              # Mastery tracking system
     scheduler.ts            # Exercise scheduling logic
     stats.ts                # Exercise statistics and streak tracking

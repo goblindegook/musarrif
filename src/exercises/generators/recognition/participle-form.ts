@@ -1,9 +1,9 @@
 import { shuffle } from '@pacote/shuffle'
-import { resolveNominalExplanationLayers } from '../../paradigms/explanation.ts'
-import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
-import { formatFormLabel, formsForRoot, getAvailableParadigms, getVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomNominalVerb } from '../dimensions.ts'
-import { defineExercise, type Participle } from '../exercises.ts'
+import { resolveNominalExplanationLayers } from '../../../paradigms/explanation.ts'
+import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
+import { formatFormLabel, formsForRoot, getAvailableParadigms, getVerb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, random, randomNominalVerb } from '../../dimensions.ts'
+import { defineExercise, type Participle } from '../../exercises.ts'
 
 export const participleFormExercise = defineExercise(
   'recognition',

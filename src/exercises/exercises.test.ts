@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { INITIAL_DIMENSION_PROFILE } from '../test/profiles'
 import { exerciseDiacritics } from './dimensions'
 import { defineExercise } from './exercises'
-import { conjugationExercise } from './generators/conjugation'
+import { conjugationExercise } from './generators/production/conjugation'
 
 describe('defineExerciseGenerator', () => {
   test('injects kind and keys the conjugated card it returns', () => {

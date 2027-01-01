@@ -1,10 +1,10 @@
-import { resolveNominalExplanationLayers } from '../../paradigms/explanation.ts'
-import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
-import type { DisplayVerb } from '../../paradigms/verbs.ts'
-import { getVerb } from '../../paradigms/verbs.ts'
-import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../dimensions.ts'
-import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../distractors.ts'
-import { defineExercise, type Participle } from '../exercises.ts'
+import { resolveNominalExplanationLayers } from '../../../paradigms/explanation.ts'
+import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
+import type { DisplayVerb } from '../../../paradigms/verbs.ts'
+import { getVerb } from '../../../paradigms/verbs.ts'
+import { exerciseDiacritics, random, randomGeneratedVerb, randomNominalVerb } from '../../dimensions.ts'
+import { randomizeOptions, singleLetterWordDistractor, weakAlternativeRootDistractor } from '../../distractors.ts'
+import { defineExercise, type Participle } from '../../exercises.ts'
 
 export const verbParticipleExercise = defineExercise(
   'production',

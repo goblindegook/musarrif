@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { deriveActiveParticiple, derivePassiveParticiple } from '../../paradigms/nominal/participle.ts'
-import { getVerbById, verbs } from '../../paradigms/verbs.ts'
-import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
-import { forAnyRandomness } from '../../test/random'
-import * as dimensions from '../dimensions.ts'
-import { exerciseDiacritics } from '../dimensions.ts'
+import { deriveActiveParticiple, derivePassiveParticiple } from '../../../paradigms/nominal/participle.ts'
+import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
+import { forAnyRandomness } from '../../../test/random'
+import * as dimensions from '../../dimensions.ts'
+import { exerciseDiacritics } from '../../dimensions.ts'
 import { participleVerbExercise } from './participle-verb.ts'
 
 describe('participleVerbExercise', () => {

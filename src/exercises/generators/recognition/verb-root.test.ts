@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { getVerbById, verbs } from '../../paradigms/verbs.ts'
-import { INITIAL_DIMENSION_PROFILE } from '../../test/profiles'
-import { forAnyRandomness } from '../../test/random'
-import * as dimensions from '../dimensions.ts'
+import { getVerbById, verbs } from '../../../paradigms/verbs.ts'
+import { INITIAL_DIMENSION_PROFILE } from '../../../test/profiles'
+import { forAnyRandomness } from '../../../test/random'
+import * as dimensions from '../../dimensions.ts'
 import { verbRootExercise } from './verb-root.ts'
 
 describe('rootExercise', () => {
